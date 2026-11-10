@@ -18,6 +18,11 @@ use App\Http\Controllers\ChartController;
 Route::get('/', [AuthController::class, 'showLogin'])->name('login');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
+
+// ยืนยันตัวตนขั้นที่ 2 — รหัส OTP 6 หลักจาก Google Authenticator (swc-authenticator)
+Route::get('/login/otp', [AuthController::class, 'showOtp'])->name('otp.show');
+Route::post('/login/otp', [AuthController::class, 'verifyOtp'])->name('otp.verify')->middleware('throttle:20,1');
+Route::post('/login/otp/cancel', [AuthController::class, 'cancelOtp'])->name('otp.cancel');
 Route::get('/departments/search', [DepartmentController::class, 'search'])->name('departments.search');
 Route::get('/tutorial', function () { return view('tutorial');});
 
