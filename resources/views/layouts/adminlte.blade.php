@@ -227,6 +227,14 @@
                             </ul>
                         </li>
                         <li class="nav-item">
+                            <a href="{{ route('inventory_import.index') }}" class="nav-link">
+                                <i class="nav-icon fas fa-file-import"></i>
+                                <p>
+                                    นำเข้าไฟล์สำรวจ
+                                </p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a href="{{ route('inventory_types.regroup') }}" class="nav-link">
                                 <i class="nav-icon fas fa-layer-group"></i>
                                 <p>

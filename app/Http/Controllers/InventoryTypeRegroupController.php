@@ -14,17 +14,16 @@ use Illuminate\Support\Facades\Log;
 /**
  * จัดกลุ่มครุภัณฑ์ที่ยังใช้ "ประเภทเดิม" (Desktop/Labtop/Printer/...) เข้า 3 กลุ่มใหม่ — superadmin เท่านั้น
  * ระบบเสนอจากชื่อประเภทเดิม + รุ่น CPU (InventoryTypeCatalog::suggest) แล้วให้ superadmin ติ๊กยืนยันทีละกลุ่ม
- * รายการที่เดาไม่ได้ (เช่น Printer, CPU ว่าง) ไม่ถูกแตะ ให้ admin หน่วยแก้เองในหน้าแก้ไข
+ * อุปกรณ์ที่ไม่ตรงกับ 14 รายการ (และคอมที่ไม่ทราบรุ่น CPU) เสนอเป็น "อื่นๆ" + ชื่อประเภทเดิม
  */
 class InventoryTypeRegroupController extends Controller
 {
     public function index()
     {
         $plan = $this->buildPlan();
-        $legacyTotal = $plan->sum('count') + $this->manualCount();
-        $manual = $this->manualBreakdown();
+        $legacyTotal = $plan->sum('count');
 
-        return view('inventory_types.regroup', compact('plan', 'manual', 'legacyTotal'));
+        return view('inventory_types.regroup', compact('plan', 'legacyTotal'));
     }
 
     public function apply(Request $request)
@@ -72,11 +71,11 @@ class InventoryTypeRegroupController extends Controller
 
         Inventory::whereIn('inv_type', $legacy->keys())
             ->orderBy('id')
-            ->get(['id', 'inv_type', 'inv_cpu'])
+            ->get(['id', 'inv_type', 'inv_cpu', 'inv_model', 'inv_detail'])
             ->each(function ($inv) use ($legacy, $targets, &$plan) {
                 $from = $legacy[$inv->inv_type];
-                $s = InventoryTypeCatalog::suggest($from->type_name, $inv->inv_cpu);
-                if (!$s || !isset($targets[$s['type']])) {
+                $s = InventoryTypeCatalog::suggest($from->type_name, $inv->inv_cpu, trim($inv->inv_model . ' ' . $inv->inv_detail));
+                if (!isset($targets[$s['type']])) {
                     return;
                 }
                 $key = $from->id . '|' . $targets[$s['type']] . '|' . ($s['other'] ?? '');
@@ -90,27 +89,5 @@ class InventoryTypeRegroupController extends Controller
             });
 
         return collect(array_values($plan))->sortBy(['from_id', 'to_id'])->values();
-    }
-
-    /** รายการประเภทเดิมที่ระบบเดาไม่ได้ แยกตามประเภทเดิม */
-    private function manualBreakdown(): Collection
-    {
-        $legacy = Inventory_type::where('is_active', false)->get()->keyBy('id');
-
-        return Inventory::whereIn('inv_type', $legacy->keys())
-            ->get(['id', 'inv_type', 'inv_cpu'])
-            ->filter(fn ($inv) => InventoryTypeCatalog::suggest($legacy[$inv->inv_type]->type_name, $inv->inv_cpu) === null)
-            ->groupBy('inv_type')
-            ->map(fn ($rows, $typeId) => [
-                'from'  => $legacy[$typeId]->type_name,
-                'count' => $rows->count(),
-                'ids'   => $rows->pluck('id')->take(30)->all(),
-            ])
-            ->values();
-    }
-
-    private function manualCount(): int
-    {
-        return (int) $this->manualBreakdown()->sum('count');
     }
 }

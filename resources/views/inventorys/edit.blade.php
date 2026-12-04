@@ -663,5 +663,30 @@ $(document).ready(function() {
 */
 </script>
 
+@php
+    $keepSelectValues = $inventory->only(['inv_cpu', 'inv_ram', 'inv_ram_speed', 'inv_storage_type', 'inv_storage_size', 'inv_os_type', 'inv_os_version',
+        'inv_os_copyright', 'inv_msoffice_version', 'inv_msoffice_copyright', 'inv_antivirus', 'inv_antivirus_copyright', 'inv_status']);
+@endphp
+<script>
+    // ค่าที่เก็บไว้แต่ไม่อยู่ในตัวเลือก (เช่น ค่าจากไฟล์สำรวจ "Windows 7", "HDD+SSD") ให้แสดงเป็นตัวเลือกที่เลือกอยู่
+    // กันกดบันทึกแล้วค่าเดิมหายหรือถูกเปลี่ยนเป็นตัวเลือกแรกโดยไม่ตั้งใจ
+    document.addEventListener('DOMContentLoaded', function () {
+        var current = @json($keepSelectValues);
+        Object.keys(current).forEach(function (name) {
+            var select = document.querySelector('select[name="' + name + '"]');
+            if (!select) return;
+            var value = current[name] === null ? '' : String(current[name]);
+            var found = Array.prototype.some.call(select.options, function (o) { return o.value === value; });
+            if (!found) {
+                var opt = document.createElement('option');
+                opt.value = value;
+                opt.textContent = value === '' ? '-- ไม่ระบุ --' : value;
+                select.insertBefore(opt, select.firstChild);
+            }
+            select.value = value;
+        });
+    });
+</script>
+
 @endsection
 

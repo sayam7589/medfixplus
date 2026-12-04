@@ -52,40 +52,82 @@ class InventoryTypeCatalog
     }
 
     /**
-     * ข้อเสนอประเภทใหม่ให้ครุภัณฑ์ที่ใช้ประเภทเดิม (ทาง ก. ที่พี่เลือก)
+     * ข้อเสนอประเภทใหม่ให้ครุภัณฑ์ที่ใช้ประเภทเดิม
+     *  - คอมพิวเตอร์ (Desktop/Labtop): ดูจากรุ่น CPU (ทาง ก. ที่พี่เลือก 2026-12-04)
+     *  - อุปกรณ์อื่น: ถ้าตรงกับ 14 รายการให้ใช้รายการนั้น ไม่ตรงให้เป็น "อื่นๆ" + ชื่อเดิม (พี่ตอบ 2026-12-04)
      *
-     * @return array{type: string, other: ?string, reason: string}|null  null = เดาไม่ได้ ต้องจัดเอง
+     * @return array{type: string, other: ?string, reason: string}
      */
-    public static function suggest(string $legacyType, ?string $cpu): ?array
+    public static function suggest(string $legacyType, ?string $cpu, ?string $model = null): array
     {
         $tier = self::cpuTier($cpu);
+        $name = trim($legacyType);
+        $other = fn (string $reason) => ['type' => self::OTHER_TYPE, 'other' => $name, 'reason' => $reason];
 
-        switch (strtolower(trim($legacyType))) {
+        switch (strtolower($name)) {
             case 'desktop':
                 return match ($tier) {
                     'office'      => ['type' => 'เครื่องคอมพิวเตอร์ สำหรับงานสำนักงาน', 'other' => null, 'reason' => 'CPU ระดับ Pentium/i3/Ryzen 3'],
                     'processing1' => ['type' => 'เครื่องคอมพิวเตอร์ สำหรับงานประมวลผล แบบที่ 1', 'other' => null, 'reason' => 'CPU ระดับ i5/Ryzen 5'],
                     'processing2' => ['type' => 'เครื่องคอมพิวเตอร์ สำหรับงานประมวลผล แบบที่ 2', 'other' => null, 'reason' => 'CPU ระดับ i7/Ryzen 7 ขึ้นไป'],
-                    default       => null,
+                    default       => $other('ไม่ทราบรุ่น CPU จึงจัดเข้าประเภทไม่ได้'),
                 };
             case 'labtop':
             case 'laptop':
                 return match ($tier) {
                     'office'                     => ['type' => 'เครื่องคอมพิวเตอร์โน้ตบุ๊ก สำหรับงานสำนักงาน', 'other' => null, 'reason' => 'CPU ระดับ Pentium/i3/Ryzen 3'],
                     'processing1', 'processing2' => ['type' => 'เครื่องคอมพิวเตอร์โน้ตบุ๊ก สำหรับงานประมวลผล', 'other' => null, 'reason' => 'CPU ระดับ i5 ขึ้นไป'],
-                    default                      => null,
+                    default                      => $other('ไม่ทราบรุ่น CPU จึงจัดเข้าประเภทไม่ได้'),
                 };
             case 'projector':
-                return ['type' => 'เครื่องมัลติมีเดียโปรเจคเตอร์', 'other' => null, 'reason' => 'มีประเภทโปรเจคเตอร์ประเภทเดียว'];
+                return ['type' => 'เครื่องมัลติมีเดียโปรเจคเตอร์', 'other' => null, 'reason' => 'ตรงกับ 14 รายการ'];
             case 'scanner':
-                return ['type' => 'สแกนเนอร์ สำหรับงานเก็บเอกสารระดับศูนย์บริการ แบบที่ 2', 'other' => null, 'reason' => 'มีประเภทสแกนเนอร์ประเภทเดียว'];
-            case 'monitor':
-                return ['type' => self::OTHER_TYPE, 'other' => 'Monitor', 'reason' => 'จอแสดงภาพไม่อยู่ใน 2 กลุ่มแรก'];
-            case 'camera':
-                return ['type' => self::OTHER_TYPE, 'other' => 'Camera', 'reason' => 'ไม่แน่ใจว่าเป็นกล้องวิดีทัศน์ — เก็บชื่อเดิมไว้ในอื่นๆ'];
+                return ['type' => 'สแกนเนอร์ สำหรับงานเก็บเอกสารระดับศูนย์บริการ แบบที่ 2', 'other' => null, 'reason' => 'ตรงกับ 14 รายการ'];
+            case 'printer':
+                $m = strtolower((string) $model);
+                if (preg_match('/multi\s*-?\s*function|\bmfp\b|\bmf\d|all[\s-]*in[\s-]*one/', $m)) {
+                    return ['type' => 'เครื่องพิมพ์ Multifunction ชนิดเลเซอร์ หรือชนิด LED ขาวดำ', 'other' => null, 'reason' => 'รุ่นระบุ Multifunction/MFP'];
+                }
+                if (preg_match('/ink\s*tank|smart\s*tank|eco\s*tank|\bepson\s*l\d|\bl\d{3,4}\b|\bg\d{3,4}\b|dcp-t\d/', $m)) {
+                    return ['type' => 'เครื่องพิมพ์แบบฉีดหมึกพร้อมติดตั้งถังหมึกพิมพ์ (Ink Tank Printer)', 'other' => null, 'reason' => 'รุ่นเป็นแบบ Ink Tank'];
+                }
+                return $other('ระบุรุ่นเครื่องพิมพ์ใน 14 รายการไม่ได้');
             default:
-                // Printer มี 3 ประเภทในกลุ่ม 1 เดาไม่ได้ ให้ admin เลือกเอง
-                return null;
+                return $other('ไม่ตรงกับ 14 รายการ');
         }
+    }
+
+    /** เทียบชื่อประเภทแบบไม่สนช่องว่าง/ตัวพิมพ์ และแก้คำสะกดที่พบบ่อย (ใช้ร่วมกับ migration และการนำเข้า) */
+    public static function normalizeName(?string $name): string
+    {
+        $name = str_replace(['เเ', 'โน้ตบุ๊ค', 'เท็ปเล็ต'], ['แ', 'โน้ตบุ๊ก', 'ท็บเล็ต'], (string) $name);
+
+        return mb_strtolower(trim(preg_replace('/\s+/u', ' ', $name)));
+    }
+
+    /**
+     * ชื่อประเภทจากไฟล์สำรวจ → ประเภทในระบบ
+     * ตรงกับชื่อใน 3 กลุ่ม = ใช้เลย · Desktop/Labtop/Printer... = suggest() · อื่น ๆ = "อื่นๆ" + ข้อความเดิม
+     *
+     * @param  array<string,int>  $activeIdsByNorm  normalizeName(ชื่อ) => id ของประเภทที่เปิดใช้
+     * @return array{id:int, other:?string, reason:string}
+     */
+    public static function resolve(?string $raw, ?string $cpu, ?string $model, array $activeIdsByNorm): array
+    {
+        $raw = trim((string) $raw);
+        $otherId = $activeIdsByNorm[self::normalizeName(self::OTHER_TYPE)];
+        if ($raw === '') {
+            return ['id' => $otherId, 'other' => 'ไม่ระบุชนิดเครื่อง', 'reason' => 'ไฟล์ไม่ระบุชนิดเครื่อง'];
+        }
+        if (isset($activeIdsByNorm[self::normalizeName($raw)])) {
+            return ['id' => $activeIdsByNorm[self::normalizeName($raw)], 'other' => null, 'reason' => 'ชื่อตรงกับรายการ'];
+        }
+        $s = self::suggest($raw, $cpu, $model);
+
+        return [
+            'id' => $activeIdsByNorm[self::normalizeName($s['type'])] ?? $otherId,
+            'other' => $s['other'],
+            'reason' => $s['reason'],
+        ];
     }
 }

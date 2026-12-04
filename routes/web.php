@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\InvController;
 use App\Http\Controllers\InventoryTypeRegroupController;
+use App\Http\Controllers\InventoryImportController;
 use App\Http\Controllers\UserPermissionController;
 use App\Http\Controllers\InventoryBrandController;
 use App\Http\Controllers\MedfixController;
@@ -95,6 +96,15 @@ Route::group(['middleware' => ['auth']], function () {
     ///////////////////// จัดกลุ่มประเภทสินทรัพย์ (ประเภทเดิม → 3 กลุ่มใหม่) — superadmin เท่านั้น (2026-12-04)
     Route::get('/inventory_types/regroup', [InventoryTypeRegroupController::class, 'index'])->name('inventory_types.regroup')->middleware(['role:superadmin']);
     Route::post('/inventory_types/regroup', [InventoryTypeRegroupController::class, 'apply'])->name('inventory_types.regroup.apply')->middleware(['role:superadmin']);
+
+    ///////////////////// นำเข้าไฟล์สำรวจคอมพิวเตอร์ (จับคู่ + อัปเดต/เพิ่ม ไม่ลบ) — superadmin เท่านั้น (2026-12-04)
+    Route::middleware(['role:superadmin'])->group(function () {
+        Route::get('/inventory_import', [InventoryImportController::class, 'index'])->name('inventory_import.index');
+        Route::post('/inventory_import', [InventoryImportController::class, 'upload'])->name('inventory_import.upload');
+        Route::get('/inventory_import/{token}', [InventoryImportController::class, 'preview'])->name('inventory_import.preview')->whereUuid('token');
+        Route::post('/inventory_import/{token}/units', [InventoryImportController::class, 'units'])->name('inventory_import.units')->whereUuid('token');
+        Route::post('/inventory_import/{token}/apply', [InventoryImportController::class, 'apply'])->name('inventory_import.apply')->whereUuid('token');
+    });
 
     ///////////////////// Brands — ข้อมูลตั้งต้นที่ทุกหน่วยใช้ร่วมกัน จัดการได้เฉพาะ superadmin (2026-12-04)
     Route::get('/inventory_brands_create', [InventoryBrandController::class, 'create'])->name('inventory_brands.create')->middleware(['role:superadmin']);

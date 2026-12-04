@@ -1,0 +1,254 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Inventory;
+use App\Support\Import\SurveyNormalizer;
+use App\Support\InventoryTypeCatalog;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Tests\Concerns\MedfixDatabase;
+use Tests\TestCase;
+use ZipArchive;
+
+/**
+ * อุซางิ + คุริมันจู — นำเข้าไฟล์สำรวจคอมพิวเตอร์ (จับคู่ + อัปเดต/เพิ่ม ไม่ลบ) · ข้อมูลสมมติทั้งหมด
+ */
+class SurveyImportTest extends TestCase
+{
+    use MedfixDatabase;
+
+    private const HEADER = [
+        'ลำดับ', 'สถานที่ติดตั้งอุปกรณ์', "ชื่อเครื่องคอมพิวเตอร์\n(Computer Name)", 'หมายเลขพัสดุ ทอ.', 'Serial number',
+        'ยี่ห้อของอุปกรณ์', 'ชนิดเครื่องคอมพิวเตอร์', 'รุ่นของอุปกรณ์', 'ยี่ห้อ และรุ่น CPU', "ความเร็วสัญญาณนาฬิกา\n(หน่วยระบุเป็น GHz)",
+        'MAC Address', "เครื่องข่ายที่ใช้\n(ภายใน ทอ./ภายนอก ทอ.)", 'ประเภทของ RAM', "ความจุของ RAM\n(GB)", 'ประเภท Harddisk',
+        'ความจุของ Harddisk', 'ชื่อระบบปฏิบัติการ', 'ลิขสิทธิ์ของระบบปฏิบัติการ', 'ชื่อโปรแกรมสำนักงาน', 'ลิขสิทธิ์ของโปรแกรมสำนักงาน',
+        'ชื่อโปรแกรมป้องกันไวรัส', 'ลิขสิทธิ์ของโปรแกรมป้องกันไวรัส', 'คอมพิวเตอร์จากโครงการ', 'ปีที่ติดตั้ง', 'ผู้รับผิดชอบ',
+        "โทรศัพท์ติดต่อ\nผู้ที่รับผิดชอบเครื่อง ", 'ประเภทการใช้งาน', 'สถานภาพ', 'หมายเหตุ',
+    ];
+
+    private $dep;
+    private $sa;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('local');
+        $this->dep = $this->makeDepartment('SV', ['gong' => 'กองบริการ', 'panag' => null]);
+        $this->makeDepartment('SV1', ['gong' => 'กองบริการ', 'panag' => 'แผนกธุรการ']);
+        $this->sa = $this->makeUser(['user', 'admin', 'superadmin']);
+    }
+
+    /** แถวข้อมูลสมมติ 29 คอลัมน์ ตามหัวตารางจริง */
+    private function row(array $o): array
+    {
+        $d = [
+            1, 'กองบริการ', 'PC-NEW-01', '7021', 'SN-NEW-01', 'Acer', 'Desktop', 'Veriton', 'Intel Core i5', '3.1',
+            'AA-BB-CC-DD-EE-01', 'ภายนอก ทอ.', 'DDR4', '8', 'SSD', '512 GB', 'Windows 10   64 bit', 'มี', 'MS-Office 2021', 'ไม่มี',
+            'Deep Instinct', 'มี', 'โครงการทดสอบปี 63', '61', 'น.อ. สมมติ ทดสอบ', '0812345678', 'ห้องตรวจ', 'ใช้งาน', 'เครื่องราชการ',
+        ];
+        foreach ($o as $i => $v) {
+            $d[$i] = $v;
+        }
+
+        return $d;
+    }
+
+    /** สร้าง .xlsx จริงด้วย ZipArchive (แผ่นแรกเป็น NETWORK เพื่อทดสอบว่าเลือกแผ่น COMPUTER) */
+    private function xlsx(array $rows): UploadedFile
+    {
+        $cell = function ($v, $ref) {
+            if ($v === null) {
+                return '';
+            }
+            if (is_int($v) || is_float($v)) {
+                return "<c r=\"{$ref}\"><v>{$v}</v></c>";
+            }
+
+            return "<c r=\"{$ref}\" t=\"inlineStr\"><is><t>" . htmlspecialchars((string) $v, ENT_XML1) . '</t></is></c>';
+        };
+        $sheetXml = function (array $rows) use ($cell) {
+            $xml = '<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+            foreach ($rows as $r => $cells) {
+                $xml .= '<row r="' . ($r + 1) . '">';
+                foreach (array_values($cells) as $c => $v) {
+                    $col = '';
+                    for ($n = $c + 1; $n > 0; $n = intdiv($n - 1, 26)) {
+                        $col = chr(65 + ($n - 1) % 26) . $col;
+                    }
+                    $xml .= $cell($v, $col . ($r + 1));
+                }
+                $xml .= '</row>';
+            }
+
+            return $xml . '</sheetData></worksheet>';
+        };
+
+        $path = tempnam(sys_get_temp_dir(), 'xlsx');
+        $zip = new ZipArchive();
+        $zip->open($path, ZipArchive::OVERWRITE);
+        $zip->addFromString('[Content_Types].xml', '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>');
+        $zip->addFromString('xl/workbook.xml', '<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="NETWORK" sheetId="1" r:id="rId1"/><sheet name="COMPUTER" sheetId="2" r:id="rId2"/></sheets></workbook>');
+        $zip->addFromString('xl/_rels/workbook.xml.rels', '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="worksheet" Target="worksheets/sheet2.xml"/></Relationships>');
+        $zip->addFromString('xl/worksheets/sheet1.xml', $sheetXml([['ข้อมูลอื่นที่ไม่ควรถูกอ่าน']]));
+        $zip->addFromString('xl/worksheets/sheet2.xml', $sheetXml(array_merge([['สถานภาพเครื่องคอมพิวเตอร์ (หัวเรื่อง)'], self::HEADER], $rows)));
+        $zip->close();
+
+        return new UploadedFile($path, 'survey.xlsx', null, null, true);
+    }
+
+    private function upload(UploadedFile $file): string
+    {
+        $res = $this->actingAs($this->sa)->post('/inventory_import', ['file' => $file]);
+        $res->assertSessionHasNoErrors()->assertRedirect();
+
+        return basename(parse_url($res->headers->get('Location'), PHP_URL_PATH));
+    }
+
+    public function test_full_import_matches_updates_and_creates_without_deleting(): void
+    {
+        $desktop = $this->legacyType('Desktop', true);
+        $office = $this->typeId('เครื่องคอมพิวเตอร์ สำหรับงานสำนักงาน');
+        $bySerial = $this->makeInventory($this->dep, ['inv_serial_number' => 'sn-old-01', 'inv_type' => $desktop, 'inv_detail' => 'รายละเอียดเดิม']);
+        $byMac = $this->makeInventory($this->dep, ['inv_serial_number' => 'X-OTHER', 'inv_mac_address' => '00:11:22:33:44:55', 'inv_type' => $office]);
+        $untouched = $this->makeInventory($this->dep, ['inv_name' => 'ไม่อยู่ในไฟล์']);
+        $otherDep = $this->makeDepartment('ZZ');
+        $byName = $this->makeInventory($otherDep, ['inv_name' => 'pc-name-only', 'inv_serial_number' => 'SN-NAME-X']);
+
+        $token = $this->upload($this->xlsx([
+            $this->row([4 => 'SN OLD 01', 10 => null]),                                         // จับคู่ด้วย Serial
+            $this->row([2 => 'PC-B', 4 => null, 10 => '00-11-22-33-44-55', 6 => 'Desktop', 8 => '', 12 => 'DDR9']), // MAC + CPU ว่าง
+            $this->row([2 => 'PC-NAME-ONLY', 4 => null, 10 => null, 1 => 'กองบริการ']),          // ชื่อเครื่อง
+            $this->row([2 => 'PC-NEW-01', 4 => 'SN-NEW-01', 10 => 'AA-BB-CC-DD-EE-O1', 5 => 'BrandX']), // ใหม่ (O แทน 0)
+            $this->row([2 => 'MON-1', 4 => 'SN-MON', 10 => null, 6 => 'Monitor', 1 => 'หน่วยไม่รู้จัก']),  // ใหม่แต่หน่วยยังไม่จับคู่
+            $this->row([2 => 'DUP-A', 4 => 'SN-DUP', 10 => null, 1 => 'กองบริการ']),
+            $this->row([2 => 'DUP-B', 4 => 'SN-DUP', 10 => null, 1 => 'กองบริการ']),
+            $this->row([2 => null, 4 => null, 10 => null, 7 => 'NO-KEY-MODEL']),                // ไม่มีคีย์เลย → ข้าม
+        ]));
+
+        $this->actingAs($this->sa)->get("/inventory_import/{$token}")->assertOk()
+            ->assertSee('อัปเดตของเดิม')->assertSee('ยังไม่ได้จับคู่หน่วย')->assertSee('BrandX')->assertSee('โครงการทดสอบปี 63')
+            ->assertSee('ประเภท RAM ไม่ถูกต้อง')->assertSee('ไม่มี Serial / MAC / ชื่อเครื่อง');
+        $this->assertSame(4, Inventory::count(), 'ดูตัวอย่างต้องยังไม่บันทึกอะไร');
+
+        $this->actingAs($this->sa)->post("/inventory_import/{$token}/apply")->assertRedirect(route('inventory_import.index'));
+
+        $a = $bySerial->fresh();
+        $this->assertSame('PC-NEW-01', $a->inv_name);
+        $this->assertSame('เครื่องคอมพิวเตอร์ สำหรับงานประมวลผล แบบที่ 1', $a->type->type_name, 'Desktop + i5');
+        $this->assertSame('รายละเอียดเดิม', $a->inv_detail, 'หมายเหตุในไฟล์ไม่ทับรายละเอียดเดิม');
+        $this->assertSame('0812345678', $a->rec_personal_tel);
+        $this->assertSame('2018-01-01', substr((string) $a->inv_setup_year, 0, 10));
+        $this->assertSame('Windows 10 64 bit', $a->inv_os_version);
+        $this->assertSame('Deep instinct', $a->inv_antivirus);
+        $this->assertSame(1, (int) $a->rec_prefix);
+        $this->assertSame('ภายนอก ทอ.', $a->inv_network);
+
+        $b = $byMac->fresh();
+        $this->assertSame('PC-B', $b->inv_name);
+        $this->assertSame($office, (int) $b->inv_type, 'ไฟล์บอกได้แค่อื่นๆ → คงประเภทเดิม');
+        $this->assertNull($b->inv_ram, 'DDR9 ไม่ถูกนำเข้า');
+
+        $c = $byName->fresh();
+        $this->assertSame((string) $otherDep->id, (string) $c->rec_organize, 'อัปเดตไม่ย้ายหน่วย');
+
+        $new = Inventory::where('inv_serial_number', 'SN-NEW-01')->first();
+        $this->assertNotNull($new);
+        $this->assertSame('AA-BB-CC-DD-EE-01', $new->inv_mac_address);
+        $this->assertSame((string) $this->dep->id, (string) $new->rec_organize, 'เดาหน่วยระดับกอง (ไม่ใช่แถวแผนก)');
+        $this->assertSame('BrandX', $new->brand->brand_name);
+
+        $this->assertNull(Inventory::where('inv_name', 'MON-1')->first(), 'หน่วยยังไม่จับคู่ → ข้าม');
+        $this->assertSame(2, Inventory::whereIn('inv_name', ['DUP-A', 'DUP-B'])->count(), 'Serial ซ้ำในไฟล์ไม่ใช้จับคู่ แต่ยังเพิ่มเป็นรายการใหม่ได้');
+        $this->assertNull(Inventory::where('inv_model', 'NO-KEY-MODEL')->first(), 'ไม่มีคีย์ → ข้าม (กันนำเข้าซ้ำ)');
+        $this->assertNotNull($untouched->fresh(), 'ของเดิมที่ไม่อยู่ในไฟล์ไม่ถูกลบ');
+        $this->assertTrue(DB::table('project')->where('project_name', 'โครงการทดสอบปี 63')->exists());
+        Storage::disk('local')->assertMissing("survey-imports/{$token}.json");
+    }
+
+    public function test_unit_mapping_then_import_other_type(): void
+    {
+        $token = $this->upload($this->xlsx([
+            $this->row([2 => 'MON-1', 4 => 'SN-MON', 10 => null, 6 => 'Monitor', 1 => 'หน่วยไม่รู้จัก']),
+        ]));
+        $this->actingAs($this->sa)->post("/inventory_import/{$token}/units", ['units' => [0 => $this->dep->id]])
+            ->assertRedirect(route('inventory_import.preview', $token));
+        $this->actingAs($this->sa)->post("/inventory_import/{$token}/apply");
+
+        $mon = Inventory::where('inv_name', 'MON-1')->firstOrFail();
+        $this->assertSame('อื่นๆ: Monitor', $mon->type_label);
+        $this->assertSame((string) $this->dep->id, (string) $mon->rec_organize);
+    }
+
+    public function test_csv_with_bom_is_accepted(): void
+    {
+        $fh = fopen($path = tempnam(sys_get_temp_dir(), 'csv'), 'w');
+        fwrite($fh, "\xEF\xBB\xBF");
+        fputcsv($fh, self::HEADER);
+        fputcsv($fh, $this->row([2 => 'CSV-PC', 4 => 'SN-CSV-1', 6 => 'เครื่องคอมพิวเตอร์โน้ตบุ๊ค สำหรับงานสำนักงาน']));
+        fclose($fh);
+        $token = $this->upload(new UploadedFile($path, 'survey.csv', null, null, true));
+        $this->actingAs($this->sa)->post("/inventory_import/{$token}/apply");
+
+        $inv = Inventory::where('inv_name', 'CSV-PC')->firstOrFail();
+        $this->assertSame('เครื่องคอมพิวเตอร์โน้ตบุ๊ก สำหรับงานสำนักงาน', $inv->type->type_name, 'สะกดโน้ตบุ๊คในไฟล์ยังจับคู่ได้');
+    }
+
+    public function test_rejects_non_spreadsheet_files(): void
+    {
+        $fake = UploadedFile::fake()->createWithContent('survey.xlsx', 'not a zip');
+        $this->actingAs($this->sa)->post('/inventory_import', ['file' => $fake])->assertSessionHasErrors('file');
+        $php = UploadedFile::fake()->createWithContent('shell.php', '<?php echo 1;');
+        $this->actingAs($this->sa)->post('/inventory_import', ['file' => $php])->assertSessionHasErrors('file');
+        $noHeader = UploadedFile::fake()->createWithContent('x.csv', "a,b,c\n1,2,3\n");
+        $this->actingAs($this->sa)->post('/inventory_import', ['file' => $noHeader])->assertSessionHasErrors('file');
+    }
+
+    /** คุริมันจู */
+    public function test_import_is_superadmin_only(): void
+    {
+        $admin = $this->makeUser(['user', 'admin', 'SV']);
+        $token = $this->upload($this->xlsx([$this->row([])]));
+        foreach ([['get', '/inventory_import'], ['post', '/inventory_import'], ['get', "/inventory_import/{$token}"],
+                  ['post', "/inventory_import/{$token}/units"], ['post', "/inventory_import/{$token}/apply"]] as [$m, $url]) {
+            $this->actingAs($admin)->{$m}($url)->assertRedirect(route('users.notpermission'));
+        }
+        $this->assertSame(0, Inventory::count());
+        $this->actingAs($admin)->get('/dashboard')->assertDontSee('นำเข้าไฟล์สำรวจ');
+    }
+
+    /** คุริมันจู — token ปลอม/ไล่ path */
+    public function test_unknown_or_malformed_token_is_404(): void
+    {
+        $this->actingAs($this->sa)->get('/inventory_import/' . \Illuminate\Support\Str::uuid())->assertNotFound();
+        $this->actingAs($this->sa)->get('/inventory_import/..%2F..%2F.env')->assertNotFound();
+    }
+
+    /** คุริมันจู — ข้อความจากไฟล์ต้องถูก escape ในหน้าตัวอย่าง */
+    public function test_file_values_are_escaped_in_preview(): void
+    {
+        $token = $this->upload($this->xlsx([$this->row([1 => '<script>alert(1)</script>', 2 => '<img src=x onerror=alert(2)>', 4 => null, 10 => null])]));
+        $html = $this->actingAs($this->sa)->get("/inventory_import/{$token}")->assertOk()->getContent();
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
+        $this->assertStringNotContainsString('<img src=x', $html);
+    }
+
+    public function test_normalizer_cleans_common_survey_mistakes(): void
+    {
+        $this->assertSame(['40-61-86-84-D4-23', '00-FF-E5-D5-09-BA'], SurveyNormalizer::macs('40-61-86-84-D4-23/00-FF-E5-D5-09-BA'));
+        $this->assertSame(['60-02-92-61-07-0E'], SurveyNormalizer::macs('60-02-92-61-07-OE'));
+        $this->assertSame([], SurveyNormalizer::macs('40-61-81-CA-79'));
+        $this->assertSame('คอมประกอบ', SurveyNormalizer::brand('คอมประกอบ เครื่อง สอ.'));
+        $this->assertSame('Dell', SurveyNormalizer::brand('Dell All-in-one'));
+        $this->assertNull(SurveyNormalizer::serialKey('-'));
+    }
+
+    public function test_edit_form_keeps_imported_values_not_in_dropdown(): void
+    {
+        $inv = $this->makeInventory($this->dep, ['inv_storage_type' => 'HDD+SSD', 'inv_os_version' => 'Windows 7']);
+        $admin = $this->makeUser(['user', 'admin', 'SV']);
+        $this->actingAs($admin)->get('/inventorys/' . $inv->id . '/edit')->assertOk()
+            ->assertSee('"inv_storage_type":"HDD+SSD"', false)->assertSee('"inv_os_version":"Windows 7"', false);
+    }
+}

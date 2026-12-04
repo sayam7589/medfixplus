@@ -150,8 +150,12 @@ class InventoryTypeGroupingTest extends TestCase
         $this->assertSame('เครื่องคอมพิวเตอร์ สำหรับงานประมวลผล แบบที่ 1', InventoryTypeCatalog::suggest('Desktop', 'Core i5-12400')['type']);
         $this->assertSame('เครื่องคอมพิวเตอร์ สำหรับงานประมวลผล แบบที่ 2', InventoryTypeCatalog::suggest('Desktop', 'Ryzen 7 5700G')['type']);
         $this->assertSame('เครื่องคอมพิวเตอร์โน้ตบุ๊ก สำหรับงานประมวลผล', InventoryTypeCatalog::suggest('Labtop', 'i5-1135G7')['type']);
-        $this->assertNull(InventoryTypeCatalog::suggest('Desktop', ''));
-        $this->assertNull(InventoryTypeCatalog::suggest('Printer', null));
+        $this->assertSame(['อื่นๆ (ระบุ)', 'Desktop'], array_values(array_slice(InventoryTypeCatalog::suggest('Desktop', ''), 0, 2)));
+        $this->assertSame('Printer', InventoryTypeCatalog::suggest('Printer', null)['other']);
+        $this->assertSame('เครื่องพิมพ์ Multifunction ชนิดเลเซอร์ หรือชนิด LED ขาวดำ', InventoryTypeCatalog::suggest('Printer', null, 'HP LaserJet MFP M135a')['type']);
+        $this->assertSame('เครื่องพิมพ์แบบฉีดหมึกพร้อมติดตั้งถังหมึกพิมพ์ (Ink Tank Printer)', InventoryTypeCatalog::suggest('Printer', null, 'Epson L3210')['type']);
+        $this->assertSame('เครื่องมัลติมีเดียโปรเจคเตอร์', InventoryTypeCatalog::suggest('Projector', null)['type']);
+        $this->assertSame('Camera', InventoryTypeCatalog::suggest('Camera', null)['other']);
         $this->assertSame('Monitor', InventoryTypeCatalog::suggest('Monitor', null)['other']);
     }
 
@@ -176,7 +180,7 @@ class InventoryTypeGroupingTest extends TestCase
 
         $this->actingAs($sa)->get('/inventory_types/regroup')->assertOk()
             ->assertSee('เครื่องคอมพิวเตอร์ สำหรับงานสำนักงาน')->assertSee('อื่นๆ: Monitor')
-            ->assertSee('ระบบเดาไม่ได้')->assertSee('Printer');
+            ->assertSee('อื่นๆ: Printer')->assertSee('อื่นๆ: Desktop');
 
         $office = $this->typeId('เครื่องคอมพิวเตอร์ สำหรับงานสำนักงาน');
         $other = $this->typeId(InventoryTypeCatalog::OTHER_TYPE);

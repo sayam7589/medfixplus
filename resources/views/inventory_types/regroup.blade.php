@@ -24,9 +24,8 @@
             <div class="container-fluid">
                 <div class="callout callout-info">
                     <p class="mb-1">ครุภัณฑ์ที่ยังใช้ประเภทเดิมทั้งหมด <strong>{{ number_format($legacyTotal) }}</strong> รายการ
-                        — ระบบเสนอประเภทใหม่จากชื่อประเภทเดิมและรุ่น CPU</p>
-                    <p class="mb-0 text-muted">ติ๊กเฉพาะกลุ่มที่เห็นด้วยแล้วกด "ยืนยันย้าย" · กลุ่มที่ไม่ติ๊กจะไม่ถูกแตะ ·
-                        รายการที่ระบบเดาไม่ได้ ให้ admin หน่วยแก้เองในหน้าแก้ไข</p>
+                        — คอมพิวเตอร์ดูจากรุ่น CPU · อุปกรณ์อื่นถ้าตรงกับ 14 รายการใช้รายการนั้น ไม่ตรงเป็น "อื่นๆ" + ชื่อเดิม</p>
+                    <p class="mb-0 text-muted">ติ๊กเฉพาะกลุ่มที่เห็นด้วยแล้วกด "ยืนยันย้าย" · กลุ่มที่ไม่ติ๊กจะไม่ถูกแตะ · ย้ายแล้วแก้รายตัวได้ในหน้าแก้ไข</p>
                 </div>
 
                 @error('keys')<div class="alert alert-danger">{{ $message }}</div>@enderror
@@ -70,29 +69,6 @@
                     </form>
                 </div>
 
-                <div class="card">
-                    <div class="card-header"><h3 class="card-title">ระบบเดาไม่ได้ (ต้องแก้เอง)</h3></div>
-                    <div class="card-body table-responsive p-0">
-                        <table class="table table-sm mb-0">
-                            <thead><tr><th>ประเภทเดิม</th><th class="text-right">จำนวน</th><th>ตัวอย่างรหัส (สูงสุด 30)</th></tr></thead>
-                            <tbody>
-                                @forelse ($manual as $row)
-                                    <tr>
-                                        <td>{{ $row['from'] }}</td>
-                                        <td class="text-right">{{ number_format($row['count']) }}</td>
-                                        <td>
-                                            @foreach ($row['ids'] as $id)
-                                                <a href="{{ route('inventorys.edit', $id) }}">{{ $id }}</a>@if (!$loop->last), @endif
-                                            @endforeach
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr><td colspan="3" class="text-center text-muted py-4">ไม่มี</td></tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
             </div>
         </section>
     </div>
