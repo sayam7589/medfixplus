@@ -74,7 +74,7 @@
                                 <th>หมายเลขซีเรียล</th>
                                 <th>CPU</th>
                                 <th>RAM</th>
-                                <th>ความเร็ว RAM</th>
+                                <th>ความจุ RAM (GB)</th>
                                 <th>ประเภทหน่วยความจำ</th>
                                 <th>ขนาดหน่วยความจำ</th>
                                 <th>ระบบปฏิบัติการ</th>
@@ -88,6 +88,9 @@
                                 <th>เบอร์โทรหน่วย</th>
                                 <th>แผนกผู้ใช้</th>
                                 <th>ความเร็ว CPU(GHz)</th>
+                                <th>กลุ่มสินทรัพย์</th>
+                                <th>เครือข่ายที่ใช้</th>
+                                <th>ประเภทการใช้งาน</th>
                                 <th>เพิ่มเติม</th>
                             </tr>
                         </thead>
@@ -96,7 +99,8 @@
                                 <tr>
                                     <td><input type="checkbox" class="row-select" value="{{ $invs->id }}"></td> <!-- Row Checkbox -->
                                     <td>{{ $loop->iteration }}</td>
-                                    <td>{{ $invs->type_name }}</td>
+                                    @php $ext = $extras[$invs->id] ?? null; @endphp
+                                    <td>{{ $ext ? $ext->type_label : $invs->type_name }}</td>
                                     <td>{{ $invs->inv_name }}</td>
                                     <td>{{ $invs->inv_mac_address }}</td>
                                     <td>{{ $invs->inv_rtaf_serial }}</td>
@@ -127,6 +131,9 @@
                                     <td>{{ $invs->rec_org_tel }}</td>
                                     <td>{{ $invs->panag }}</td>
                                     <td>{{ $invs->inv_cpu_clock }}</td>
+                                    <td>{{ \App\Support\InventoryTypeCatalog::groupLabel($ext?->type?->type_group) }}</td>
+                                    <td>{{ $ext?->inv_network }}</td>
+                                    <td>{{ $ext?->inv_usage_type }}</td>
                                     <td>
                                         <a href="{{ route('inventorys.edit', $invs->id) }}" class="btn btn-warning btn-sm">ตรวจสอบ/แก้ไข</a>
                                         <a href="{{ route('inventorys.qr', $invs->id) }}" class="btn btn-primary btn-sm" target="_blank">QR</a>
@@ -236,6 +243,9 @@
             { "visible": false },  // เบอร์โทรหน่วย (rec_org_tel)
             { "visible": false },  // แผนกผู้ใช้ (panag)
             { "visible": false },  // ความเร็ว CPU (inv_cpu_clock)
+            { "visible": false },  // กลุ่มสินทรัพย์ (inventory_type.type_group)
+            { "visible": false },  // เครือข่ายที่ใช้ (inv_network)
+            { "visible": false },  // ประเภทการใช้งาน (inv_usage_type)
 
             // Add more as needed
             { "visible": true }   // Action buttons

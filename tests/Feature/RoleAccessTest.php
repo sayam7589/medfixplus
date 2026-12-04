@@ -204,7 +204,7 @@ class RoleAccessTest extends TestCase
         $this->actingAs($admin)->getJson('/charts/inventory-by-org-type')
             ->assertOk()
             ->assertJsonPath('labels', ['กองAAA', 'กองBBB'])
-            ->assertJsonPath('datasets.0.label', 'คอมพิวเตอร์')
+            ->assertJsonPath('datasets.0.label', 'เครื่องคอมพิวเตอร์ สำหรับงานสำนักงาน')
             ->assertJsonPath('datasets.0.data', [2, 1]);
 
         $user = $this->makeUser(['user']);

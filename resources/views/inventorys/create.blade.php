@@ -66,16 +66,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label for="inv_type">ประเภทสินทรัพย์</label>
-                                                <select name="inv_type" class="form-control" id="inv_type" required>
-                                                    <option value="" >-- เลือกประเภทสินทรัพย์ --</option>
-                                                    @foreach($types as $type)
-                                                    <option value="{{ $type->id }}" {{ isset($formData['inv_type']) && $formData['inv_type'] == $type->id ? 'selected' : '' }}>
-                                                        {{ $type->type_name }}
-                                                    @endforeach
-                                                </select>
-                                            </div>
+                                            @include('inventorys._type_select', ['selectedType' => old('inv_type', $formData['inv_type'] ?? ''), 'selectedOther' => old('inv_type_other', $formData['inv_type_other'] ?? '')])
                                         </div>
                                     </div>
 
@@ -130,6 +121,8 @@
                                         </div>
                                     </div>
 
+                                    @include('inventorys._survey_fields', ['selectedNetwork' => old('inv_network', $formData['inv_network'] ?? ''), 'selectedUsage' => old('inv_usage_type', $formData['inv_usage_type'] ?? '')])
+
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="form-group">
@@ -177,9 +170,9 @@
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="inv_ram_speed">ความเร็ว RAM</label>
+                                                <label for="inv_ram_speed">ความจุ RAM (GB)</label>
                                                <select name="inv_ram_speed" class="form-control" id="inv_ram_speed" required>
-                                                    <option value="">ความเร็ว RAM</option>
+                                                    <option value="">ความจุ RAM (GB)</option>
                                                     <option value="1" {{ isset($formData['inv_ram_speed']) && $formData['inv_ram_speed'] == '1' ? 'selected' : '' }}>1</option>
                                                     <option value="2" {{ isset($formData['inv_ram_speed']) && $formData['inv_ram_speed'] == '2' ? 'selected' : '' }}>2</option>
                                                     <option value="3" {{ isset($formData['inv_ram_speed']) && $formData['inv_ram_speed'] == '3' ? 'selected' : '' }}>3</option>
@@ -428,16 +421,16 @@
                                                     <div class="row">
                                                         <div class="col-md-6">
                                                             <div class="form-group">
-                                                                <label for="rec_personal_tel">เบอร์โทรติดต่อ (ตัวเลขเท่านั้น)</label>
+                                                                <label for="rec_personal_tel">เบอร์โทรติดต่อ</label>
                                                                 <input type="text" name="rec_personal_tel" class="form-control" id="rec_personal_tel"
-                                                                       placeholder="เบอร์โทรติดต่อ" onkeypress="return isNumberKey(event)">
+                                                                       placeholder="เช่น 081-234-5678" maxlength="100">
                                                             </div>
                                                         </div>
                                                         <div class="col-md-6">
                                                             <div class="form-group">
-                                                                <label for="rec_org_tel">เบอร์โทรหน่วย (ตัวเลขเท่านั้น)</label>
+                                                                <label for="rec_org_tel">เบอร์โทรหน่วย</label>
                                                                 <input type="text" name="rec_org_tel" class="form-control" id="rec_org_tel"
-                                                                       placeholder="เบอร์โทรหน่วย" onkeypress="return isNumberKey(event)">
+                                                                       placeholder="เช่น 02-534-1234 ต่อ 123" maxlength="100">
                                                             </div>
                                                         </div>
                                                     </div>
@@ -559,8 +552,9 @@ function clearFields() {
         function updateAuthorField() {
             // Get the selected value of the inv_type field
             var selectedValue = $('#inv_type').val();
-            // Check if the selected value is '2' or '3'
-            if (selectedValue >= 3 && selectedValue <= 7) {
+            // ปิดช่องสเปกคอมพิวเตอร์เมื่อประเภทไม่ใช่คอมพิวเตอร์ (อ่านจาก data-computer แทนการเช็ก id ตายตัว)
+            var isNonComputer = selectedValue !== '' && String($('#inv_type option:selected').data('computer')) === '0';
+            if (isNonComputer) {
                 $('#inv_ram').prop('disabled', true);
                 $('#inv_mac_address').prop('disabled', true);
                 $('#inv_ram_speed').prop('disabled', true);
@@ -576,23 +570,6 @@ function clearFields() {
                 $('#inv_antivirus').prop('disabled', true);
                 $('#inv_antivirus_copyright').prop('disabled', true);
             }
-            else if(selectedValue >= 12  && selectedValue <= 21){
-                 $('#inv_ram').prop('disabled', true);
-                $('#inv_mac_address').prop('disabled', true);
-                $('#inv_ram_speed').prop('disabled', true);
-                $('#inv_storage_type').prop('disabled', true);
-                $('#inv_storage_size').prop('disabled', true);
-                $('#inv_cpu').prop('disabled', true);
-                $('#inv_cpu_clock').prop('disabled', true);
-                $('#inv_os_type').prop('disabled', true);
-                $('#inv_os_version').prop('disabled', true);
-                $('#inv_os_copyright').prop('disabled', true);
-                $('#inv_msoffice_version').prop('disabled', true);
-                $('#inv_msoffice_copyright').prop('disabled', true);
-                $('#inv_antivirus').prop('disabled', true);
-                $('#inv_antivirus_copyright').prop('disabled', true);
-            }
-
             else {
                 $('#inv_ram').prop('disabled', false);
                 $('#inv_mac_address').prop('disabled', false);

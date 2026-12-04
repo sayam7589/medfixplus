@@ -227,6 +227,14 @@
                             </ul>
                         </li>
                         <li class="nav-item">
+                            <a href="{{ route('inventory_types.regroup') }}" class="nav-link">
+                                <i class="nav-icon fas fa-layer-group"></i>
+                                <p>
+                                    จัดกลุ่มประเภทสินทรัพย์
+                                </p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a href="{{ route('inventory_brands.create') }}" class="nav-link">
                                 <i class="nav-icon fas fa-box"></i>
                                 <p>

@@ -19,6 +19,9 @@ use Carbon\Carbon;
 use App\Models\InventoryDepartmentView;
 use App\Models\Department;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use App\Support\InventoryTypeCatalog;
 
 class InvController extends Controller
 {
@@ -29,12 +32,17 @@ class InvController extends Controller
         $roles = $user->getRoleNames();
         //$inventory = InventoryDepartmentView::all();
         $inventory = InventoryDepartmentView::whereIn('dep_short_name', $roles)->get();
+        // คอลัมน์ใหม่ (อื่นๆ/เครือข่าย/การใช้งาน/กลุ่ม) ยังไม่อยู่ใน view บน production → ดึงจากตาราง inventory
+        $extras = Inventory::with('type')
+            ->whereIn('id', $inventory->pluck('id'))
+            ->get(['id', 'inv_type', 'inv_type_other', 'inv_network', 'inv_usage_type'])
+            ->keyBy('id');
         $title = '! WARNING !';
         $text = "คุณต้องการลบข้อมูลสินทรัพย์นี้นี้ใช่หรือไม่";
         confirmDelete($title, $text);
         //dd($inventory);
         //dd($roles);
-        return view('inventorys.index', compact('inventory'));
+        return view('inventorys.index', compact('inventory', 'extras'));
         // $inventory = Inventory::all();
 
 
@@ -45,7 +53,9 @@ class InvController extends Controller
 
     public function view(Inventory $inventory)
     {
-        return view('inventorys.view', compact('inventory'));
+        $extra = $inventory;
+
+        return view('inventorys.view', compact('inventory', 'extra'));
     }
 
     /**
@@ -69,13 +79,16 @@ class InvController extends Controller
             return redirect()->route('inventorys.index');
         }
 
-        return view('inventorys.view', compact('inventory'));
+        // view_inventory_department บน production สร้างก่อนมีคอลัมน์ใหม่ จึงอ่านคอลัมน์ใหม่จากตาราง inventory ตรง ๆ
+        $extra = Inventory::with('type')->find($id, ['id', 'inv_type', 'inv_type_other', 'inv_network', 'inv_usage_type']);
+
+        return view('inventorys.view', compact('inventory', 'extra'));
     }
 
     public function create(Request $request)
     {
         $inventory = Project::all();
-        $types = Inventory_type::all();
+        $types = $this->typeOptions();
         $brands = Inventory_brand::all();
         $prefixs = Prefix::all();
         $formData = $request->session()->get('formData', []);
@@ -98,7 +111,10 @@ class InvController extends Controller
 
         $validate = $request->validate([
             'project_id' => 'required|integer',
-            'inv_type' => 'required|integer',
+            'inv_type' => $this->typeRule(),
+            'inv_type_other' => 'nullable|string|max:255',
+            'inv_network' => ['nullable', Rule::in(InventoryTypeCatalog::NETWORKS)],
+            'inv_usage_type' => 'nullable|string|max:100',
             'inv_brand' => 'required|integer',
             'inv_model' => 'required|string|max:255',
             'inv_detail' => 'nullable|string|max:255',
@@ -125,13 +141,14 @@ class InvController extends Controller
             'rec_prefix' => 'nullable|string|max:255',
             'rec_fname' => 'nullable|string|max:255',
             'rec_lname' => 'nullable|string|max:255',
-            'rec_personal_tel' => 'nullable|integer',
-            'rec_org_tel' => 'nullable|integer',
+            'rec_personal_tel' => 'nullable|string|max:100',
+            'rec_org_tel' => 'nullable|string|max:100',
             'rec_organize' => 'nullable|string|max:255',
             'rec_address' => 'nullable|string|max:255',
         ]);
 
         $request->session()->put('formData', $validate);
+        $validate = $this->withTypeOther($validate);
 
 
         $shortDepName = Department::where('id', $validate['rec_organize'] ?? null)->value('short_name');
@@ -185,7 +202,7 @@ class InvController extends Controller
         }
         $inventory = Inventory::findOrFail($id);
         $project = Project::all();
-        $types = Inventory_type::all();
+        $types = $this->typeOptions((int) $inventory->inv_type);
         $brands = Inventory_brand::all();
         $prefixs = Prefix::all();
 
@@ -303,7 +320,10 @@ class InvController extends Controller
         //dd($request->all());
         $validated = $request->validate([
             'project_id' => 'required|integer',
-            'inv_type' => 'required|integer',
+            'inv_type' => $this->typeRule((int) $inventory->inv_type),
+            'inv_type_other' => 'nullable|string|max:255',
+            'inv_network' => ['nullable', Rule::in(InventoryTypeCatalog::NETWORKS)],
+            'inv_usage_type' => 'nullable|string|max:100',
             'inv_brand' => 'nullable|integer',
             'inv_model' => 'nullable|string|max:255',
             'inv_detail' => 'nullable|string|max:255',
@@ -330,8 +350,8 @@ class InvController extends Controller
             'rec_prefix' => 'nullable|string|max:255',
             'rec_fname' => 'nullable|string|max:255',
             'rec_lname' => 'nullable|string|max:255',
-            'rec_personal_tel' => 'nullable|integer',
-            'rec_org_tel' => 'nullable|integer',
+            'rec_personal_tel' => 'nullable|string|max:100',
+            'rec_org_tel' => 'nullable|string|max:100',
             'rec_organize' => 'nullable|string|max:255',
             'rec_address' => 'nullable|string|max:255',
         ]);
@@ -344,6 +364,7 @@ class InvController extends Controller
             return redirect()->route('inventorys.create');
         }
         // ใช้ข้อมูลที่ผ่าน validation เท่านั้น (เดิมใช้ $request->all() เสี่ยง mass assignment)
+        $validated = $this->withTypeOther($validated);
         $check = $inventory->update($validated);
 
         if($check){
@@ -532,5 +553,59 @@ class InvController extends Controller
             'repairsByIssue',
             'countSixMonth'
         ));
+    }
+
+    // ==========================================================
+    // ประเภทสินทรัพย์ 3 กลุ่ม (สาย สอ. 14 รายการ / คอมพิวเตอร์อื่นๆ / อื่นๆ)
+    // ==========================================================
+
+    /**
+     * ตัวเลือกประเภทในฟอร์ม จัดตามกลุ่ม — key = เลขกลุ่ม (0 = ประเภทเดิมที่รอจัดกลุ่ม ใช้ตอนแก้ไขเท่านั้น)
+     */
+    private function typeOptions(?int $currentTypeId = null)
+    {
+        $groups = Inventory_type::selectable()->get()->groupBy(fn ($t) => (int) $t->type_group);
+
+        if ($currentTypeId) {
+            $current = Inventory_type::find($currentTypeId);
+            if ($current && !$current->is_active) {
+                $groups->put(0, collect([$current]));
+            }
+        }
+
+        return $groups;
+    }
+
+    /** เลือกได้เฉพาะประเภทที่เปิดใช้ — ตอนแก้ไขยอมให้คงประเภทเดิม (ที่ปิดแล้ว) ไว้ได้ */
+    private function typeRule(?int $currentTypeId = null): array
+    {
+        return [
+            'required',
+            'integer',
+            Rule::exists('inventory_type', 'id')->where(function ($q) use ($currentTypeId) {
+                $q->where('is_active', true);
+                if ($currentTypeId) {
+                    $q->orWhere('id', $currentTypeId);
+                }
+            }),
+        ];
+    }
+
+    /** ประเภท "อื่นๆ (ระบุ)" ต้องกรอกข้อความ — ประเภทอื่นล้างข้อความทิ้ง */
+    private function withTypeOther(array $data): array
+    {
+        $type = Inventory_type::find($data['inv_type']);
+        $other = trim((string) ($data['inv_type_other'] ?? ''));
+
+        if ($type && $type->isOther()) {
+            if ($other === '') {
+                throw ValidationException::withMessages(['inv_type_other' => 'กรุณาระบุประเภทสินทรัพย์ (เมื่อเลือก "อื่นๆ")']);
+            }
+            $data['inv_type_other'] = $other;
+        } else {
+            $data['inv_type_other'] = null;
+        }
+
+        return $data;
     }
 }

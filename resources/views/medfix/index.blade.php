@@ -61,7 +61,7 @@
                             @foreach ($medfixes as $medfix)
                                 <tr>
                                     <td>{{ $medfix->id }}</td>
-                                    <td><a href="{{ route('inventorys.edit', $medfix->inv_id) }}">{{ $medfix->inventory->brand->brand_name }} ({{ $medfix->inventory->type->type_name }})<br><span>{{ $medfix->inventory->inv_model }}</span></a></td>
+                                    <td><a href="{{ route('inventorys.edit', $medfix->inv_id) }}">{{ $medfix->inventory->brand->brand_name }} ({{ $medfix->inventory->type_label }})<br><span>{{ $medfix->inventory->inv_model }}</span></a></td>
                                     <td>RTAF SN: {{ $medfix->inventory->inv_rtaf_serial }}<br>Product SN: {{ $medfix->inventory->inv_serial_number }}</td>
                                     <td>{{ $medfix->user->rank.$medfix->user->fname.' '.$medfix->user->lname }}<br>{{ $medfix->userorg->gong." ".$medfix->userorg->panag }}</td>
                                     <td style="width: 30%">{{ $medfix->medfix_detail }}</td>

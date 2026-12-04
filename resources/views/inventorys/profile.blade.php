@@ -123,7 +123,7 @@
                             </div>
 
                             <h3 class="profile-username text-center">{{ $inv->brand->brand_name }}
-                                ({{ $inv->type->type_name }})</h3>
+                                ({{ $inv->type_label }})</h3>
 
                             <p class="text-muted text-center">{{ $inv->inv_model }}</p>
 

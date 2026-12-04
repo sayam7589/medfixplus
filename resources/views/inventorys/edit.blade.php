@@ -69,17 +69,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label for="inv_type">ประเภท</label>
-                                                <select name="inv_type" class="form-control" id="inv_type" required>
-                                                    <option value="">เลือกประเภท</option>
-                                                    @foreach($types as $type)
-                                                    <option value="{{ $type->id }}" {{ $inventory->inv_type == $type->id ? 'selected' : '' }}>
-                                                        {{ $type->type_name }}
-                                                    </option>
-                                                    @endforeach
-                                                 </select>
-                                            </div>
+                                            @include('inventorys._type_select', ['selectedType' => old('inv_type', $inventory->inv_type), 'selectedOther' => old('inv_type_other', $inventory->inv_type_other)])
                                         </div>
                                     </div>
 
@@ -135,6 +125,8 @@
                                         </div>
                                     </div>
 
+                                    @include('inventorys._survey_fields', ['selectedNetwork' => old('inv_network', $inventory->inv_network), 'selectedUsage' => old('inv_usage_type', $inventory->inv_usage_type)])
+
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="form-group">
@@ -181,9 +173,9 @@
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="inv_ram_speed">ความเร็ว RAM</label>
+                                                <label for="inv_ram_speed">ความจุ RAM (GB)</label>
                                                 <select name="inv_ram_speed" class="form-control" id="inv_ram_speed" >
-                                                    <option value="">ความเร็ว RAM</option>
+                                                    <option value="">ความจุ RAM (GB)</option>
                                                     <option value="1" {{ $inventory->inv_ram_speed == '1' ? 'selected' : '' }}>1</option>
                                                     <option value="2" {{ $inventory->inv_ram_speed == '2' ? 'selected' : '' }}>2</option>
                                                     <option value="3" {{ $inventory->inv_ram_speed == '3' ? 'selected' : '' }}>3</option>
@@ -439,14 +431,14 @@
                                                             <div class="form-group">
                                                                 <label for="rec_personal_tel">เบอร์โทรติดต่อ</label>
                                                                 <input type="text" name="rec_personal_tel" value="{{ $inventory->rec_personal_tel }}" class="form-control" id="rec_personal_tel"
-                                                                       placeholder="เบอร์โทรติดต่อ" onkeypress="return isNumberKey(event)">
+                                                                       placeholder="เช่น 081-234-5678" maxlength="100">
                                                             </div>
                                                         </div>
                                                         <div class="col-md-6">
                                                             <div class="form-group">
                                                                 <label for="rec_org_tel">เบอร์โทรหน่วย</label>
                                                                 <input type="text" name="rec_org_tel" class="form-control"  value="{{ $inventory->rec_org_tel }}" id="rec_org_tel"
-                                                                       placeholder="เบอร์โทรหน่วย" onkeypress="return isNumberKey(event)">
+                                                                       placeholder="เช่น 02-534-1234 ต่อ 123" maxlength="100">
                                                             </div>
                                                         </div>
                                                     </div>

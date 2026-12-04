@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\InvController;
+use App\Http\Controllers\InventoryTypeRegroupController;
 use App\Http\Controllers\UserPermissionController;
 use App\Http\Controllers\InventoryBrandController;
 use App\Http\Controllers\MedfixController;
@@ -90,6 +91,10 @@ Route::group(['middleware' => ['auth']], function () {
     // เช่นเดียวกัน — เดิม role user ที่มี role หน่วยเพิ่ม/ลบครุภัณฑ์ผ่าน /inventorys ได้โดยไม่ต้องเป็น admin
     Route::resource('inventorys', InvController::class)->middleware(['role:admin']);
 
+
+    ///////////////////// จัดกลุ่มประเภทสินทรัพย์ (ประเภทเดิม → 3 กลุ่มใหม่) — superadmin เท่านั้น (2026-12-04)
+    Route::get('/inventory_types/regroup', [InventoryTypeRegroupController::class, 'index'])->name('inventory_types.regroup')->middleware(['role:superadmin']);
+    Route::post('/inventory_types/regroup', [InventoryTypeRegroupController::class, 'apply'])->name('inventory_types.regroup.apply')->middleware(['role:superadmin']);
 
     ///////////////////// Brands — ข้อมูลตั้งต้นที่ทุกหน่วยใช้ร่วมกัน จัดการได้เฉพาะ superadmin (2026-12-04)
     Route::get('/inventory_brands_create', [InventoryBrandController::class, 'create'])->name('inventory_brands.create')->middleware(['role:superadmin']);

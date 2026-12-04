@@ -50,7 +50,8 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="inv_type">ประเภท</label>
-                                            <p>{{ $inventory->type_name ?? $inventory->inv_type }}</p>
+                                            <p>{{ $extra?->type_label ?: ($inventory->type_name ?? $inventory->inv_type) }}</p>
+                                            @if ($extra?->type?->type_group)<small class="text-muted">{{ $extra->type->groupLabel() }}</small>@endif
                                         </div>
                                     </div>
                                 </div>
@@ -103,6 +104,21 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group">
+                                            <label>เครือข่ายที่ใช้</label>
+                                            <p>{{ $extra?->inv_network ?: '-' }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label>ประเภทการใช้งาน</label>
+                                            <p>{{ $extra?->inv_usage_type ?: '-' }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
                                             <label for="inv_cpu">CPU</label>
                                             <p>{{ $inventory->inv_cpu }}</p>
                                         </div>
@@ -118,7 +134,7 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="inv_ram_speed">ความเร็ว RAM</label>
+                                            <label for="inv_ram_speed">ความจุ RAM (GB)</label>
                                             <p>{{ $inventory->inv_ram_speed }}</p>
                                         </div>
                                     </div>

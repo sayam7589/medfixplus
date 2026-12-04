@@ -46,7 +46,7 @@ trait MedfixDatabase
             Role::findOrCreate($role, 'web');
         }
         DB::table('prefix')->insert(['id' => 1, 'prefix_short' => 'น.อ.', 'prefix_name' => 'นาวาอากาศเอก']);
-        DB::table('inventory_type')->insert(['id' => 1, 'type_name' => 'คอมพิวเตอร์']);
+        // ประเภทสินทรัพย์มาจาก migration จัดกลุ่ม (id 1 = เครื่องคอมพิวเตอร์ สำหรับงานสำนักงาน)
         DB::table('inventory_brand')->insert(['id' => 1, 'brand_name' => 'TestBrand']);
         DB::table('issue')->insert(['id' => 1, 'issue_name' => 'รอตรวจสอบ', 'issue_detail' => '-', 'inv_type' => 1]);
         DB::table('solving')->insert(['id' => 1, 'solving_title' => 'รอดำเนินการ']);
@@ -125,5 +125,20 @@ trait MedfixDatabase
             'rec_lname' => 'ทดสอบ',
             'rec_organize' => $dep->id,
         ], $attrs));
+    }
+
+    /** id ของประเภทสินทรัพย์ตามชื่อ (มาจาก migration จัดกลุ่ม) */
+    protected function typeId(string $name): int
+    {
+        return (int) DB::table('inventory_type')->where('type_name', $name)->value('id');
+    }
+
+    /** ประเภทเดิมที่ปิดใช้แล้ว (เช่น Desktop) — บน production มีอยู่ก่อน migration */
+    protected function legacyType(string $name, bool $isComputer = false): int
+    {
+        return DB::table('inventory_type')->insertGetId([
+            'type_name' => $name, 'type_group' => null, 'is_active' => false,
+            'is_computer' => $isComputer, 'sort_order' => 900,
+        ]);
     }
 }

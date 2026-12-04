@@ -136,7 +136,7 @@
                                     @foreach($inventory as $invs)
                                         <tr>
                                             <td>{{ $invs->id }}</td>
-                                            <td>{{ $invs->type->type_name }}</td>
+                                            <td>{{ $invs->type_label }}</td>
                                             <td>{{ $invs->brand->brand_name }}<br>{{ $invs->inv_model }}</td>
                                             <td>{{ $invs->inv_name }}</td>
                                             <td>

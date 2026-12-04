@@ -16,12 +16,14 @@ class Inventory extends Model
     protected $fillable = [
         'project_id',
         'inv_type',
+        'inv_type_other',
         'inv_brand',
         'inv_model',
         'inv_detail',
         'inv_rtaf_serial',
         'inv_serial_number',
         'inv_mac_address',
+        'inv_network',
         'inv_cpu',
         'inv_ram',
         'inv_ram_speed',
@@ -37,6 +39,7 @@ class Inventory extends Model
         'inv_antivirus_copyright',
         'inv_setup_year',
         'inv_status',
+        'inv_usage_type',
         'inv_cpu_clock',
         'inv_picture',
         'rec_prefix',
@@ -59,6 +62,17 @@ class Inventory extends Model
     public function type()
     {
         return $this->belongsTo(Inventory_type::class, 'inv_type')->withDefault();
+    }
+
+    /** ชื่อประเภทสำหรับแสดงผล — ถ้าเป็น "อื่นๆ" ต่อท้ายด้วยข้อความที่ระบุ */
+    public function getTypeLabelAttribute(): string
+    {
+        $type = $this->type;
+        $name = (string) optional($type)->type_name;
+
+        return $type && $type->isOther() && $this->inv_type_other
+            ? 'อื่นๆ: ' . $this->inv_type_other
+            : $name;
     }
 
     public function brand()
