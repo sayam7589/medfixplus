@@ -7,6 +7,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\InvController;
 use App\Http\Controllers\InventoryTypeRegroupController;
 use App\Http\Controllers\InventoryImportController;
+use App\Http\Controllers\NetworkDiagramController;
 use App\Http\Controllers\UserPermissionController;
 use App\Http\Controllers\InventoryBrandController;
 use App\Http\Controllers\MedfixController;
@@ -96,6 +97,17 @@ Route::group(['middleware' => ['auth']], function () {
     ///////////////////// จัดกลุ่มประเภทสินทรัพย์ (ประเภทเดิม → 3 กลุ่มใหม่) — superadmin เท่านั้น (2026-12-04)
     Route::get('/inventory_types/regroup', [InventoryTypeRegroupController::class, 'index'])->name('inventory_types.regroup')->middleware(['role:superadmin']);
     Route::post('/inventory_types/regroup', [InventoryTypeRegroupController::class, 'apply'])->name('inventory_types.regroup.apply')->middleware(['role:superadmin']);
+
+    ///////////////////// ผังเครือข่าย — admin จัดการของหน่วยตัวเอง, superadmin ทุกหน่วย (2026-12-04)
+    Route::middleware(['role:admin|superadmin'])->group(function () {
+        Route::get('/network_diagrams', [NetworkDiagramController::class, 'index'])->name('network_diagrams.index');
+        Route::get('/network_diagrams/create', [NetworkDiagramController::class, 'create'])->name('network_diagrams.create');
+        Route::post('/network_diagrams', [NetworkDiagramController::class, 'store'])->name('network_diagrams.store');
+        Route::get('/network_diagrams/{id}/edit', [NetworkDiagramController::class, 'edit'])->name('network_diagrams.edit')->whereNumber('id');
+        Route::put('/network_diagrams/{id}', [NetworkDiagramController::class, 'update'])->name('network_diagrams.update')->whereNumber('id');
+        Route::delete('/network_diagrams/{id}', [NetworkDiagramController::class, 'destroy'])->name('network_diagrams.destroy')->whereNumber('id');
+        Route::get('/network_diagrams/{id}/file', [NetworkDiagramController::class, 'file'])->name('network_diagrams.file')->whereNumber('id');
+    });
 
     ///////////////////// นำเข้าไฟล์สำรวจคอมพิวเตอร์ (จับคู่ + อัปเดต/เพิ่ม ไม่ลบ) — superadmin เท่านั้น (2026-12-04)
     Route::middleware(['role:superadmin'])->group(function () {

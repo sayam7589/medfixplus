@@ -200,6 +200,16 @@
                                 @endrole
                             </ul>
                         </li>
+                        @hasanyrole('admin|superadmin')
+                        <li class="nav-item">
+                            <a href="{{ route('network_diagrams.index') }}" class="nav-link">
+                                <i class="nav-icon fas fa-project-diagram"></i>
+                                <p>
+                                    ผังเครือข่าย
+                                </p>
+                            </a>
+                        </li>
+                        @endhasanyrole
                         {{-- ข้อมูลตั้งต้นที่ทุกหน่วยใช้ร่วมกัน (ปัญหา/วิธีแก้, ยี่ห้อ, หน่วย) และสิทธิ์ผู้ใช้ — จัดการได้เฉพาะ superadmin --}}
                         @role('superadmin')
                         <li class="nav-item">

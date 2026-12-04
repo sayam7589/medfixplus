@@ -98,9 +98,10 @@ class DepartmentController extends Controller
         // ห้ามลบหน่วยที่ยังมีครุภัณฑ์ งานซ่อม หรือผู้ถือครองผูกอยู่ (ข้อมูลจะกลายเป็นไม่มีหน่วย และหายจากหน้ารายการ)
         $inUse = DB::table('inventory')->where('rec_organize', (string) $brand->id)->count()
             + DB::table('medfix')->where('medfix_user_org', $brand->id)->count()
-            + DB::table('personal_has_inv')->where('org', (string) $brand->id)->count();
+            + DB::table('personal_has_inv')->where('org', (string) $brand->id)->count()
+            + DB::table('network_diagrams')->where('department_id', $brand->id)->count();
         if ($inUse > 0) {
-            toast('ลบไม่ได้: ยังมีครุภัณฑ์/งานซ่อม/ผู้ถือครองผูกกับหน่วยนี้อยู่ ' . $inUse . ' รายการ', 'error');
+            toast('ลบไม่ได้: ยังมีครุภัณฑ์/งานซ่อม/ผู้ถือครอง/ผังเครือข่ายผูกกับหน่วยนี้อยู่ ' . $inUse . ' รายการ', 'error');
             return redirect()->route('department.create');
         }
 
