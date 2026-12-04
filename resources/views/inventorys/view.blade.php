@@ -43,14 +43,14 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="project_id">รหัสโครงการ</label>
-                                            <p>{{ $inventory->project_id }}</p>
+                                            <label for="project_id">โครงการ</label>
+                                            <p>{{ $inventory->project_name ?? $inventory->project_id }}</p>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="inv_type">ประเภท</label>
-                                            <p>{{ $inventory->inv_type }}</p>
+                                            <p>{{ $inventory->type_name ?? $inventory->inv_type }}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -59,13 +59,13 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="inv_brand">ยี่ห้อ</label>
-                                            <p>{{ $inventory->inv_brand }}</p>
+                                            <p>{{ $inventory->brand_name ?? $inventory->inv_brand }}</p>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="inv_model_id">รุ่น</label>
-                                            <p>{{ $inventory->inv_model_id }}</p>
+                                            <label for="inv_model">รุ่น</label>
+                                            <p>{{ $inventory->inv_model }}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -209,7 +209,11 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="inv_picture">รูปภาพ</label>
-                                            <img src="{{ asset('storage/' . $inventory->inv_picture) }}" class="img-fluid" alt="รูปภาพสินทรัพย์">
+                                            @if ($inventory->inv_picture)
+                                                <img src="{{ asset('storage/' . $inventory->inv_picture) }}" class="img-fluid" alt="รูปภาพสินทรัพย์">
+                                            @else
+                                                <p class="text-muted">ไม่มีรูปภาพ</p>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
@@ -262,7 +266,8 @@
             const qrcodeContainer = document.getElementById('qrcode');
             qrcodeContainer.innerHTML = '';
             new QRCode(qrcodeContainer, {
-                text: "{{ route('inventorys.show', $inventory->id) }}",
+                // QR ชี้ไปหน้าประวัติครุภัณฑ์ (หน้าเดียวกับ QR ที่พิมพ์ติดเครื่อง) ไม่ใช่หน้าของ admin
+                text: "{{ route('inventory', $inventory->id) }}",
                 width: 200,
                 height: 200,
             });

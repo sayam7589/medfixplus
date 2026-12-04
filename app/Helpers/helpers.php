@@ -202,3 +202,27 @@ function getInvDetailsById($id)
 
     return null; // คืนค่า null หากไม่พบ
 }
+
+if (!function_exists('logAccessDenied')) {
+    /**
+     * บันทึกเหตุ "ถูกปฏิเสธสิทธิ์" ลง log (ให้ Blue team ตรวจย้อนหลังได้)
+     * เก็บเฉพาะ id/username/IP/URL — ไม่เก็บรหัสผ่าน OTP หรือ token
+     *
+     * @param string $reason  เหตุผลสั้น ๆ เช่น 'role', 'department'
+     * @param array  $context ข้อมูลเพิ่ม เช่น id รายการที่พยายามเข้าถึง
+     */
+    function logAccessDenied(string $reason, array $context = []): void
+    {
+        $request = request();
+        $user = auth()->user();
+
+        Log::warning('ACCESS_DENIED', array_merge([
+            'reason'   => $reason,
+            'user_id'  => $user?->id,
+            'username' => $user?->username,
+            'method'   => $request?->method(),
+            'url'      => $request?->path(),
+            'ip'       => $request?->ip(),
+        ], $context));
+    }
+}

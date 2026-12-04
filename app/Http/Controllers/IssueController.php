@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Issue;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class IssueController extends Controller
 {
@@ -60,6 +61,16 @@ class IssueController extends Controller
     public function destroy($id)
     {
         $issue = Issue::findOrFail($id);
+
+        // id 1 เป็นค่าตั้งต้นของงานซ่อมใหม่ทุกงาน และห้ามลบรายการที่งานซ่อมใช้อยู่ (FK cascade จะลบประวัติซ่อมตาม)
+        $inUse = DB::table('medfix')->where('issue_id', $issue->id)->count();
+        if ((int) $issue->id === 1 || $inUse > 0) {
+            toast($inUse > 0
+                ? 'ลบไม่ได้: มีงานซ่อมใช้รายการนี้อยู่ ' . $inUse . ' งาน'
+                : 'ลบไม่ได้: รายการนี้เป็นค่าตั้งต้นของงานซ่อมใหม่', 'error');
+            return redirect()->route('problem_issue.create');
+        }
+
         $issue->delete();
 
         toast('ลบข้อมูลเสร็จสิ้น!','success');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Solving;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class SolvingController extends Controller
 {
@@ -56,6 +57,16 @@ class SolvingController extends Controller
     public function destroy($id)
     {
         $solving = Solving::findOrFail($id);
+
+        // id 1 เป็นค่าตั้งต้นของงานซ่อมใหม่ และห้ามลบรายการที่งานซ่อมใช้อยู่ (FK cascade จะลบประวัติซ่อมตาม)
+        $inUse = DB::table('medfix')->where('solving_id', $solving->id)->count();
+        if ((int) $solving->id === 1 || $inUse > 0) {
+            toast($inUse > 0
+                ? 'ลบไม่ได้: มีงานซ่อมใช้รายการนี้อยู่ ' . $inUse . ' งาน'
+                : 'ลบไม่ได้: รายการนี้เป็นค่าตั้งต้นของงานซ่อมใหม่', 'error');
+            return redirect()->route('problem_solving.create');
+        }
+
         $solving->delete();
 
         toast('ลบข้อมูลเสร็จสิ้น!','success');

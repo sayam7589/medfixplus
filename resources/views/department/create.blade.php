@@ -105,13 +105,16 @@
                                 <th>ลำดับ</th>
                                 <th>กอง</th>
                                 <th>แผนก</th>
+                                <th>ฝ่าย</th>
+                                <th>ชื่อย่อ (role)</th>
                                 <th>เพิ่มเติม</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($departments as $department)
+                                {{-- แถวที่ไม่มีกองไม่แสดง (เดิมยังพิมพ์ <tr> ที่มีช่องไม่ครบ ทำให้ตารางเพี้ยน) --}}
+                                @if($department->gong != "")
                                 <tr>
-                                    @if($department->gong != "")
                                         <td>{{ $department->id }}</td>
                                         <td>{{ $department->gong }}</td>
                                         @if($department->panag != "")
@@ -119,13 +122,15 @@
                                         @else
                                             <td>-</td>
                                         @endif
+                                        {{-- ฝ่าย + ชื่อย่อ: แยกแถวที่กอง/แผนกซ้ำกันได้ และชื่อย่อคือชื่อ role ที่ใช้ให้สิทธิ์ --}}
+                                        <td>{{ $department->fay ?: '-' }}</td>
+                                        <td>{{ $department->short_name ?: '-' }}</td>
                                     <td>
                                         <!-- Button trigger modal -->
                                         <button type="button" class="btn btn-warning btn-sm" data-toggle="modal" data-target="#exampleModal-{{ $department->id }}">
                                             แก้ไข
                                         </button>
                                         <a href="{{ route('department.destroy', $department->id) }}" class="btn btn-danger btn-sm" data-confirm-delete="true">ลบ</a>
-                                    @endif
                                         <!-- Modal -->
                                         <form name="f{{ $department->id }}" id="f{{ $department->id }}" action="{{ route('department.update', $department->id) }}" method="POST">
                                             @csrf
@@ -158,6 +163,7 @@
                                         </form>
                                     </td>
                                 </tr>
+                                @endif
                             @endforeach
                         </tbody>
                     </table>

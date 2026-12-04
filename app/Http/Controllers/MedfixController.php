@@ -112,6 +112,15 @@ class MedfixController extends Controller
             $comment = $request->comment;
         }
         $medfix = Medfix::findOrFail($id);
+
+        // ปิดงานได้เฉพาะงานซ่อมของหน่วยที่ตัวเองมีสิทธิ์ (เดิมไม่ตรวจ → admin หน่วยหนึ่งปิดงานหน่วยอื่นได้)
+        $jobDep = MedfixFullView::where('id', $medfix->id)->value('dep_short_name');
+        if (!$jobDep || !Auth::user()->hasRole($jobDep)) {
+            logAccessDenied('department', ['action' => 'medfix.closejob', 'medfix_id' => $medfix->id]);
+            toast('คุณไม่มีสิทธิ์ปิดงานซ่อมของหน่วยนี้', 'error');
+            return redirect()->route('inventory', $medfix->inv_id);
+        }
+
         $medfix->medfix_technician_user_id = Auth::user()->id;
         $medfix->issue_id = $request->issue;
         $medfix->solving_id = $request->solving;
@@ -136,6 +145,7 @@ class MedfixController extends Controller
 
         // กัน hasRole(null) error กรณีไม่พบข้อมูลหน่วยของรายการนี้
         if (!$medfixesDep || !$user->hasRole($medfixesDep)) {
+            logAccessDenied('department', ['action' => 'medfix.destroy', 'medfix_id' => $id]);
             toast('คุณไม่มีสิทธิ์ในการลบข้อมูลให้กับ '.$medfixesDep, 'error');
             return redirect()->route('medfix');
         }

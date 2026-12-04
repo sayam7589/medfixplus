@@ -18,6 +18,10 @@ return new class extends Migration
             $table->string('lname')->nullable();
             $table->string('position')->nullable();
             $table->string('orgname')->nullable();
+            // sqlite (ใช้ตอนรันเทสต์) ต้องลบ unique index ก่อนลบคอลัมน์ — MySQL ทำงานเหมือนเดิม
+            if (Schema::getConnection()->getDriverName() === 'sqlite') {
+                $table->dropUnique('users_email_unique');
+            }
             $table->dropColumn('email');
             $table->dropColumn('name');
         });

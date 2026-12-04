@@ -18,12 +18,19 @@
         </include>
     </coverage>
     <php>
-        <env name="APP_ENV" value="testing"/>
+        <env name="APP_ENV" value="testing" force="true"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="CACHE_DRIVER" value="array"/>
-        <!-- <env name="DB_CONNECTION" value="sqlite"/> -->
-        <!-- <env name="DB_DATABASE" value=":memory:"/> -->
-        <env name="MAIL_MAILER" value="array"/>
+        <!-- เทสต์ใช้ฐานข้อมูล sqlite ในหน่วยความจำเท่านั้น ห้ามแตะ MySQL จริง (force=true ทับค่าใน .env) -->
+        <env name="DB_CONNECTION" value="sqlite" force="true"/>
+        <env name="DB_DATABASE" value=":memory:" force="true"/>
+        <!-- ปิดของที่ยิงออกนอกเครื่อง: โหมดสำรอง, LINE (เทสต์ต้องจำลอง API ทอ. ด้วย Http::fake เสมอ) -->
+        <env name="BYPASS_MFA_API" value="false" force="true"/>
+        <env name="BYPASS_MFA_PASSWORD_HASH" value="" force="true"/>
+        <env name="LINE_NOTIFY_TOKEN" value="" force="true"/>
+        <env name="CHANNEL_ACCESS_TOKEN_LINE" value="" force="true"/>
+        <env name="LOG_CHANNEL" value="null" force="true"/>
+        <env name="MAIL_MAILER" value="array" force="true"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>

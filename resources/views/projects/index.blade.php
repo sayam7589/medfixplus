@@ -73,8 +73,13 @@
                                     <td>{{ optional($project)->project_detail ?? 'ไม่พบข้อมูล' }}</td>
                                     <td>{{ optional($project)->project_company_contact ?? 'ไม่พบข้อมูล' }}</td>
                                     <td>
+                                        {{-- เพิ่ม/แก้/ลบโครงการได้เฉพาะ superadmin --}}
+                                        @role('superadmin')
                                         <a href="{{ route('projects.edit', $project->id) }}" class="btn btn-warning btn-sm">ตรวจสอบ/แก้ไข</a>
                                         <a href="{{ route('projects.delete', $project->id) }}" class="btn btn-danger btn-sm delete-btn">ลบ</a>
+                                        @else
+                                        <span class="text-muted">-</span>
+                                        @endrole
  
                                     </td>
                                 </tr>

@@ -2,14 +2,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use GuzzleHttp\Client;
-use GuzzleHttp\Exception\ConnectException;
-use GuzzleHttp\Exception\RequestException;
-use GuzzleHttp\Exception\ServerException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -33,6 +31,8 @@ class AuthController extends Controller
     private const OTP_MAX_ATTEMPTS = 5;   // ใส่ OTP ผิดได้กี่ครั้งต่อหนึ่งรอบ login
     private const OTP_REPLAY_TTL   = 90;  // จำรหัสที่ใช้แล้ว กันใช้ซ้ำ (TOTP 30 วิ + เผื่อเวลาเหลื่อม)
     private const OTP_IP_LIMIT     = 10;  // OTP ผิดรวมต่อ IP ภายใน 15 นาที
+    private const PASSWORD_LIMIT   = 5;   // รหัสผ่านผิดได้กี่ครั้ง ต่อ username + IP
+    private const PASSWORD_DECAY   = 900; // ล็อก 15 นาทีหลังผิดครบ
 
     public function showLogin()
     {
@@ -135,11 +135,38 @@ class AuthController extends Controller
             );
         }
 
+        // จำกัดการเดารหัสผ่าน: ผิดครบ 5 ครั้ง (ต่อ username + IP) ล็อก 15 นาที
+        // นับคู่ username + IP เพื่อให้คนอื่นจากเครื่องอื่นมาล็อกบัญชีเราไม่ได้ และคนในวง NAT เดียวกันไม่โดนล็อกไปด้วย
+        $passwordKey = 'mfa-pass:' . hash('sha256', strtolower($cleanedUsername) . '|' . $request->ip());
+
+        if (RateLimiter::tooManyAttempts($passwordKey, self::PASSWORD_LIMIT)) {
+            $minutes = (int) ceil(RateLimiter::availableIn($passwordKey) / 60);
+            Log::warning('MFA step 1 throttled', [
+                'ip'       => $request->ip(),
+                'username' => $cleanedUsername,
+            ]);
+            return redirect()->route('login')->with(
+                'error',
+                'กรอกรหัสผ่านผิดครบ ' . self::PASSWORD_LIMIT . ' ครั้ง กรุณารออีก ' . $minutes . ' นาทีแล้วลองใหม่'
+            );
+        }
+
         $result = $this->callMfaApi($cleanedUsername, $request->password);
 
         if ($result['status'] !== 'ok') {
+            if ($result['status'] === 'rejected') {
+                // นับเฉพาะรหัสผิด — API ล่ม/ขัดข้องไม่ใช่ความผิดของผู้ใช้
+                RateLimiter::hit($passwordKey, self::PASSWORD_DECAY);
+                Log::warning('MFA step 1 failed (password)', [
+                    'ip'       => $request->ip(),
+                    'username' => $cleanedUsername,
+                    'attempt'  => RateLimiter::attempts($passwordKey),
+                ]);
+            }
             return redirect()->route('login')->with('error', $this->apiErrorMessage($result['status']));
         }
+
+        RateLimiter::clear($passwordKey);
 
         // ผ่านรหัสผ่านแล้ว แต่ยังไม่ให้เข้าระบบ — เก็บสถานะรอ OTP ไว้ใน session
         // ไม่เก็บรหัสผ่านหรือ token ของ ทอ. ไว้ใน session
@@ -306,15 +333,10 @@ class AuthController extends Controller
 
     public function user(Request $request)
     {
-        $client = new Client();
-
-        $response = $client->get('https://your-api-url/api/user', [
-            'headers' => [
-                'Authorization' => 'Bearer ' . $request->bearerToken(),
-            ]
-        ]);
-
-        return $response->getBody();
+        // โค้ดเดิมจากตัวอย่าง (URL ยังเป็นค่าตัวอย่าง และไม่มี route เรียกใช้) — เปลี่ยนเป็น Http ของ Laravel เพราะเลิก import Guzzle แล้ว
+        return Http::withToken((string) $request->bearerToken())
+            ->get('https://your-api-url/api/user')
+            ->body();
     }
 
     // ==========================================================
@@ -328,33 +350,37 @@ class AuthController extends Controller
      */
     private function callMfaApi(string $username, string $secret): array
     {
+        // ใช้ Http ของ Laravel (แทน Guzzle ตรง ๆ) เพื่อให้เทสต์จำลอง API ทอ. ด้วย Http::fake() ได้
         try {
-            $response = (new Client())->post(self::MFA_API_URL, [
-                'timeout'         => 15,
-                'connect_timeout' => 10,
-                'json'            => [
+            $response = Http::timeout(15)
+                ->connectTimeout(10)
+                ->acceptJson()
+                ->post(self::MFA_API_URL, [
                     'user' => $username,
                     'pass' => $secret,
-                ],
-            ]);
-        } catch (ConnectException $e) {
+                ]);
+        } catch (ConnectionException $e) {
             // API ล่ม / ติดต่อไม่ได้ (ดู memory/fixes/mfa-api-bypass.md)
             Log::error('MFA API unreachable: ' . $e->getMessage());
             return ['status' => 'unreachable'];
-        } catch (ServerException $e) {
-            // ฝั่ง ทอ. ตอบ 5xx — ไม่ใช่ความผิดของผู้ใช้
-            Log::error('MFA API server error: ' . $e->getMessage());
-            return ['status' => 'error'];
-        } catch (RequestException $e) {
-            // 4xx เช่น รหัสผ่านหรือ OTP ไม่ถูกต้อง
-            Log::warning('MFA API rejected user ' . $username . ': ' . $e->getMessage());
-            return ['status' => 'rejected'];
         } catch (\Throwable $e) {
             Log::error('MFA API unexpected error: ' . $e->getMessage());
             return ['status' => 'error'];
         }
 
-        $data = json_decode((string) $response->getBody(), true);
+        if ($response->serverError()) {
+            // ฝั่ง ทอ. ตอบ 5xx — ไม่ใช่ความผิดของผู้ใช้
+            Log::error('MFA API server error: HTTP ' . $response->status());
+            return ['status' => 'error'];
+        }
+
+        if (!$response->successful()) {
+            // 4xx เช่น รหัสผ่านหรือ OTP ไม่ถูกต้อง
+            Log::warning('MFA API rejected user ' . $username . ': HTTP ' . $response->status());
+            return ['status' => 'rejected'];
+        }
+
+        $data = $response->json();
 
         if (!is_array($data) || empty($data['token'])) {
             return ['status' => 'rejected'];

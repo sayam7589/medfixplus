@@ -190,14 +190,18 @@
                                         <p>รายการโครงการจัดซื้อ</p>
                                     </a>
                                 </li>
+                                @role('superadmin')
                                 <li class="nav-item">
                                     <a href="/projects_create" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
                                         <p>เพิ่มโครงการจัดซื้อ</p>
                                     </a>
                                 </li>
+                                @endrole
                             </ul>
                         </li>
+                        {{-- ข้อมูลตั้งต้นที่ทุกหน่วยใช้ร่วมกัน (ปัญหา/วิธีแก้, ยี่ห้อ, หน่วย) และสิทธิ์ผู้ใช้ — จัดการได้เฉพาะ superadmin --}}
+                        @role('superadmin')
                         <li class="nav-item">
                             <a href="#" class="nav-link">
                                 <i class="nav-icon fas fa-exclamation-triangle"></i>
@@ -248,6 +252,7 @@
                                 </p>
                             </a>
                         </li>
+                        @endrole
                         <li class="nav-header">อื่น ๆ</li>
                         <li class="nav-item">
                             {{-- ฟอร์ม logout ใช้ร่วมกับ dropdown ใน navbar ด้านบน --}}

@@ -23,18 +23,21 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::get('/login/otp', [AuthController::class, 'showOtp'])->name('otp.show');
 Route::post('/login/otp', [AuthController::class, 'verifyOtp'])->name('otp.verify')->middleware('throttle:20,1');
 Route::post('/login/otp/cancel', [AuthController::class, 'cancelOtp'])->name('otp.cancel');
-Route::get('/departments/search', [DepartmentController::class, 'search'])->name('departments.search');
 Route::get('/tutorial', function () { return view('tutorial');});
 
-///////////////////// Line_OA
-Route::post('/line/webhook', [LineController::class, 'webhook']);
+///////////////////// Line_OA — ปิดไว้ (2026-12-04): ไม่ได้ใช้งาน และเดิมไม่ต้องล็อกอิน/ไม่ตรวจลายเซ็น LINE
+// ทำให้คนนอกสั่งเซิร์ฟเวอร์ยิงออกไปข้างนอกได้ (Red team R19) — ถ้าจะเปิดใหม่ต้องเพิ่มตรวจ X-Line-Signature ก่อน
+// Route::post('/line/webhook', [LineController::class, 'webhook']);
 
 
-// Line Notify
-Route::post('/notify', [App\Http\Controllers\NotifyController::class, 'send']);
+// Line Notify — ปิดไว้ (2026-12-04): ไม่ได้ใช้งาน และเดิมไม่ต้องล็อกอิน (Red team R19)
+// Route::post('/notify', [App\Http\Controllers\NotifyController::class, 'send']);
 
 
 Route::group(['middleware' => ['auth']], function () {
+    // ค้นหาหน่วย (ใช้ในฟอร์มที่ล็อกอินแล้วเท่านั้น) — เดิมอยู่นอก auth ทำให้คนนอกดึงผังหน่วยได้
+    Route::get('/departments/search', [DepartmentController::class, 'search'])->name('departments.search');
+
     ///////////////////// Repair
     Route::get('/inventory_search', [MedfixController::class, 'search'])->name('inventory_search')->middleware(['role:user']);
     Route::post('/inventory_search', [MedfixController::class, 'search_sm'])->name('inventory_search_sm')->middleware(['role:user']);
@@ -48,26 +51,30 @@ Route::group(['middleware' => ['auth']], function () {
     ///////////////////// Dashbaord
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard')->middleware(['role:admin']);
     Route::get('/charts/inventory-by-org-type', [DashboardController::class, 'inventoryByOrgType'])
-        ->name('charts.inventory.byOrgType');
+        ->name('charts.inventory.byOrgType')->middleware(['role:admin']);
 
     Route::get('/dashboard/inv-type-counts', [\App\Http\Controllers\DashboardController::class, 'invTypeCounts'])
-    ->name('dashboard.invTypeCounts');
+    ->name('dashboard.invTypeCounts')->middleware(['role:admin']);
         // AJAX: จำนวนอุปกรณ์แยกตาม "ประเภท" ของหน่วยงานที่เลือก
 
     Route::get('/dashboard/repairs/filter', [DashboardController::class, 'filterRepairs'])
-     ->name('dashboard.repairs.filter');
+     ->name('dashboard.repairs.filter')->middleware(['role:admin']);
         // AJAX: จำนวนอุปกรณ์แยกตาม "ประเภท" ของหน่วยงานที่เลือก
 
     ///////////////////// project
+    // โครงการจัดซื้อเป็น "หัวข้อใหญ่" — admin ดูรายการได้อย่างเดียว เพิ่ม/แก้/ลบได้เฉพาะ superadmin (ตามโฟลว์ระบบ 2026-12-04)
     Route::get('/projects_index', [ProjectController::class, 'index'])->name('project.index')->middleware(['role:admin']);
-    Route::get('/projects_create', [ProjectController::class, 'create'])->name('projects.create')->middleware(['role:admin']);
+    Route::get('/projects_create', [ProjectController::class, 'create'])->name('projects.create')->middleware(['role:superadmin']);
     //Route::post('/projects_store', [ProjectController::class, 'store'])->name('projects.store')->middleware(['role:admin']);
-    Route::get('/projects_edit', [ProjectController::class, 'edit'])->name('projects.edit')->middleware(['role:admin']);
-    Route::get('/projects/{id}/delete', [ProjectController::class, 'delete'])->name('projects.delete')->middleware(['role:admin']);
-    Route::delete('/projects_confirm/{id}', [ProjectController::class, 'confirm'])->name('projects.confirm')->middleware(['role:admin']);
-    Route::put('/projects_update', [ProjectController::class, 'update'])->name('projects.update')->middleware(['role:admin']);
-    Route::delete('/projects_destroy', [ProjectController::class, 'destroy'])->name('projects.destroy')->middleware(['role:admin']);
-    Route::resource('projects', ProjectController::class);
+    Route::get('/projects_edit', [ProjectController::class, 'edit'])->name('projects.edit')->middleware(['role:superadmin']);
+    Route::get('/projects/{id}/delete', [ProjectController::class, 'delete'])->name('projects.delete')->middleware(['role:superadmin']);
+    Route::delete('/projects_confirm/{id}', [ProjectController::class, 'confirm'])->name('projects.confirm')->middleware(['role:superadmin']);
+    Route::put('/projects_update', [ProjectController::class, 'update'])->name('projects.update')->middleware(['role:superadmin']);
+    Route::delete('/projects_destroy', [ProjectController::class, 'destroy'])->name('projects.destroy')->middleware(['role:superadmin']);
+    // route resource ต้องกันสิทธิ์เหมือน route อื่น — เดิมไม่มี ทำให้ role user สร้าง/แก้/ลบโครงการได้
+    // ลำดับสำคัญ: ต้องลงทะเบียน /projects/create ก่อน /projects/{project} ไม่งั้น "create" จะถูกมองเป็น id
+    Route::resource('projects', ProjectController::class)->except(['index', 'show'])->middleware(['role:superadmin']);
+    Route::resource('projects', ProjectController::class)->only(['index', 'show'])->middleware(['role:admin']);
 
     ///////////////////// Inventory
     Route::get('/inventorys_index', [InvController::class, 'index'])->name('inventorys.index')->middleware(['role:admin']);
@@ -80,28 +87,29 @@ Route::group(['middleware' => ['auth']], function () {
     Route::match(['get', 'post'], '/inventorys/mulqr', [InvController::class, 'showmulqr'])->name('inventorys.mulqr')->middleware(['role:admin']);
     Route::put('/inventorys_update', [InvController::class, 'update'])->name('inventorys.update')->middleware(['role:admin']);
     Route::delete('/inventorys_destroy', [InvController::class, 'destroy'])->name('inventorys.destroy')->middleware(['role:admin']);
-    Route::resource('inventorys', InvController::class);
+    // เช่นเดียวกัน — เดิม role user ที่มี role หน่วยเพิ่ม/ลบครุภัณฑ์ผ่าน /inventorys ได้โดยไม่ต้องเป็น admin
+    Route::resource('inventorys', InvController::class)->middleware(['role:admin']);
 
 
-    ///////////////////// Brands
-    Route::get('/inventory_brands_create', [InventoryBrandController::class, 'create'])->name('inventory_brands.create')->middleware(['role:admin']);
-    Route::post('/inventory_brands', [InventoryBrandController::class, 'store'])->name('inventory_brands.store')->middleware(['role:admin']);
-    Route::put('/inventory_brands_update/{id}', [InventoryBrandController::class, 'update'])->name('inventory_brands.update')->middleware(['role:admin']);
-    Route::delete('/inventory_brands_destroy/{id}', [InventoryBrandController::class, 'destroy'])->name('inventory_brands.destroy')->middleware(['role:admin']);
+    ///////////////////// Brands — ข้อมูลตั้งต้นที่ทุกหน่วยใช้ร่วมกัน จัดการได้เฉพาะ superadmin (2026-12-04)
+    Route::get('/inventory_brands_create', [InventoryBrandController::class, 'create'])->name('inventory_brands.create')->middleware(['role:superadmin']);
+    Route::post('/inventory_brands', [InventoryBrandController::class, 'store'])->name('inventory_brands.store')->middleware(['role:superadmin']);
+    Route::put('/inventory_brands_update/{id}', [InventoryBrandController::class, 'update'])->name('inventory_brands.update')->middleware(['role:superadmin']);
+    Route::delete('/inventory_brands_destroy/{id}', [InventoryBrandController::class, 'destroy'])->name('inventory_brands.destroy')->middleware(['role:superadmin']);
 
 
-    ///////////////////// issue
-    Route::get('/problem_issue_create', [IssueController::class, 'create'])->name('problem_issue.create')->middleware(['role:admin']);
-    Route::post('/problem_issue_store', [IssueController::class, 'store'])->name('problem_issue.store')->middleware(['role:admin']);
-    Route::put('/problem_issue_update/{id}', [IssueController::class, 'update'])->name('problem_issue.update')->middleware(['role:admin']);
-    Route::delete('/problem_issue_destroy/{id}', [IssueController::class, 'destroy'])->name('problem_issue.destroy')->middleware(['role:admin']);
+    ///////////////////// issue — จัดการได้เฉพาะ superadmin (2026-12-04)
+    Route::get('/problem_issue_create', [IssueController::class, 'create'])->name('problem_issue.create')->middleware(['role:superadmin']);
+    Route::post('/problem_issue_store', [IssueController::class, 'store'])->name('problem_issue.store')->middleware(['role:superadmin']);
+    Route::put('/problem_issue_update/{id}', [IssueController::class, 'update'])->name('problem_issue.update')->middleware(['role:superadmin']);
+    Route::delete('/problem_issue_destroy/{id}', [IssueController::class, 'destroy'])->name('problem_issue.destroy')->middleware(['role:superadmin']);
 
 
-    ///////////////////// solving
-    Route::get('/problem_solving_create', [SolvingController::class, 'create'])->name('problem_solving.create')->middleware(['role:admin']);
-    Route::post('/problem_solving_store', [SolvingController::class, 'store'])->name('problem_solving.store')->middleware(['role:admin']);
-    Route::put('/problem_solving_update/{id}', [SolvingController::class, 'update'])->name('problem_solving.update')->middleware(['role:admin']);
-    Route::delete('/problem_solving_destroy/{id}', [SolvingController::class, 'destroy'])->name('problem_solving.destroy')->middleware(['role:admin']);
+    ///////////////////// solving — จัดการได้เฉพาะ superadmin (2026-12-04)
+    Route::get('/problem_solving_create', [SolvingController::class, 'create'])->name('problem_solving.create')->middleware(['role:superadmin']);
+    Route::post('/problem_solving_store', [SolvingController::class, 'store'])->name('problem_solving.store')->middleware(['role:superadmin']);
+    Route::put('/problem_solving_update/{id}', [SolvingController::class, 'update'])->name('problem_solving.update')->middleware(['role:superadmin']);
+    Route::delete('/problem_solving_destroy/{id}', [SolvingController::class, 'destroy'])->name('problem_solving.destroy')->middleware(['role:superadmin']);
 
 
     /////////////////////department

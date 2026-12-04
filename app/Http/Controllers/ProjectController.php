@@ -29,7 +29,8 @@ class ProjectController extends Controller
 
     public function show(Project $project)
     {
-        //////
+        // เดิมเป็นหน้าว่าง — ยังไม่มีหน้ารายละเอียดโครงการ พากลับหน้ารายการแทน
+        return redirect()->route('projects.index');
     }
 
     public function delete($id)
@@ -161,6 +162,4 @@ class ProjectController extends Controller
                 return redirect()->back()->withInput();
             }
     }
-    
-
 }

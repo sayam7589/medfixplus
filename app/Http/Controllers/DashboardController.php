@@ -114,6 +114,36 @@ class DashboardController extends Controller
 
 
      // เมธอดใหม่: คืนค่าจำนวน inv_type รวมทุกหน่วยภายใต้ gong ที่เลือก
+    /**
+     * AJAX: จำนวนครุภัณฑ์แยกตามกอง (gong) และประเภท (GET /charts/inventory-by-org-type)
+     * เดิม route นี้ชี้ไป method ที่ไม่มีอยู่ → error 500
+     * ส่งกลับ { labels: [กอง...], datasets: [{ label: ประเภท, data: [...] }] } สำหรับกราฟแท่งซ้อน
+     */
+    public function inventoryByOrgType(Request $request)
+    {
+        $rows = DB::table('inventory as i')
+            ->join('department as d', 'i.rec_organize', '=', 'd.id')
+            ->leftJoin('inventory_type as it', 'i.inv_type', '=', 'it.id')
+            ->whereNotNull('d.gong')
+            ->where('d.gong', '<>', '')
+            ->groupBy('d.gong', 'it.type_name')
+            ->select('d.gong', 'it.type_name', DB::raw('COUNT(*) AS total'))
+            ->orderBy('d.gong')
+            ->get();
+
+        $labels = $rows->pluck('gong')->unique()->values();
+        $datasets = $rows->groupBy(fn ($r) => $r->type_name ?? 'ไม่ระบุประเภท')
+            ->map(fn ($byType, $type) => [
+                'label' => $type,
+                'data'  => $labels->map(fn ($g) => (int) ($byType->firstWhere('gong', $g)->total ?? 0))->values(),
+            ])->values();
+
+        return response()->json([
+            'labels'   => $labels,
+            'datasets' => $datasets,
+        ]);
+    }
+
  public function invTypeCounts(Request $request)
 {
     $gong = $request->query('gong');

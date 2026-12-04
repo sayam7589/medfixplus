@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Inventory_brand;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class InventoryBrandController extends Controller
 {
@@ -56,6 +57,15 @@ class InventoryBrandController extends Controller
     public function destroy($id)
     {
         $brand = Inventory_brand::findOrFail($id);
+
+        // ห้ามลบยี่ห้อที่ยังมีครุภัณฑ์ใช้อยู่ — foreign key ตั้ง onDelete cascade ไว้
+        // ถ้าลบ ครุภัณฑ์ของทุกหน่วยที่ใช้ยี่ห้อนี้จะถูกลบตาม (Red team R20)
+        $inUse = DB::table('inventory')->where('inv_brand', $brand->id)->count();
+        if ($inUse > 0) {
+            toast('ลบไม่ได้: ยังมีครุภัณฑ์ใช้ยี่ห้อนี้อยู่ ' . $inUse . ' รายการ', 'error');
+            return redirect()->route('inventory_brands.create');
+        }
+
         $brand->delete();
 
         toast('ลบข้อมูล เสร็จสิ้น!', 'success');

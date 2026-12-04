@@ -12,8 +12,6 @@ class VerifyCsrfToken extends Middleware
      * @var array<int, string>
      */
     protected $except = [
-        //
-        'notify',
-        '/line/webhook',
+        // เดิมยกเว้น 'notify' และ '/line/webhook' — ปิด route ทั้งสองแล้ว (2026-12-04) จึงไม่ต้องยกเว้น
     ];
 }

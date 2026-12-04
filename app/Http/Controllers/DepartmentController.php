@@ -94,6 +94,16 @@ class DepartmentController extends Controller
     public function destroy($id)
     {
         $brand = Department::findOrFail($id);
+
+        // ห้ามลบหน่วยที่ยังมีครุภัณฑ์ งานซ่อม หรือผู้ถือครองผูกอยู่ (ข้อมูลจะกลายเป็นไม่มีหน่วย และหายจากหน้ารายการ)
+        $inUse = DB::table('inventory')->where('rec_organize', (string) $brand->id)->count()
+            + DB::table('medfix')->where('medfix_user_org', $brand->id)->count()
+            + DB::table('personal_has_inv')->where('org', (string) $brand->id)->count();
+        if ($inUse > 0) {
+            toast('ลบไม่ได้: ยังมีครุภัณฑ์/งานซ่อม/ผู้ถือครองผูกกับหน่วยนี้อยู่ ' . $inUse . ' รายการ', 'error');
+            return redirect()->route('department.create');
+        }
+
         $brand->delete();
 
         toast('ลบข้อมูลเสร็จสิ้น!','success');

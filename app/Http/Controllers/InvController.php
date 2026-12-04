@@ -48,6 +48,30 @@ class InvController extends Controller
         return view('inventorys.view', compact('inventory'));
     }
 
+    /**
+     * หน้าดูรายละเอียดครุภัณฑ์ (GET /inventorys/{id})
+     * เดิมไม่มี method นี้ → error 500 · ดูได้เฉพาะครุภัณฑ์ของหน่วยที่ตัวเองมีสิทธิ์
+     * /inventorys_show (ไม่มี id) พากลับหน้ารายการ
+     */
+    public function show($id = null)
+    {
+        if ($id === null) {
+            toast('กรุณาเลือกครุภัณฑ์จากรายการ', 'info');
+            return redirect()->route('inventorys.index');
+        }
+
+        $roles = Auth::user()->getRoleNames();
+        $inventory = InventoryDepartmentView::whereIn('dep_short_name', $roles)->where('id', $id)->first();
+
+        if (!$inventory) {
+            logAccessDenied('department', ['action' => 'inventory.show', 'inventory_id' => $id]);
+            toast('คุณไม่มีสิทธิ์ดูข้อมูลนี้นะจ๊ะ', 'error');
+            return redirect()->route('inventorys.index');
+        }
+
+        return view('inventorys.view', compact('inventory'));
+    }
+
     public function create(Request $request)
     {
         $inventory = Project::all();
@@ -114,6 +138,7 @@ class InvController extends Controller
         $user = Auth::user();
         //dd($user->hasRole($shortDepName));
         if (!$shortDepName || !$user->hasRole($shortDepName)) {
+            logAccessDenied('department', ['action' => 'inventory.store', 'target_department' => $shortDepName]);
             toast('คุณไม่มีสิทธิ์ในการเพิ่มข้อมูลให้กับ '.$shortDepName, 'error');
             return redirect()->route('inventorys.create');
         }
@@ -142,12 +167,19 @@ class InvController extends Controller
      * @return \Illuminate\Http\Response
      */
 
-    public function edit($id)
+    public function edit($id = null)
     {
+        // /inventorys_edit (ไม่มี id) เดิม error 500 → พากลับหน้ารายการ
+        if ($id === null) {
+            toast('กรุณาเลือกครุภัณฑ์ที่ต้องการแก้ไขจากรายการ', 'info');
+            return redirect()->route('inventorys.index');
+        }
+
         $user = Auth::user();
         $roles = $user->getRoleNames();
         $invcheck = InventoryDepartmentView::whereIn('dep_short_name', $roles)->Where('id', $id)->first();
         if (!$invcheck) {
+            logAccessDenied('department', ['action' => 'inventory.edit', 'inventory_id' => $id]);
             toast('คุณไม่มีสิทธิ์ในการแก้ไขข้อมูลนี้นะจ๊ะ', 'error');
             return redirect()->route('inventorys.index');
         }
@@ -264,6 +296,7 @@ class InvController extends Controller
         $roles = $user->getRoleNames();
         $invcheck = InventoryDepartmentView::whereIn('dep_short_name', $roles)->Where('id', $inventory->id)->first();
         if (!$invcheck) {
+            logAccessDenied('department', ['action' => 'inventory.update', 'inventory_id' => $inventory->id]);
             toast('คุณไม่มีสิทธิ์ในการแก้ไขข้อมูลนี้นะจ๊ะ', 'error');
             return redirect()->route('inventorys.index');
         }
@@ -306,6 +339,7 @@ class InvController extends Controller
         $user = Auth::user();
         //dd($user->hasRole($shortDepName));
         if (!$shortDepName || !$user->hasRole($shortDepName)) {
+            logAccessDenied('department', ['action' => 'inventory.update.move', 'inventory_id' => $inventory->id, 'target_department' => $shortDepName]);
             toast('คุณไม่มีสิทธิ์ในการแก้ไขข้อมูลให้กับ '.$shortDepName, 'error');
             return redirect()->route('inventorys.create');
         }
@@ -335,6 +369,7 @@ class InvController extends Controller
         $roles = $user->getRoleNames();
         $invcheck = InventoryDepartmentView::whereIn('dep_short_name', $roles)->where('id', $inventory->id)->first();
         if (!$invcheck) {
+            logAccessDenied('department', ['action' => 'inventory.destroy', 'inventory_id' => $inventory->id]);
             toast('คุณไม่มีสิทธิ์ในการลบข้อมูลนี้นะจ๊ะ', 'error');
             return redirect()->route('inventorys.index');
         }
@@ -350,7 +385,9 @@ class InvController extends Controller
                 return redirect()->route('inventorys.index');
             }
         } catch (\Exception $e) {
-            toast('เกิดข้อผิดพลาด: ' . $e->getMessage(), 'error');
+            // ไม่แสดงข้อความ error ของฐานข้อมูลให้ผู้ใช้เห็น (อาจมีรายละเอียดภายใน) — เก็บลง log แทน
+            \Log::error('Inventory destroy error: ' . $e->getMessage());
+            toast('เกิดข้อผิดพลาด ลบข้อมูลไม่สำเร็จ', 'error');
             return redirect()->route('inventorys.index');
         }
     }
