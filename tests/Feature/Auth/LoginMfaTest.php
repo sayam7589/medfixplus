@@ -47,6 +47,15 @@ class LoginMfaTest extends TestCase
         $this->get('/login')->assertOk()->assertSee('name="password"', false);
     }
 
+    /** อุซางิ — มีสถานะโหลดตอนรอระบบ ทอ. ตรวจรหัสผ่าน (กันเข้าใจว่าค้าง/กดซ้ำ) */
+    public function test_login_page_has_loading_state(): void
+    {
+        $this->get('/login')->assertOk()
+            ->assertSee('id="loginLoading"', false)
+            ->assertSee('กำลังตรวจสอบบัญชีกับระบบ ทอ.')
+            ->assertSee('id="loginSubmit"', false);
+    }
+
     public function test_correct_password_goes_to_otp_step_without_logging_in(): void
     {
         Http::fake([self::API => Http::response($this->apiOk(), 200)]);

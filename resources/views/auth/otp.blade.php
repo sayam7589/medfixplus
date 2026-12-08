@@ -78,6 +78,7 @@
                         inputmode="numeric" pattern="[0-9 ]{6,7}" autocomplete="one-time-code"
                         placeholder="••••••" required autofocus>
                     <button type="submit" id="otpSubmit" class="btn btn-primary btn-block">ยืนยัน</button>
+                    <p id="otpStatus" class="small text-muted mt-2 mb-0" role="status" aria-live="polite" hidden>กำลังยืนยันรหัสกับระบบ ทอ. · รหัสถูกจะเข้าสู่ระบบให้อัตโนมัติ</p>
                 </form>
 
                 <div class="d-flex justify-content-between otp-meta mt-3">
@@ -107,10 +108,14 @@
                 return m + ':' + (r < 10 ? '0' : '') + r;
             }
 
-            function lock(label) {
+            function lock(label, spin) {
                 sent = true;
                 button.disabled = true;
-                button.textContent = label;
+                button.innerHTML = (spin ? '<span class="spinner-border spinner-border-sm mr-1" aria-hidden="true"></span>' : '') + label;
+                if (spin) {
+                    var st = document.getElementById('otpStatus');
+                    st.hidden = false;
+                }
             }
 
             // นับถอยหลังตามเวลาที่ server กำหนด หมดแล้วพากลับไปเริ่มใหม่
@@ -134,15 +139,18 @@
                 var digits = input.value.replace(/\D/g, '').slice(0, 6);
                 if (input.value !== digits) input.value = digits;
                 if (digits.length === 6 && !sent) {
-                    lock('กำลังตรวจสอบ…');
+                    lock('กำลังตรวจสอบ…', true);
                     form.submit();
                 }
             });
 
+            // กลับมาหน้านี้ด้วยปุ่ม Back ต้องไม่ค้างสถานะโหลด
+            window.addEventListener('pageshow', function (e) { if (e.persisted) { window.location.reload(); } });
+
             // กันกดซ้ำตอนส่งเอง
             form.addEventListener('submit', function (e) {
                 if (sent) { e.preventDefault(); return; }
-                lock('กำลังตรวจสอบ…');
+                lock('กำลังตรวจสอบ…', true);
             });
         })();
     </script>

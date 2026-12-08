@@ -20,6 +20,16 @@
     <link rel="stylesheet" href="css/medfix-theme.css">
     <style>
         body { font-family: 'Kanit', sans-serif; }
+        /* โหลดระหว่างรอระบบ ทอ. ตรวจรหัสผ่าน (กันเข้าใจว่าค้าง/กดซ้ำ) */
+        .login-card-body { position: relative; }
+        .login-loading { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 1rem; background: rgba(255,255,255,.92); border-radius: inherit; }
+        .login-loading[hidden] { display: none; }
+        .login-loading .spinner-border { width: 2.6rem; height: 2.6rem; border-width: .25em; color: var(--mf-primary, #0c7187); }
+        .login-loading .msg { margin-top: .75rem; font-weight: 500; color: var(--mf-text, #0f172a); }
+        .login-loading .sub { color: var(--mf-text-muted, #64748b); font-size: .875rem; }
+        .btn .spinner-border-sm { vertical-align: -2px; }
+        @media (prefers-reduced-motion: reduce) { .login-loading .spinner-border { animation-duration: 2s; } }
     </style>
 </head>
 
@@ -40,7 +50,13 @@
                     <p class="login-box-msg">กรุณาเข้าสู่ระบบด้วย email ทอ.</p>
                 @endif
 
-                <form action="{{ route('login') }}" method="post">
+                <div class="login-loading" id="loginLoading" role="status" aria-live="polite" hidden>
+                    <div class="spinner-border" aria-hidden="true"></div>
+                    <div class="msg" id="loginLoadingMsg">กำลังตรวจสอบบัญชีกับระบบ ทอ.…</div>
+                    <div class="sub" id="loginLoadingSub">รอสักครู่ ไม่ต้องกดซ้ำ</div>
+                </div>
+
+                <form action="{{ route('login') }}" method="post" id="loginForm">
                     @csrf
                     <div class="input-group mb-3">
                         <input type="text" id="username" name="username" class="form-control"
@@ -68,7 +84,7 @@
                         </div>
                         <!-- /.col -->
                         <div class="col-4">
-                            <button type="submit" class="btn btn-primary btn-block">เข้าสู่ระบบ</button>
+                            <button type="submit" class="btn btn-primary btn-block" id="loginSubmit">เข้าสู่ระบบ</button>
                         </div>
                         <!-- /.col -->
                     </div>
@@ -133,6 +149,43 @@
     <script src="adminlte/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
     <!-- AdminLTE App -->
     <script src="adminlte/dist/js/adminlte.min.js"></script>
+    <script>
+        // แสดงสถานะโหลดตอนส่งรหัสผ่าน: ถูก → ไปหน้า OTP · ผิด → หน้านี้โหลดใหม่พร้อมข้อความเดิม (overlay หายเอง)
+        (function () {
+            var form = document.getElementById('loginForm');
+            var btn = document.getElementById('loginSubmit');
+            var box = document.getElementById('loginLoading');
+            var msg = document.getElementById('loginLoadingMsg');
+            var sub = document.getElementById('loginLoadingSub');
+            var sending = false, slowTimer = null;
+
+            function reset() {
+                sending = false;
+                clearTimeout(slowTimer);
+                box.hidden = true;
+                btn.disabled = false;
+                btn.textContent = 'เข้าสู่ระบบ';
+                msg.textContent = 'กำลังตรวจสอบบัญชีกับระบบ ทอ.…';
+                sub.textContent = 'รอสักครู่ ไม่ต้องกดซ้ำ';
+            }
+
+            form.addEventListener('submit', function (e) {
+                if (sending) { e.preventDefault(); return; }
+                if (!form.checkValidity()) { return; }
+                sending = true;
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span class="sr-only">กำลังตรวจสอบ</span>';
+                box.hidden = false;
+                slowTimer = setTimeout(function () {
+                    msg.textContent = 'ระบบ ทอ. ตอบช้ากว่าปกติ กำลังรอ…';
+                    sub.textContent = 'ถ้าเกิน 1 นาที ลองรีเฟรชหน้าแล้วเข้าสู่ระบบใหม่';
+                }, 8000);
+            });
+
+            // กลับมาหน้านี้ด้วยปุ่ม Back (หน้าเก่าจาก cache) ต้องไม่ค้างสถานะโหลด
+            window.addEventListener('pageshow', function (e) { if (e.persisted) reset(); });
+        })();
+    </script>
 </body>
 
 </html>
