@@ -123,13 +123,33 @@ class InventoryListAndChartTest extends TestCase
         $html = $this->actingAs($admin)->get('/inventorys_index')->assertOk()->getContent();
         $this->assertStringContainsString('id="fGroup"', $html);
         $this->assertStringContainsString('id="fPanag"', $html);
-        $this->assertStringContainsString('>คอมสำนักงาน</option>', $html);
+        $this->assertStringContainsString('>เครื่องคอมพิวเตอร์ สำหรับงานสำนักงาน</option>', $html);
         $this->assertStringContainsString('>Desktop</option>', $html);
         $this->assertStringNotContainsString('กองลับ', $html, 'ไม่รั่วชื่อหน่วยอื่น');
         $this->assertStringNotContainsString('แผนกลับ', $html);
         // ประเภทใน 3 กลุ่มขึ้นครบทุกรายการ (14 + 10 + อื่นๆ) แม้ยังไม่มีเครื่อง
-        $this->assertStringContainsString('>แท็บเล็ต</option>', $html);
-        $this->assertStringContainsString('>Server แบบ 3</option>', $html);
+        $this->assertStringContainsString('>คอมพิวเตอร์แท็บเล็ต</option>', $html);
+        $this->assertStringNotContainsString('>แท็บเล็ต</option>', $html, 'ไม่ใช้ชื่อย่อในตัวกรองแล้ว');
         $this->assertSame(25 + 1, substr_count($this->between($html, 'id="fType"', '</select>'), '<option value="') - 1, '25 ประเภทใน 3 กลุ่ม + Desktop (ประเภทเดิมที่มีเครื่อง)');
+    }
+
+    /** 2.8.3: ชื่อประเภทในตัวกรอง = ชื่อในหน้าเพิ่ม/แก้ไข ทั้งชื่อ ลำดับ และหัวกลุ่ม */
+    public function test_type_filter_uses_same_names_and_groups_as_create_form(): void
+    {
+        $admin = $this->makeUser(['user', 'admin', 'SV']);
+        $opts = function (string $html, string $id) {
+            preg_match_all('/<option value="(\d+)"[^>]*>([^<]+)<\/option>/u', $this->between($html, 'id="' . $id . '"', '</select>'), $m);
+            return array_combine($m[1], array_map('trim', $m[2]));
+        };
+        $groups = function (string $html, string $id) {
+            preg_match_all('/<optgroup label="([^"]+)"/u', $this->between($html, 'id="' . $id . '"', '</select>'), $m);
+            return $m[1];
+        };
+        $index = $this->actingAs($admin)->get('/inventorys_index')->assertOk()->getContent();
+        $create = $this->actingAs($admin)->get('/inventorys_create')->assertOk()->getContent();
+
+        $this->assertNotEmpty($opts($create, 'inv_type'));
+        $this->assertSame($opts($create, 'inv_type'), $opts($index, 'fType'));
+        $this->assertSame($groups($create, 'inv_type'), $groups($index, 'fType'));
     }
 }

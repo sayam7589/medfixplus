@@ -18,8 +18,13 @@
             <label for="fType" class="small mb-1">ประเภทสินทรัพย์</label>
             <select id="fType" class="form-control form-control-sm" data-filter="type">
                 <option value="">ทั้งหมด</option>
-                @foreach ($filterTypes as $t)
-                    <option value="{{ $t['id'] }}" data-group="{{ $t['group'] }}" title="{{ $t['full'] }}">{{ $t['label'] }}</option>
+                {{-- ชื่อ + หัวกลุ่มเหมือนช่องประเภทในหน้าเพิ่ม/แก้ไขสินทรัพย์ --}}
+                @foreach ($filterTypes->groupBy('group') as $g => $groupTypes)
+                    <optgroup label="{{ (int) $g === 0 ? 'ประเภทเดิม (รอจัดกลุ่ม)' : Cat::groupLabel((int) $g) }}" data-group="{{ $g }}">
+                        @foreach ($groupTypes as $t)
+                            <option value="{{ $t['id'] }}" data-group="{{ $t['group'] }}" title="{{ $t['full'] }}">{{ $t['label'] }}</option>
+                        @endforeach
+                    </optgroup>
                 @endforeach
             </select>
         </div>

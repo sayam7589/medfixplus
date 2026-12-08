@@ -387,6 +387,10 @@
             var ok = parentVal === '' || String($(this).data(attr)) === parentVal;
             $(this).prop('hidden', !ok).prop('disabled', !ok);
         });
+        // ซ่อนหัวกลุ่มที่ไม่เหลือตัวเลือก (เมื่อเลือกกลุ่มแล้ว)
+        $child.find('optgroup').each(function () {
+            $(this).prop('hidden', $(this).children('option:not([hidden])').length === 0);
+        });
         if ($child.find('option:selected').prop('disabled')) $child.val('');
     }
     function apply(save) {
