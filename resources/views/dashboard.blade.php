@@ -57,6 +57,15 @@
 
 /* หัวการ์ดกราฟ: ให้ filter ตกบรรทัดได้บนจอแคบ */
 .card-primary .card-header.d-flex { flex-wrap: wrap; row-gap: .5rem; }
+
+/* สรุปใต้หัวกราฟ + ข้อความแจ้งเตือนตัวกรอง */
+.mf-chart-sub { font-size: .82rem; color: #6c757d; margin: 0 0 .5rem; text-align: center; }
+.mf-chart-sub strong { color: #0c7187; }
+#repairFilterMsg { display: none; font-size: .82rem; }
+/* จุดสีในตาราง = สีชิ้นใน donut */
+.issue-dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .4rem; vertical-align: middle; }
+.issue-table th, .issue-table td { vertical-align: middle; }
+.issue-table td.issue-bar { min-width: 70px; }
 </style>
 @endsection
 
@@ -88,7 +97,7 @@
             <div class="mf-kpi-top">
               <div>
                 <p class="mf-kpi-label">รายการแจ้งซ่อม</p>
-                <h3 class="mf-kpi-value">{{ $medfix_count }}</h3>
+                <h3 class="mf-kpi-value">{{ number_format($medfix_count) }}</h3>
               </div>
               <span class="mf-kpi-icon is-warning"><i class="fas fa-tools"></i></span>
             </div>
@@ -100,7 +109,7 @@
             <div class="mf-kpi-top">
               <div>
                 <p class="mf-kpi-label">รายการสินทรัพย์</p>
-                <h3 class="mf-kpi-value">{{ $inventory_count }}</h3>
+                <h3 class="mf-kpi-value">{{ number_format($inventory_count) }}</h3>
               </div>
               <span class="mf-kpi-icon is-success"><i class="fas fa-boxes"></i></span>
             </div>
@@ -112,7 +121,7 @@
             <div class="mf-kpi-top">
               <div>
                 <p class="mf-kpi-label">โครงการจัดซื้อ</p>
-                <h3 class="mf-kpi-value">{{ $project_count }}</h3>
+                <h3 class="mf-kpi-value">{{ number_format($project_count) }}</h3>
               </div>
               <span class="mf-kpi-icon is-primary"><i class="fas fa-file-signature"></i></span>
             </div>
@@ -124,7 +133,7 @@
             <div class="mf-kpi-top">
               <div>
                 <p class="mf-kpi-label">ผู้ใช้งาน</p>
-                <h3 class="mf-kpi-value">{{ $user_count }}</h3>
+                <h3 class="mf-kpi-value">{{ number_format($user_count) }}</h3>
               </div>
               <span class="mf-kpi-icon is-info"><i class="fas fa-users"></i></span>
             </div>
@@ -178,31 +187,28 @@
               <div class="filter-inline">
                 <div class="group">
                   <label>ตั้งแต่:</label>
-                  <select id="startMonth" class="form-control form-control-sm">
+                  <select id="startMonth" class="form-control form-control-sm" aria-label="เดือนเริ่มต้น">
                     @foreach(range(1,12) as $m)
-                      <option value="{{ $m }}">{{ getThaiMonthAbbreviation($m) }}</option>
+                      <option value="{{ $m }}" @selected($m == $repairRange['start_month'])>{{ getThaiMonthAbbreviation($m) }}</option>
                     @endforeach
                   </select>
-                  <select id="startYear" class="form-control form-control-sm">
-                    @foreach(range(now()->year-1, now()->year+1) as $y)
-                      <option value="{{ $y }}">{{ $y }}</option>
+                  {{-- value เป็น ค.ศ. (ส่งให้ server) แต่แสดง พ.ศ. ให้ตรงกับส่วนอื่นของระบบ --}}
+                  <select id="startYear" class="form-control form-control-sm" aria-label="ปีเริ่มต้น">
+                    @foreach(range(now()->year-4, now()->year) as $y)
+                      <option value="{{ $y }}" @selected($y == $repairRange['start_year'])>{{ $y + 543 }}</option>
                     @endforeach
                   </select>
                 </div>
                 <div class="group">
                   <label>ถึง:</label>
-                  <select id="endMonth" class="form-control form-control-sm">
+                  <select id="endMonth" class="form-control form-control-sm" aria-label="เดือนสิ้นสุด">
                     @foreach(range(1,12) as $m)
-                      <option value="{{ $m }}" {{ $m == now()->month ? 'selected' : '' }}>
-                        {{ getThaiMonthAbbreviation($m) }}
-                      </option>
+                      <option value="{{ $m }}" @selected($m == $repairRange['end_month'])>{{ getThaiMonthAbbreviation($m) }}</option>
                     @endforeach
                   </select>
-                  <select id="endYear" class="form-control form-control-sm">
-                    @foreach(range(now()->year-1, now()->year+1) as $y)
-                      <option value="{{ $y }}" {{ $y == now()->year ? 'selected' : '' }}>
-                        {{ $y }}
-                      </option>
+                  <select id="endYear" class="form-control form-control-sm" aria-label="ปีสิ้นสุด">
+                    @foreach(range(now()->year-4, now()->year) as $y)
+                      <option value="{{ $y }}" @selected($y == $repairRange['end_year'])>{{ $y + 543 }}</option>
                     @endforeach
                   </select>
                 </div>
@@ -210,6 +216,8 @@
               </div>
             </div>
             <div class="card-body">
+              <p class="mf-chart-sub" id="repairSummary">แจ้งซ่อมในช่วงนี้รวม <strong id="repairTotal">{{ number_format($repairSeries['total']) }}</strong> รายการ (นับทุกสถานะ)</p>
+              <div class="alert alert-warning py-1 px-2 text-center" id="repairFilterMsg" role="alert"></div>
               <div class="chart">
                 <canvas id="lineChart" style="min-height:250px;height:250px;max-height:300px;"></canvas>
               </div>
@@ -220,40 +228,45 @@
         <!-- Common Issues: donut + table -->
         <div class="col-md-6">
           <div class="card">
-            <div class="card-header"><h3 class="card-title">ปัญหาที่พบบ่อย</h3></div>
+            <div class="card-header"><h3 class="card-title">ปัญหาที่พบบ่อย · ปี {{ $issueYearBe }}</h3></div>
+            @php($issueColors = ['#0c7187', '#14b8a6', '#3aa7c4', '#7fd1c5', '#b6dde8', '#cbd5e1'])
             @if($repairsByIssue->count())
             <div class="card-body pb-0 pt-3">
+              <p class="mf-chart-sub">จากงานที่ช่างตรวจแล้ว <strong>{{ number_format($issueTotal) }}</strong> รายการ (ไม่นับงานที่อยู่ระหว่างดำเนินการ)</p>
               <div class="issue-donut-wrap">
                 <canvas id="issueDonut" style="min-height:200px;height:210px;max-height:220px;"></canvas>
               </div>
             </div>
-            @endif
             <div class="card-body p-0">
-              <table class="table table-striped">
+              <table class="table table-striped issue-table mb-0">
                 <thead>
                   <tr>
-                    <th>#</th><th>ปัญหาการซ่อม</th><th></th><th>จำนวนครั้ง</th><th>ร้อยละ</th>
+                    <th style="width:2.5rem">#</th><th>ปัญหาการซ่อม</th><th>สัดส่วน</th><th class="text-center">จำนวนครั้ง</th><th class="text-center">ร้อยละ</th>
                   </tr>
                 </thead>
                 <tbody>
                   @foreach($repairsByIssue as $i => $repair)
                     <tr>
                       <td>{{ $i+1 }}</td>
-                      <td>{{ $repair->issue_name }}</td>
-                      <td>
-                        {{-- เดิมใช้ progress-bar-danger (Bootstrap 3) → แถบไม่มีสี --}}
+                      {{-- จุดสีตรงกับชิ้นใน donut (6 อันดับแรก ส่วนที่เหลือรวมเป็น "อื่น ๆ" สีเทา) --}}
+                      <td><span class="issue-dot" style="background: {{ $issueColors[min($i, 5)] }}"></span>{{ $repair->issue_name }}</td>
+                      <td class="issue-bar">
                         <div class="progress progress-xs">
-                          <div class="progress-bar mf-progress-bar" style="width: {{ $repair->percentage ?? 0 }}%"></div>
+                          <div class="progress-bar mf-progress-bar" style="width: {{ $repair->percentage }}%"></div>
                         </div>
                       </td>
-                      {{-- ตัวเลขสถิติใช้โทนกลาง (เดิม bg-danger สีแดงทั้งที่ไม่ใช่ค่าลบ + class ไม่ตรงธีม) --}}
-                      <td><span class="badge badge-info">{{ $repair->successful_repairs }}</span></td>
-                      <td><span class="badge badge-neutral">{{ $repair->percentage ?? 0 }}%</span></td>
+                      <td class="text-center"><span class="badge badge-info">{{ number_format($repair->successful_repairs) }}</span></td>
+                      <td class="text-center"><span class="badge badge-neutral">{{ $repair->percentage }}%</span></td>
                     </tr>
                   @endforeach
                 </tbody>
               </table>
             </div>
+            @else
+            <div class="card-body">
+              <p class="text-center text-muted my-4" id="issueEmpty">ยังไม่มีงานซ่อมที่ช่างตรวจแล้วในปี {{ $issueYearBe }}</p>
+            </div>
+            @endif
           </div>
         </div>
       </div> <!-- row -->
@@ -293,8 +306,8 @@ $(function () {
   const lineCanvas = document.getElementById('lineChart');
   let lineChart;
   if (lineCanvas && typeof Chart !== 'undefined') {
-    const labelsInit = {!! json_encode($repairs->pluck('month_thai')) !!};
-    const dataInit   = {!! json_encode($repairs->pluck('total_repairs')) !!};
+    const labelsInit = @json($repairSeries['labels']);
+    const dataInit   = @json($repairSeries['data']);
 
     // gradient ใต้เส้น โทน teal จาง ๆ
     const lineCtx = lineCanvas.getContext('2d');
@@ -320,7 +333,8 @@ $(function () {
           pointHoverBorderColor: '#fff',
           data: dataInit,
           fill: true,
-          lineTension: 0.35
+          lineTension: 0.35,
+          cubicInterpolationMode: 'monotone' // กันเส้นโค้งเกินจริง (ลงต่ำกว่า 0 / สูงเกินค่าจริง)
         }]
       },
       options: {
@@ -341,30 +355,57 @@ $(function () {
   }
 
   // กรองข้อมูลช่วงเดือน (ใช้ relative URL ป้องกัน Mixed Content)
+  const repairMsg = document.getElementById('repairFilterMsg');
+  const repairTotal = document.getElementById('repairTotal');
+  const showRepairMsg = (text) => {
+    if (!repairMsg) return;
+    repairMsg.textContent = text || '';
+    repairMsg.style.display = text ? 'block' : 'none';
+  };
   $('#filterBtn').on('click', async () => {
-    const params = new URLSearchParams({
-      start_month: $('#startMonth').val(),
-      start_year:  $('#startYear').val(),
-      end_month:   $('#endMonth').val(),
-      end_year:    $('#endYear').val(),
-    });
+    const sm = +$('#startMonth').val(), sy = +$('#startYear').val();
+    const em = +$('#endMonth').val(),   ey = +$('#endYear').val();
+    // เช็กฝั่งหน้าจอก่อน (server ก็ตรวจซ้ำ)
+    if (sy * 12 + sm > ey * 12 + em) {
+      showRepairMsg('เดือนเริ่มต้นต้องไม่อยู่หลังเดือนสิ้นสุด');
+      return;
+    }
+    const params = new URLSearchParams({ start_month: sm, start_year: sy, end_month: em, end_year: ey });
+    const btn = document.getElementById('filterBtn');
+    btn.disabled = true;
     try {
       const base = @json(route('dashboard.repairs.filter', [], false)); // << relative
-      const res  = await fetch(`${base}?${params}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-      const json = await res.json();
+      const res  = await fetch(`${base}?${params}`, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showRepairMsg(json.message || 'โหลดข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง');
+        return;
+      }
+      showRepairMsg('');
+      if (repairTotal) repairTotal.textContent = Number(json.total || 0).toLocaleString();
       if (lineChart) {
         lineChart.data.labels = json.labels || [];
         lineChart.data.datasets[0].data = json.data || [];
         lineChart.update();
       }
-    } catch (e) { console.error('กรองสถิติการซ่อมล้มเหลว:', e); }
+    } catch (e) {
+      console.error('กรองสถิติการซ่อมล้มเหลว:', e);
+      showRepairMsg('โหลดข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง');
+    } finally {
+      btn.disabled = false;
+    }
   });
 
-  // ====== DONUT (ปัญหาที่พบบ่อย — top 6 จากข้อมูลที่หน้านี้มีอยู่แล้ว) ======
+  // ====== DONUT (ปัญหาที่พบบ่อย — 5-6 อันดับแรก + อื่น ๆ) ======
   const donutCanvas = document.getElementById('issueDonut');
   if (donutCanvas && typeof Chart !== 'undefined') {
-    const issueLabels = {!! json_encode($repairsByIssue->take(6)->pluck('issue_name')) !!};
-    const issueData   = ({!! json_encode($repairsByIssue->take(6)->pluck('successful_repairs')) !!}).map(Number);
+    // 6 อันดับแรก + รวมที่เหลือเป็น "อื่น ๆ" ให้ donut ครบ 100% ตรงกับตาราง
+    @php($issueRowsJs = $repairsByIssue->map(fn ($r) => ['name' => $r->issue_name, 'n' => $r->successful_repairs])->values())
+    const issueRows = @json($issueRowsJs);
+    const issueTop = issueRows.slice(0, 5 + (issueRows.length === 6 ? 1 : 0));
+    const issueRest = issueRows.slice(issueTop.length).reduce((a, r) => a + r.n, 0);
+    const issueLabels = issueTop.map(r => r.name).concat(issueRest ? ['อื่น ๆ'] : []);
+    const issueData   = issueTop.map(r => r.n).concat(issueRest ? [issueRest] : []);
     if (issueLabels.length) {
       new Chart(donutCanvas.getContext('2d'), {
         type: 'doughnut',
@@ -372,7 +413,7 @@ $(function () {
           labels: issueLabels,
           datasets: [{
             data: issueData,
-            backgroundColor: ['#0c7187', '#14b8a6', '#3aa7c4', '#7fd1c5', '#b6dde8', '#cbd5e1'],
+            backgroundColor: @json($issueColors),
             borderColor: '#fff',
             borderWidth: 2,
             hoverBorderColor: '#fff'
@@ -387,7 +428,8 @@ $(function () {
               label: (t, d) => {
                 const v = d.datasets[0].data[t.index] || 0;
                 const total = d.datasets[0].data.reduce((a, b) => a + b, 0) || 1;
-                return ` ${d.labels[t.index]}: ${v.toLocaleString()} ครั้ง (${Math.round(v / total * 100)}%)`;
+                const pct = (v / total * 100).toFixed(1).replace(/\.0$/, '');
+                return ` ${d.labels[t.index]}: ${v.toLocaleString()} ครั้ง (${pct}%)`;
               }
             }
           })

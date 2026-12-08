@@ -17,53 +17,58 @@ use DB;
 
 class DashboardController extends Controller
 {
+    /** ช่วงสูงสุดที่กราฟสถิติการซ่อมยอมให้เลือก (เดือน) */
+    public const REPAIR_RANGE_MAX_MONTHS = 60;
+
     public function index()
     {
-        $repairs = DB::table('medfix')
-            ->selectRaw('MONTH(medfix_date) AS month, YEAR(medfix_date) AS year, COUNT(*) AS total_repairs')
-            ->selectRaw('SUM(CASE WHEN medfix_status = 1 THEN 1 ELSE 0 END) AS successful_repairs')
-            ->where('medfix_date', '>=', \Carbon\Carbon::now()->subMonths(7))
-            ->groupBy(DB::raw('YEAR(medfix_date), MONTH(medfix_date)'))
-            ->orderBy('year', 'asc')
-            ->orderBy('month', 'asc')
-            ->get();
-        $repairs->transform(function ($item) {
-            $item->month_thai = getThaiMonthAbbreviation($item->month);
-            return $item;
-        });
+        $now = \Carbon\Carbon::now();
 
-        
+        // กราฟสถิติการซ่อม: ค่าเริ่มต้น 12 เดือนล่าสุด (รวมเดือนนี้) — ช่องเลือกบนหน้าจอตั้งตามช่วงนี้ด้วย
+        $repairEnd   = $now->copy()->startOfMonth();
+        $repairStart = $repairEnd->copy()->subMonths(11);
+        $repairSeries = $this->repairSeries($repairStart, $repairEnd->copy()->endOfMonth());
+        $repairRange = [
+            'start_month' => $repairStart->month, 'start_year' => $repairStart->year,
+            'end_month'   => $repairEnd->month,   'end_year'   => $repairEnd->year,
+        ];
+
         $repairs_2 = DB::table('medfix')
             ->join('department', 'medfix.medfix_user_org', '=', 'department.id')
             ->select('department.gong', DB::raw('COUNT(*) AS total_repairs'))
             ->selectRaw('SUM(CASE WHEN medfix_status = 1 THEN 1 ELSE 0 END) AS successful_repairs')
-            ->whereYear('medfix_date', \Carbon\Carbon::now()->year) // ปีปัจจุบัน
+            ->whereYear('medfix_date', $now->year) // ปีปัจจุบัน
             ->groupBy('department.gong')
             ->orderBy('total_repairs', 'desc')
             ->get();
 
-        $totalRepairs = DB::table('medfix')
-            ->whereYear('medfix_date', \Carbon\Carbon::now()->year) // ปีปัจจุบัน
-            ->where('medfix_status', '=', 1)
-            ->count();
-
+        // ปัญหาที่พบบ่อย: นับงานที่ช่างตรวจแล้ว (สถานะ ≠ 0) ของปีนี้
+        // งานที่ยัง "อยู่ระหว่างดำเนินการ" ยังไม่มีปัญหาจริง (ระบบใส่ค่าเริ่มต้นไว้) จึงไม่นับ
+        // เดิม: นับเฉพาะซ่อมสำเร็จ แต่แสดงทุกปัญหาแม้ได้ 0 ครั้ง และ % หารด้วย 0 ได้ NULL
         $repairsByIssue = DB::table('medfix')
-            ->join('issue', 'medfix.issue_id', '=', 'issue.id')
-            ->select('issue.issue_name', DB::raw('SUM(CASE WHEN medfix_status = 1 THEN 1 ELSE 0 END) AS successful_repairs'))
-            ->selectRaw('ROUND((SUM(CASE WHEN medfix_status = 1 THEN 1 ELSE 0 END) / ?) * 100, 2) AS percentage', [$totalRepairs]) // คำนวณเปอร์เซ็นต์
-            ->whereYear('medfix_date', \Carbon\Carbon::now()->year) // ปีปัจจุบัน
-            ->groupBy('issue.issue_name')
-            ->orderBy('successful_repairs', 'desc')
+            ->leftJoin('issue', 'medfix.issue_id', '=', 'issue.id')
+            ->selectRaw("COALESCE(issue.issue_name, 'ไม่ระบุ') AS issue_name, COUNT(*) AS successful_repairs")
+            ->whereYear('medfix_date', $now->year)
+            ->where('medfix_status', '<>', 0)
+            ->groupBy(DB::raw("COALESCE(issue.issue_name, 'ไม่ระบุ')"))
+            ->orderByDesc('successful_repairs')
+            ->orderBy('issue_name')
             ->get();
-        //dd($repairsByIssue);
+        $issueTotal = (int) $repairsByIssue->sum('successful_repairs');
+        $repairsByIssue->transform(function ($row) use ($issueTotal) {
+            $row->successful_repairs = (int) $row->successful_repairs;
+            $row->percentage = $issueTotal > 0 ? round($row->successful_repairs / $issueTotal * 100, 1) : 0;
+            return $row;
+        });
+        $issueYearBe = $now->year + 543;
+
         $medfix_count = Medfix::count();
         $inventory_count = Inventory::count();
         $project_count = Project::count();
         $user_count = User::count();
         $user = Auth::user();
 
-
-         $gongs = Department::query()
+        $gongs = Department::query()
             ->whereNotNull('gong')
             ->where('gong', '<>', '')
             ->select('gong')
@@ -71,46 +76,61 @@ class DashboardController extends Controller
             ->orderBy('gong')
             ->pluck('gong');
 
-
-        return view('dashboard', compact('user', 'medfix_count', 'gongs', 'inventory_count', 'project_count', 'user_count', 'user', 'repairs', 'repairs_2', 'repairsByIssue'));
+        return view('dashboard', compact(
+            'user', 'medfix_count', 'gongs', 'inventory_count', 'project_count', 'user_count',
+            'repairSeries', 'repairRange', 'repairs_2', 'repairsByIssue', 'issueTotal', 'issueYearBe'
+        ));
     }
 
+    /**
+     * จำนวนแจ้งซ่อมรายเดือน (ทุกสถานะ) ในช่วงที่กำหนด — เติม 0 ให้เดือนที่ไม่มีงาน
+     * label เป็น "ส.ค. 69" (ปี พ.ศ. 2 หลัก) กันสับสนเมื่อช่วงข้ามปี
+     *
+     * @return array{labels: string[], data: int[], total: int}
+     */
+    private function repairSeries(\Carbon\Carbon $start, \Carbon\Carbon $end): array
+    {
+        $counts = DB::table('medfix')
+            ->selectRaw('YEAR(medfix_date) AS y, MONTH(medfix_date) AS m, COUNT(*) AS total_repairs')
+            ->whereBetween('medfix_date', [$start, $end])
+            ->groupBy(DB::raw('YEAR(medfix_date), MONTH(medfix_date)'))
+            ->get()
+            ->mapWithKeys(fn ($r) => [sprintf('%04d-%02d', $r->y, $r->m) => (int) $r->total_repairs]);
+
+        $labels = [];
+        $data = [];
+        for ($cur = $start->copy()->startOfMonth(); $cur->lte($end); $cur->addMonth()) {
+            $labels[] = getThaiMonthAbbreviation($cur->month) . ' ' . substr((string) ($cur->year + 543), -2);
+            $data[] = $counts[$cur->format('Y-m')] ?? 0;
+        }
+
+        return ['labels' => $labels, 'data' => $data, 'total' => array_sum($data)];
+    }
 
     public function filterRepairs(Request $request)
-{
-    // validate กัน input ผิดรูปแบบทำให้ Carbon throw → 500
-    $request->validate([
-        'start_month' => 'required|integer|between:1,12',
-        'start_year'  => 'required|integer|min:1900|max:2600',
-        'end_month'   => 'required|integer|between:1,12',
-        'end_year'    => 'required|integer|min:1900|max:2600',
-    ]);
+    {
+        // validate กัน input ผิดรูปแบบทำให้ Carbon throw → 500
+        $request->validate([
+            'start_month' => 'required|integer|between:1,12',
+            'start_year'  => 'required|integer|min:1900|max:2600',
+            'end_month'   => 'required|integer|between:1,12',
+            'end_year'    => 'required|integer|min:1900|max:2600',
+        ]);
 
-    $startMonth = $request->input('start_month');
-    $startYear  = $request->input('start_year');
-    $endMonth   = $request->input('end_month');
-    $endYear    = $request->input('end_year');
+        $startDate = \Carbon\Carbon::createFromDate((int) $request->input('start_year'), (int) $request->input('start_month'), 1)->startOfMonth();
+        $endDate   = \Carbon\Carbon::createFromDate((int) $request->input('end_year'), (int) $request->input('end_month'), 1)->endOfMonth();
 
-    // แปลงเป็นวันที่เต็ม
-    $startDate = \Carbon\Carbon::createFromDate($startYear, $startMonth, 1)->startOfMonth();
-    $endDate   = \Carbon\Carbon::createFromDate($endYear, $endMonth, 1)->endOfMonth();
+        // เดิม: เลือกช่วงกลับด้านได้ → กราฟว่างเปล่าเงียบ ๆ
+        if ($startDate->gt($endDate)) {
+            return response()->json(['message' => 'เดือนเริ่มต้นต้องไม่อยู่หลังเดือนสิ้นสุด'], 422);
+        }
+        $months = ($endDate->year - $startDate->year) * 12 + ($endDate->month - $startDate->month) + 1;
+        if ($months > self::REPAIR_RANGE_MAX_MONTHS) {
+            return response()->json(['message' => 'เลือกช่วงได้ไม่เกิน ' . self::REPAIR_RANGE_MAX_MONTHS . ' เดือน'], 422);
+        }
 
-    $repairs = DB::table('medfix')
-        ->selectRaw('MONTH(medfix_date) as month, YEAR(medfix_date) as year, COUNT(*) as total_repairs')
-        ->whereBetween('medfix_date', [$startDate, $endDate])
-        ->groupBy(DB::raw('YEAR(medfix_date), MONTH(medfix_date)'))
-        ->orderBy('year')->orderBy('month')
-        ->get()
-        ->map(function ($item) {
-            $item->month_thai = getThaiMonthAbbreviation($item->month);
-            return $item;
-        }); 
-
-    return response()->json([
-        'labels' => $repairs->pluck('month_thai'),
-        'data'   => $repairs->pluck('total_repairs'),
-    ]);
-}
+        return response()->json($this->repairSeries($startDate, $endDate));
+    }
 
 
      // เมธอดใหม่: คืนค่าจำนวน inv_type รวมทุกหน่วยภายใต้ gong ที่เลือก
