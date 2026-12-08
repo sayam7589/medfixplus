@@ -66,6 +66,13 @@
 .issue-dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .4rem; vertical-align: middle; }
 .issue-table th, .issue-table td { vertical-align: middle; }
 .issue-table td.issue-bar { min-width: 70px; }
+
+/* แถบบอกขอบเขตข้อมูล */
+.mf-scope { display: inline-flex; align-items: center; gap: .5rem; flex-wrap: wrap;
+  background: #e6f4f6; color: #0c5566; border-radius: 50rem; padding: .35rem .9rem;
+  font-size: .85rem; margin-bottom: .9rem; max-width: 100%; }
+.mf-scope.is-all { background: #eef2f6; color: #475569; }
+.mf-scope strong { margin-left: .15rem; }
 </style>
 @endsection
 
@@ -89,6 +96,18 @@
   <!-- Main Content -->
   <section class="content">
     <div class="container-fluid">
+
+      <!-- ขอบเขตข้อมูล: admin เห็นเฉพาะหน่วยตัวเอง -->
+      <div class="mf-scope {{ $isAll ? 'is-all' : '' }}" id="dashScope">
+        <i class="fas {{ $isAll ? 'fa-globe-asia' : 'fa-building' }}"></i>
+        @if($isAll)
+          แสดงข้อมูล<strong>ทุกหน่วย</strong>
+        @elseif($scopeLabel)
+          แสดงข้อมูลเฉพาะหน่วย <strong>{{ $scopeLabel }}</strong>
+        @else
+          บัญชีนี้ยังไม่ได้ผูกกับหน่วยใด จึงยังไม่มีข้อมูลให้แสดง
+        @endif
+      </div>
 
       <!-- KPI Cards (clean minimal — ลิงก์/ข้อมูลเดิมทุกตัว) -->
       <div class="row">
@@ -120,7 +139,7 @@
           <div class="mf-kpi">
             <div class="mf-kpi-top">
               <div>
-                <p class="mf-kpi-label">โครงการจัดซื้อ</p>
+                <p class="mf-kpi-label">{{ $isAll ? 'โครงการจัดซื้อ' : 'โครงการของหน่วย' }}</p>
                 <h3 class="mf-kpi-value">{{ number_format($project_count) }}</h3>
               </div>
               <span class="mf-kpi-icon is-primary"><i class="fas fa-file-signature"></i></span>
@@ -132,12 +151,17 @@
           <div class="mf-kpi">
             <div class="mf-kpi-top">
               <div>
-                <p class="mf-kpi-label">ผู้ใช้งาน</p>
+                <p class="mf-kpi-label">{{ $isAll ? 'ผู้ใช้งาน' : 'ผู้ใช้งานในหน่วย' }}</p>
                 <h3 class="mf-kpi-value">{{ number_format($user_count) }}</h3>
               </div>
               <span class="mf-kpi-icon is-info"><i class="fas fa-users"></i></span>
             </div>
+            @role('superadmin')
             <a href="{{ route('users.permissions.index') }}" class="mf-kpi-link">รายละเอียด <i class="fas fa-arrow-right"></i></a>
+            @else
+            {{-- หน้าสิทธิ์ผู้ใช้เปิดได้เฉพาะ superadmin (เดิม admin กดแล้วเจอ 403) --}}
+            <span class="mf-kpi-link text-muted">นับตามหน่วย</span>
+            @endrole
           </div>
         </div>
       </div>

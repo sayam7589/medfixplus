@@ -12,6 +12,7 @@ use App\Models\Department;
 use App\Models\Inventory;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\UnitScope;
 use DB;
 
 
@@ -23,17 +24,19 @@ class DashboardController extends Controller
     public function index()
     {
         $now = \Carbon\Carbon::now();
+        // admin เห็นเฉพาะหน่วยตัวเอง · superadmin เห็นทั้งหมด (null)
+        $scopeIds = UnitScope::departmentIds();
 
         // กราฟสถิติการซ่อม: ค่าเริ่มต้น 12 เดือนล่าสุด (รวมเดือนนี้) — ช่องเลือกบนหน้าจอตั้งตามช่วงนี้ด้วย
         $repairEnd   = $now->copy()->startOfMonth();
         $repairStart = $repairEnd->copy()->subMonths(11);
-        $repairSeries = $this->repairSeries($repairStart, $repairEnd->copy()->endOfMonth());
+        $repairSeries = $this->repairSeries($repairStart, $repairEnd->copy()->endOfMonth(), $scopeIds);
         $repairRange = [
             'start_month' => $repairStart->month, 'start_year' => $repairStart->year,
             'end_month'   => $repairEnd->month,   'end_year'   => $repairEnd->year,
         ];
 
-        $repairs_2 = DB::table('medfix')
+        $repairs_2 = UnitScope::applyToRepairs(DB::table('medfix'), $scopeIds)
             ->join('department', 'medfix.medfix_user_org', '=', 'department.id')
             ->select('department.gong', DB::raw('COUNT(*) AS total_repairs'))
             ->selectRaw('SUM(CASE WHEN medfix_status = 1 THEN 1 ELSE 0 END) AS successful_repairs')
@@ -45,7 +48,7 @@ class DashboardController extends Controller
         // ปัญหาที่พบบ่อย: นับงานที่ช่างตรวจแล้ว (สถานะ ≠ 0) ของปีนี้
         // งานที่ยัง "อยู่ระหว่างดำเนินการ" ยังไม่มีปัญหาจริง (ระบบใส่ค่าเริ่มต้นไว้) จึงไม่นับ
         // เดิม: นับเฉพาะซ่อมสำเร็จ แต่แสดงทุกปัญหาแม้ได้ 0 ครั้ง และ % หารด้วย 0 ได้ NULL
-        $repairsByIssue = DB::table('medfix')
+        $repairsByIssue = UnitScope::applyToRepairs(DB::table('medfix'), $scopeIds)
             ->leftJoin('issue', 'medfix.issue_id', '=', 'issue.id')
             ->selectRaw("COALESCE(issue.issue_name, 'ไม่ระบุ') AS issue_name, COUNT(*) AS successful_repairs")
             ->whereYear('medfix_date', $now->year)
@@ -62,13 +65,22 @@ class DashboardController extends Controller
         });
         $issueYearBe = $now->year + 543;
 
-        $medfix_count = Medfix::count();
-        $inventory_count = Inventory::count();
-        $project_count = Project::count();
-        $user_count = User::count();
+        // KPI ตามขอบเขตหน่วย
+        $isAll = $scopeIds === null;
+        $medfix_count = UnitScope::applyToRepairs(DB::table('medfix'), $scopeIds)->count();
+        $inventory_count = UnitScope::apply(DB::table('inventory'), 'rec_organize', $scopeIds)->count();
+        // โครงการ: admin นับเฉพาะโครงการที่หน่วยตัวเองมีครุภัณฑ์อยู่
+        $project_count = $isAll
+            ? Project::count()
+            : DB::table('inventory')->whereIn('rec_organize', $scopeIds)->whereNotNull('project_id')->distinct()->count('project_id');
+        // ผู้ใช้: admin นับคนที่มี role เป็นหน่วยของตัวเอง
+        $user_count = $isAll
+            ? User::count()
+            : User::whereHas('roles', fn ($q) => $q->whereIn('name', Department::whereIn('id', $scopeIds)->pluck('short_name')))->count();
         $user = Auth::user();
+        $scopeLabel = $isAll ? null : Department::whereIn('id', $scopeIds)->orderBy('short_name')->pluck('short_name')->implode(', ');
 
-        $gongs = Department::query()
+        $gongs = UnitScope::apply(Department::query(), 'id', $scopeIds)
             ->whereNotNull('gong')
             ->where('gong', '<>', '')
             ->select('gong')
@@ -78,7 +90,8 @@ class DashboardController extends Controller
 
         return view('dashboard', compact(
             'user', 'medfix_count', 'gongs', 'inventory_count', 'project_count', 'user_count',
-            'repairSeries', 'repairRange', 'repairs_2', 'repairsByIssue', 'issueTotal', 'issueYearBe'
+            'repairSeries', 'repairRange', 'repairs_2', 'repairsByIssue', 'issueTotal', 'issueYearBe',
+            'isAll', 'scopeLabel'
         ));
     }
 
@@ -88,9 +101,9 @@ class DashboardController extends Controller
      *
      * @return array{labels: string[], data: int[], total: int}
      */
-    private function repairSeries(\Carbon\Carbon $start, \Carbon\Carbon $end): array
+    private function repairSeries(\Carbon\Carbon $start, \Carbon\Carbon $end, ?array $scopeIds): array
     {
-        $counts = DB::table('medfix')
+        $counts = UnitScope::applyToRepairs(DB::table('medfix'), $scopeIds)
             ->selectRaw('YEAR(medfix_date) AS y, MONTH(medfix_date) AS m, COUNT(*) AS total_repairs')
             ->whereBetween('medfix_date', [$start, $end])
             ->groupBy(DB::raw('YEAR(medfix_date), MONTH(medfix_date)'))
@@ -129,7 +142,7 @@ class DashboardController extends Controller
             return response()->json(['message' => 'เลือกช่วงได้ไม่เกิน ' . self::REPAIR_RANGE_MAX_MONTHS . ' เดือน'], 422);
         }
 
-        return response()->json($this->repairSeries($startDate, $endDate));
+        return response()->json($this->repairSeries($startDate, $endDate, UnitScope::departmentIds()));
     }
 
 
@@ -141,7 +154,7 @@ class DashboardController extends Controller
      */
     public function inventoryByOrgType(Request $request)
     {
-        $rows = DB::table('inventory as i')
+        $rows = UnitScope::apply(DB::table('inventory as i'), 'd.id', UnitScope::departmentIds())
             ->join('department as d', 'i.rec_organize', '=', 'd.id')
             ->leftJoin('inventory_type as it', 'i.inv_type', '=', 'it.id')
             ->whereNotNull('d.gong')
@@ -173,7 +186,8 @@ class DashboardController extends Controller
         return response()->json(['mode' => 'groups', 'labels' => [], 'full' => [], 'keys' => [], 'data' => []]);
     }
 
-    $base = DB::table('inventory as i')
+    // admin: นับเฉพาะหน่วยตัวเอง แม้จะส่งชื่อกองอื่นมาก็ได้ 0
+    $base = UnitScope::apply(DB::table('inventory as i'), 'd.id', UnitScope::departmentIds())
         ->join('department as d', 'i.rec_organize', '=', 'd.id')
         ->leftJoin('inventory_type as it', 'i.inv_type', '=', 'it.id')
         ->where('d.gong', $gong);

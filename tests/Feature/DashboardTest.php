@@ -44,15 +44,16 @@ class DashboardTest extends TestCase
         parent::tearDown();
     }
 
-    protected function repair(string $date, int $status = 0, int $issue = 1): void
+    protected function repair(string $date, int $status = 0, int $issue = 1, ?Inventory $inv = null): void
     {
+        $inv ??= $this->inv;
         Medfix::create([
-            'inv_id' => $this->inv->id,
+            'inv_id' => $inv->id,
             'medfix_owner_prefix' => 1,
             'medfix_owner_fname' => 'ผู้แจ้ง',
             'medfix_owner_lname' => 'สมมติ',
             'medfix_user_id' => $this->admin->id,
-            'medfix_user_org' => $this->inv->rec_organize,
+            'medfix_user_org' => $inv->rec_organize,
             'medfix_detail' => 'ทดสอบ',
             'medfix_tel' => '0000',
             'medfix_pic' => 0,
@@ -166,5 +167,86 @@ class DashboardTest extends TestCase
         }
         $this->actingAs($this->admin)->get('/dashboard')->assertOk()
             ->assertSee('<h3 class="mf-kpi-value">1,206</h3>', false);
+    }
+
+    // ---------- 2.8.2: admin เห็นเฉพาะหน่วยตัวเอง / superadmin เห็นทั้งหมด ----------
+
+    private function seedTwoUnits(): array
+    {
+        $other = $this->makeDepartment('XX', ['gong' => 'กองอื่น']);
+        $otherInv = $this->makeInventory($other);
+        $this->makeInventory($other);
+        $this->makeUser(['user', 'XX']);
+        $this->repair('2026-08-01 09:00:00', 1, 2);              // SV
+        $this->repair('2026-09-01 09:00:00', 0, 1);              // SV ค้าง
+        $this->repair('2026-08-02 09:00:00', 1, 3, $otherInv);   // XX
+        $this->repair('2026-09-02 09:00:00', 0, 1, $otherInv);   // XX ค้าง
+        $this->repair('2026-10-02 09:00:00', 0, 1, $otherInv);   // XX ค้าง
+        return [$other, $otherInv];
+    }
+
+    public function test_admin_dashboard_counts_only_own_unit(): void
+    {
+        $this->seedTwoUnits();
+        $res = $this->actingAs($this->admin)->get('/dashboard')->assertOk();
+
+        $this->assertSame(2, $res->viewData('medfix_count'));
+        $this->assertSame(1, $res->viewData('inventory_count'));
+        $this->assertSame(1, $res->viewData('project_count'));
+        $this->assertSame(1, $res->viewData('user_count'));
+        $this->assertSame(['กองบริการ'], $res->viewData('gongs')->all());
+        $this->assertSame(2, $res->viewData('repairSeries')['total']);
+        $this->assertSame(['Windows boot ไม่ขึ้น'], $res->viewData('repairsByIssue')->pluck('issue_name')->all());
+        $res->assertSee('แสดงข้อมูลเฉพาะหน่วย')->assertSee('<strong>SV</strong>', false)
+            ->assertSee('ผู้ใช้งานในหน่วย')
+            ->assertDontSee('>กองอื่น<', false)
+            ->assertDontSee(route('users.permissions.index'), false)
+            ->assertSee('<span class="right badge badge-warning">1</span>', false);   // งานค้างเฉพาะหน่วย
+
+        $json = $this->actingAs($this->admin)
+            ->getJson('/dashboard/repairs/filter?start_month=1&start_year=2026&end_month=12&end_year=2026')->json();
+        $this->assertSame(2, $json['total']);
+    }
+
+    public function test_admin_cannot_read_other_unit_charts_by_changing_gong(): void
+    {
+        $this->seedTwoUnits();
+        $g = $this->actingAs($this->admin)->getJson('/dashboard/inv-type-counts?gong=' . urlencode('กองอื่น'))->assertOk()->json();
+        $this->assertSame(0, array_sum($g['data']));
+        $t = $this->actingAs($this->admin)->getJson('/dashboard/inv-type-counts?group=1&gong=' . urlencode('กองอื่น'))->json();
+        $this->assertSame(0, array_sum($t['data']));
+
+        $org = $this->actingAs($this->admin)->getJson('/charts/inventory-by-org-type')->assertOk()->json();
+        $this->assertSame(['กองบริการ'], $org['labels']);
+    }
+
+    public function test_superadmin_sees_every_unit(): void
+    {
+        $this->seedTwoUnits();
+        $super = $this->makeUser(['user', 'admin', 'superadmin']);
+        $res = $this->actingAs($super)->get('/dashboard')->assertOk();
+
+        $this->assertSame(5, $res->viewData('medfix_count'));
+        $this->assertSame(3, $res->viewData('inventory_count'));
+        $this->assertSame(User::count(), $res->viewData('user_count'));
+        $this->assertSame(['กองบริการ', 'กองอื่น'], $res->viewData('gongs')->all());
+        $this->assertSame(5, $res->viewData('repairSeries')['total']);
+        $this->assertSame(2, $res->viewData('repairsByIssue')->count());
+        $res->assertSee('ทุกหน่วย')->assertSee(route('users.permissions.index'), false)
+            ->assertSee('<span class="right badge badge-warning">3</span>', false);
+
+        $g = $this->actingAs($super)->getJson('/dashboard/inv-type-counts?gong=' . urlencode('กองอื่น'))->json();
+        $this->assertSame(2, array_sum($g['data']));
+    }
+
+    public function test_admin_without_unit_sees_empty_dashboard_safely(): void
+    {
+        $this->seedTwoUnits();
+        $lonely = $this->makeUser(['user', 'admin']);
+        $res = $this->actingAs($lonely)->get('/dashboard')->assertOk();
+        $this->assertSame(0, $res->viewData('medfix_count'));
+        $this->assertSame(0, $res->viewData('inventory_count'));
+        $this->assertSame(0, $res->viewData('user_count'));
+        $res->assertSee('บัญชีนี้ยังไม่ได้ผูกกับหน่วยใด');
     }
 }

@@ -141,7 +141,8 @@
                                 <p>
                                 รายการแจ้งซ่อม
                                 @php
-                                    $count_medfix = DB::table('medfix')->where('medfix_status', '0')->count();
+                                    // นับงานค้างเฉพาะหน่วยของผู้ใช้ (superadmin นับทั้งหมด) — เดิมนับทั้งระบบ ไม่ตรงกับรายการที่เปิดเห็น
+                                    $count_medfix = \App\Support\UnitScope::applyToRepairs(DB::table('medfix'), \App\Support\UnitScope::departmentIds())->where('medfix_status', '0')->count();
                                 @endphp
                                 <span class="right badge badge-warning">{{$count_medfix}}</span>
                                 </p>

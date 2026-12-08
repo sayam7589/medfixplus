@@ -201,7 +201,13 @@ class RoleAccessTest extends TestCase
         $this->makeInventory($this->makeDepartment('BBB'));
         $admin = $this->makeUser(['user', 'admin', 'AAA']);
 
+        // 2.8.2: admin เห็นเฉพาะกองของหน่วยตัวเอง · superadmin เห็นทุกกอง
         $this->actingAs($admin)->getJson('/charts/inventory-by-org-type')
+            ->assertOk()
+            ->assertJsonPath('labels', ['กองAAA'])
+            ->assertJsonPath('datasets.0.data', [2]);
+        $super = $this->makeUser(['user', 'admin', 'superadmin']);
+        $this->actingAs($super)->getJson('/charts/inventory-by-org-type')
             ->assertOk()
             ->assertJsonPath('labels', ['กองAAA', 'กองBBB'])
             ->assertJsonPath('datasets.0.label', 'เครื่องคอมพิวเตอร์ สำหรับงานสำนักงาน')
