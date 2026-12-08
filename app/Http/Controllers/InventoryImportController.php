@@ -29,7 +29,57 @@ class InventoryImportController extends Controller
     {
         $this->purgeOld();
 
-        return view('inventory_import.index');
+        return view('inventory_import.index', ['columns' => self::TEMPLATE_COLUMNS]);
+    }
+
+    /** หัวตารางมาตรฐาน (ตรงกับแท็บ COMPUTER ของแบบฟอร์มสำรวจ) — ใช้ทั้งแม่แบบและหน้าคำอธิบาย */
+    public const TEMPLATE_COLUMNS = [
+        ['ลำดับ', '1', false, '-'],
+        ['สถานที่ติดตั้งอุปกรณ์', 'กองบริการ', true, 'หน่วยผู้ใช้ (จับคู่กับหน่วยในระบบตอนตรวจตัวอย่าง)'],
+        ['ชื่อเครื่องคอมพิวเตอร์ (Computer Name)', 'MED-SV-001-D', true, 'ชื่อเครื่อง · ใช้จับคู่ลำดับ 3'],
+        ['หมายเลขพัสดุ ทอ.', '7021358450000', false, 'เลขครุภัณฑ์'],
+        ['Serial number', 'SN0000TEST', true, 'หมายเลขซีเรียล · ใช้จับคู่ลำดับ 1'],
+        ['ยี่ห้อของอุปกรณ์', 'HP', false, 'ยี่ห้อ (ไม่มีในระบบจะสร้างให้)'],
+        ['ชนิดเครื่องคอมพิวเตอร์', 'เครื่องคอมพิวเตอร์ สำหรับงานสำนักงาน', true, 'ประเภทสินทรัพย์'],
+        ['รุ่นของอุปกรณ์', 'ProDesk 400 G7', false, 'รุ่น'],
+        ['ยี่ห้อ และรุ่น CPU', 'Intel Core i5', false, 'CPU (ใช้เดาประเภทของ Desktop/Labtop)'],
+        ['ความเร็วสัญญาณนาฬิกา (หน่วยระบุเป็น GHz)', '3.1', false, 'ความเร็ว CPU'],
+        ['MAC Address', 'AA-BB-CC-DD-EE-FF', true, 'MAC · ใช้จับคู่ลำดับ 2 (หลายตัวคั่นด้วย /)'],
+        ['เครื่องข่ายที่ใช้ (ภายใน ทอ./ภายนอก ทอ.)', 'ภายนอก ทอ.', false, 'เครือข่ายที่ใช้'],
+        ['ประเภทของ RAM', 'DDR4', false, 'RAM (DDR2–DDR5)'],
+        ['ความจุของ RAM (GB)', '8', false, 'ความจุ RAM (GB)'],
+        ['ประเภท Harddisk', 'SSD', false, 'ประเภทหน่วยความจำ'],
+        ['ความจุของ Harddisk', '512', false, 'ขนาดหน่วยความจำ (GB)'],
+        ['ชื่อระบบปฏิบัติการ', 'Windows 11', false, 'ระบบปฏิบัติการ'],
+        ['ลิขสิทธิ์ของระบบปฏิบัติการ', 'มี', false, 'มี / ไม่มี'],
+        ['ชื่อโปรแกรมสำนักงาน', 'MS-Office 2021', false, 'MS Office'],
+        ['ลิขสิทธิ์ของโปรแกรมสำนักงาน', 'มี', false, 'มี / ไม่มี'],
+        ['ชื่อโปรแกรมป้องกันไวรัส', 'Deep instinct', false, 'โปรแกรมป้องกันไวรัส'],
+        ['ลิขสิทธิ์ของโปรแกรมป้องกันไวรัส', 'มี', false, 'มี / ไม่มี'],
+        ['คอมพิวเตอร์จากโครงการ', 'โครงการจัดหาคอมพิวเตอร์ปี 68', false, 'โครงการจัดซื้อ (ไม่มีในระบบจะสร้างให้)'],
+        ['ปีที่ติดตั้ง', '2568', false, 'ปีที่ติดตั้ง (พ.ศ. หรือ ค.ศ.)'],
+        ['ผู้รับผิดชอบ', 'จ.อ. ตัวอย่าง ทดสอบ', false, 'ผู้ถือครอง (ยศ ชื่อ สกุล)'],
+        ['โทรศัพท์ติดต่อผู้ที่รับผิดชอบเครื่อง', '0812345678', false, 'เบอร์โทรติดต่อ'],
+        ['ประเภทการใช้งาน', 'ธุรการ(ทั่วไป)', false, 'ประเภทการใช้งาน'],
+        ['สถานภาพ', 'ใช้งาน', false, 'ใช้งาน / ไม่ใช้งาน'],
+        ['หมายเหตุ', 'เครื่องราชการ', false, 'รายละเอียดเพิ่มเติม (เฉพาะรายการใหม่)'],
+    ];
+
+    /** แม่แบบ CSV (UTF-8 มี BOM ให้ Excel เปิดภาษาไทยถูก) — หัวตาราง + แถวตัวอย่างสมมติ 1 แถว */
+    public function template()
+    {
+        $fh = fopen('php://temp', 'r+');
+        fwrite($fh, "\xEF\xBB\xBF");
+        fputcsv($fh, array_column(self::TEMPLATE_COLUMNS, 0));
+        fputcsv($fh, array_column(self::TEMPLATE_COLUMNS, 1));
+        rewind($fh);
+        $csv = stream_get_contents($fh);
+        fclose($fh);
+
+        return response($csv, 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="medfix-import-template.csv"',
+        ]);
     }
 
     public function upload(Request $request)

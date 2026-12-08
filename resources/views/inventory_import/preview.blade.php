@@ -1,6 +1,10 @@
 @extends('layouts.adminlte')
 
-@section('title', 'ตัวอย่างการนำเข้าไฟล์สำรวจ')
+@section('title', 'ตรวจตัวอย่าง — นำเข้าไฟล์')
+
+@section('style')
+    @include('inventory_import._style')
+@endsection
 
 @section('content')
     @php
@@ -12,12 +16,12 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-8">
-                        <h1>ตัวอย่างการนำเข้า</h1>
-                        <p class="text-muted mb-0">{{ $fileName }} · ยังไม่ได้บันทึกอะไรลงระบบ</p>
+                        <h1>ตรวจตัวอย่างก่อนนำเข้า</h1>
+                        <p class="imp-sub"><i class="fas fa-file-excel mr-1"></i>{{ $fileName }} · <strong>ยังไม่ได้บันทึกอะไรลงระบบ</strong></p>
                     </div>
                     <div class="col-sm-4">
                         <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="{{ route('inventory_import.index') }}">นำเข้าไฟล์สำรวจ</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('inventory_import.index') }}">นำเข้าไฟล์</a></li>
                             <li class="breadcrumb-item active">ตัวอย่าง</li>
                         </ol>
                     </div>
@@ -27,21 +31,27 @@
 
         <section class="content">
             <div class="container-fluid">
+                @include('inventory_import._steps', ['step' => 2])
+
                 <div class="row">
                     @foreach ([
-                        ['แถวในไฟล์', $plan['rows'], 'bg-secondary'],
-                        ['อัปเดตของเดิม', count($plan['update']), 'bg-info'],
-                        ['เพิ่มใหม่', count($plan['create']), 'bg-success'],
-                        ['ข้าม', count($plan['skip']), 'bg-warning'],
-                        ['ของเดิมที่ไม่อยู่ในไฟล์ (ไม่ลบ)', $plan['not_in_file'], 'bg-light'],
-                    ] as [$label, $n, $bg])
-                        <div class="col-6 col-md">
-                            <div class="small-box {{ $bg }}">
-                                <div class="inner"><h3>{{ number_format($n) }}</h3><p>{{ $label }}</p></div>
-                            </div>
+                        ['แถวในไฟล์', $plan['rows'], 'fa-file-alt text-secondary'],
+                        ['อัปเดตของเดิม', count($plan['update']), 'fa-sync-alt text-info'],
+                        ['เพิ่มใหม่', count($plan['create']), 'fa-plus-circle text-success'],
+                        ['ข้าม (ดูเหตุผลข้อ 5)', count($plan['skip']), 'fa-forward text-warning'],
+                        ['ของเดิมที่ไม่อยู่ในไฟล์ (คงไว้)', $plan['not_in_file'], 'fa-shield-alt text-secondary'],
+                    ] as [$label, $n, $icon])
+                        <div class="col-6 col-md mb-3">
+                            <div class="imp-stat"><i class="fas {{ $icon }}" aria-hidden="true"></i>
+                                <div class="n">{{ number_format($n) }}</div><div class="l">{{ $label }}</div></div>
                         </div>
                     @endforeach
                 </div>
+
+                @if ($unmapped)
+                    <div class="alert alert-warning"><i class="fas fa-exclamation-triangle mr-1"></i>
+                        ยังมี <strong>{{ $unmapped }} หน่วย</strong> ที่ไม่ได้จับคู่ — เครื่องใหม่ของหน่วยนั้นจะถูกข้าม เลือกหน่วยในข้อ 1 แล้วกด "บันทึกการจับคู่หน่วย" ก่อนยืนยัน</div>
+                @endif
 
                 <div class="card">
                     <div class="card-header">
@@ -143,18 +153,36 @@
                     </div>
                 </div>
 
-                <div class="card card-outline card-primary">
-                    <div class="card-body">
-                        <form action="{{ route('inventory_import.apply', $token) }}" method="POST"
-                              onsubmit="return confirm('ยืนยันนำเข้า: อัปเดต {{ count($plan['update']) }} · เพิ่มใหม่ {{ count($plan['create']) }} รายการ?')">
-                            @csrf
-                            <button type="submit" class="btn btn-primary" @disabled(!$plan['update'] && !$plan['create'])>ยืนยันนำเข้า</button>
-                            <a href="{{ route('inventory_import.index') }}" class="btn btn-default ml-2">ยกเลิก</a>
-                            <small class="text-muted d-block mt-2">แนะนำให้สำรองฐานข้อมูลก่อนกดยืนยัน · ระบบคำนวณแผนใหม่อีกครั้งตอนกดยืนยัน</small>
-                        </form>
+                <div class="imp-sticky d-flex flex-wrap align-items-center justify-content-between">
+                    <div class="mr-3 my-1">
+                        <strong>พร้อมนำเข้า:</strong> อัปเดต {{ number_format(count($plan['update'])) }} · เพิ่มใหม่ {{ number_format(count($plan['create'])) }}
+                        · ข้าม {{ number_format(count($plan['skip'])) }}
+                        <div class="small text-muted">แนะนำให้สำรองฐานข้อมูลก่อน · ระบบคำนวณใหม่อีกครั้งตอนกดยืนยัน</div>
                     </div>
+                    <form action="{{ route('inventory_import.apply', $token) }}" method="POST" id="impApply" class="my-1"
+                          data-confirm="ยืนยันนำเข้า: อัปเดต {{ count($plan['update']) }} · เพิ่มใหม่ {{ count($plan['create']) }} รายการ?">
+                        @csrf
+                        <a href="{{ route('inventory_import.index') }}" class="btn btn-default mr-2">ยกเลิก</a>
+                        <button type="submit" class="btn btn-primary" @disabled(!$plan['update'] && !$plan['create'])>
+                            <i class="fas fa-file-import mr-1"></i> ยืนยันนำเข้า
+                        </button>
+                    </form>
                 </div>
             </div>
         </section>
     </div>
+@endsection
+
+@section('scripts')
+<script>
+(function () {
+    var f = document.getElementById('impApply');
+    if (f) f.addEventListener('submit', function (e) {
+        if (!confirm(f.dataset.confirm)) { e.preventDefault(); return; }
+        var b = f.querySelector('button[type=submit]');
+        b.disabled = true;
+        b.innerHTML = '<span class="spinner-border mr-1" role="status" aria-hidden="true"></span> กำลังนำเข้า…';
+    });
+})();
+</script>
 @endsection

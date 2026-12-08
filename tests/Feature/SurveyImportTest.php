@@ -215,7 +215,8 @@ class SurveyImportTest extends TestCase
             $this->actingAs($admin)->{$m}($url)->assertRedirect(route('users.notpermission'));
         }
         $this->assertSame(0, Inventory::count());
-        $this->actingAs($admin)->get('/dashboard')->assertDontSee('นำเข้าไฟล์สำรวจ');
+        $this->actingAs($admin)->get('/dashboard')->assertDontSee('href="' . route('inventory_import.index') . '"', false)->assertDontSee('นำเข้าข้อมูล');
+        $this->actingAs($admin)->get('/inventory_import/template')->assertRedirect(route('users.notpermission'));
     }
 
     /** คุริมันจู — token ปลอม/ไล่ path */
@@ -250,5 +251,38 @@ class SurveyImportTest extends TestCase
         $admin = $this->makeUser(['user', 'admin', 'SV']);
         $this->actingAs($admin)->get('/inventorys/' . $inv->id . '/edit')->assertOk()
             ->assertSee('"inv_storage_type":"HDD+SSD"', false)->assertSee('"inv_os_version":"Windows 7"', false);
+    }
+
+    public function test_template_downloads_and_round_trips_through_import(): void
+    {
+        $res = $this->actingAs($this->sa)->get('/inventory_import/template')->assertOk();
+        $this->assertStringContainsString('text/csv', $res->headers->get('Content-Type'));
+        $csv = $res->getContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $csv, 'มี BOM ให้ Excel เปิดภาษาไทยถูก');
+
+        $path = tempnam(sys_get_temp_dir(), 'tpl');
+        file_put_contents($path, $csv);
+        $token = $this->upload(new UploadedFile($path, 'medfix-import-template.csv', null, null, true));
+        $this->actingAs($this->sa)->get("/inventory_import/{$token}")->assertOk()->assertSee('ตรวจตัวอย่างก่อนนำเข้า');
+        $this->actingAs($this->sa)->post("/inventory_import/{$token}/apply");
+        $inv = Inventory::where('inv_name', 'MED-SV-001-D')->firstOrFail();
+        $this->assertSame('เครื่องคอมพิวเตอร์ สำหรับงานสำนักงาน', $inv->type->type_name);
+        $this->assertSame('AA-BB-CC-DD-EE-FF', $inv->inv_mac_address);
+    }
+
+    public function test_upload_page_explains_format_and_menu_sits_at_bottom(): void
+    {
+        $html = $this->actingAs($this->sa)->get('/inventory_import')->assertOk()->getContent();
+        $this->assertStringContainsString('<h1>นำเข้าไฟล์</h1>', $html);
+        $this->assertStringContainsString('aria-label="ขั้นตอนการนำเข้าไฟล์"', $html);
+        $this->assertStringContainsString('<span class="imp-chip">Serial number</span>', $html);
+        $this->assertStringContainsString(route('inventory_import.template'), $html);
+
+        // เมนู: หัวข้อ "นำเข้าข้อมูล" อยู่หลังเมนูอื่นทั้งหมด และก่อน "ออกจากระบบ"
+        $posHeader = strpos($html, '<li class="nav-header">นำเข้าข้อมูล</li>');
+        $this->assertNotFalse($posHeader);
+        $this->assertGreaterThan(strpos($html, 'สิทธิ์การใช้งาน'), $posHeader);
+        $this->assertNotFalse(strpos($html, 'ออกจากระบบ', $posHeader), 'เมนูออกจากระบบในแถบซ้ายอยู่ถัดลงมา');
+        $this->assertSame(1, substr_count($html, 'href="' . route('inventory_import.index') . '"'), 'มีลิงก์เมนูเดียว ไม่ซ้ำ');
     }
 }

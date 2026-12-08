@@ -237,14 +237,6 @@
                             </ul>
                         </li>
                         <li class="nav-item">
-                            <a href="{{ route('inventory_import.index') }}" class="nav-link">
-                                <i class="nav-icon fas fa-file-import"></i>
-                                <p>
-                                    นำเข้าไฟล์สำรวจ
-                                </p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
                             <a href="{{ route('inventory_types.regroup') }}" class="nav-link">
                                 <i class="nav-icon fas fa-layer-group"></i>
                                 <p>
@@ -276,6 +268,16 @@
                                 <p>
                                     สิทธิ์การใช้งาน
                                 </p>
+                            </a>
+                        </li>
+                        @endrole
+                        {{-- นำเข้าข้อมูล: แยกเป็นหัวข้อของตัวเอง ไว้ล่างสุดก่อนออกจากระบบ (superadmin เท่านั้น) --}}
+                        @role('superadmin')
+                        <li class="nav-header">นำเข้าข้อมูล</li>
+                        <li class="nav-item">
+                            <a href="{{ route('inventory_import.index') }}" class="nav-link {{ request()->routeIs('inventory_import.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-file-import"></i>
+                                <p>นำเข้าไฟล์</p>
                             </a>
                         </li>
                         @endrole

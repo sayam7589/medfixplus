@@ -89,6 +89,30 @@ class InventoryListAndChartTest extends TestCase
         $this->assertLessThan(strpos($html, '<th>แผนก</th>'), strpos($html, '<th>หน่วยผู้ใช้</th>'));
     }
 
+    private function between(string $html, string $start, string $end): string
+    {
+        $a = strpos($html, $start);
+
+        return substr($html, $a, strpos($html, $end, $a) - $a);
+    }
+
+    public function test_legacy_type_of_other_unit_is_not_offered(): void
+    {
+        $otherDep = $this->makeDepartment('ZZ', ['gong' => 'กองลับ']);
+        $this->makeInventory($otherDep, ['inv_type' => $this->legacyType('Camera')]);
+        $this->makeInventory($this->dep);
+        $admin = $this->makeUser(['user', 'admin', 'SV']);
+        $this->actingAs($admin)->get('/inventorys_index')->assertOk()->assertDontSee('>Camera</option>', false);
+    }
+
+    public function test_other_text_box_sits_beside_type_select(): void
+    {
+        $admin = $this->makeUser(['user', 'admin', 'SV']);
+        $html = $this->actingAs($admin)->get('/inventorys_create')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/<div class="form-row">\s*<div class="col form-group">\s*<label for="inv_type">/u', $html);
+        $this->assertStringContainsString('<div class="col-sm-6 form-group" id="inv_type_other_group"', $html);
+    }
+
     public function test_filters_offer_only_values_the_admin_can_see(): void
     {
         $this->seedMix();
@@ -103,6 +127,9 @@ class InventoryListAndChartTest extends TestCase
         $this->assertStringContainsString('>Desktop</option>', $html);
         $this->assertStringNotContainsString('กองลับ', $html, 'ไม่รั่วชื่อหน่วยอื่น');
         $this->assertStringNotContainsString('แผนกลับ', $html);
-        $this->assertStringNotContainsString('>แท็บเล็ต</option>', $html, 'ประเภทที่มีแค่ในหน่วยอื่นไม่ขึ้นในตัวเลือก');
+        // ประเภทใน 3 กลุ่มขึ้นครบทุกรายการ (14 + 10 + อื่นๆ) แม้ยังไม่มีเครื่อง
+        $this->assertStringContainsString('>แท็บเล็ต</option>', $html);
+        $this->assertStringContainsString('>Server แบบ 3</option>', $html);
+        $this->assertSame(25 + 1, substr_count($this->between($html, 'id="fType"', '</select>'), '<option value="') - 1, '25 ประเภทใน 3 กลุ่ม + Desktop (ประเภทเดิมที่มีเครื่อง)');
     }
 }
