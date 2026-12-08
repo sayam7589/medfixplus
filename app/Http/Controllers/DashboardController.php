@@ -147,30 +147,59 @@ class DashboardController extends Controller
  public function invTypeCounts(Request $request)
 {
     $gong = $request->query('gong');
+    $group = (string) $request->query('group', 'all'); // all | 1 | 2 | 3 | 0 (ยังไม่จัดกลุ่ม)
 
     if (!$gong) {
+        return response()->json(['mode' => 'groups', 'labels' => [], 'full' => [], 'keys' => [], 'data' => []]);
+    }
+
+    $base = DB::table('inventory as i')
+        ->join('department as d', 'i.rec_organize', '=', 'd.id')
+        ->leftJoin('inventory_type as it', 'i.inv_type', '=', 'it.id')
+        ->where('d.gong', $gong);
+
+    // ภาพรวม: จำนวนต่อกลุ่ม (คลิกแท่งเพื่อเจาะดูประเภทในกลุ่ม)
+    if (!in_array($group, ['0', '1', '2', '3'], true)) {
+        $counts = (clone $base)
+            ->selectRaw('COALESCE(it.type_group, 0) AS g, COUNT(*) AS total')
+            ->groupBy(DB::raw('COALESCE(it.type_group, 0)'))
+            ->pluck('total', 'g');
+        $rows = collect([1, 2, 3, 0])
+            ->map(fn ($g) => ['key' => $g, 'label' => \App\Support\InventoryTypeCatalog::groupLabel($g ?: null), 'total' => (int) ($counts[$g] ?? 0)])
+            ->filter(fn ($r) => $r['total'] > 0 || $r['key'] !== 0)
+            ->values();
+
         return response()->json([
-            'labels' => [],
-            'data'   => [],
+            'mode' => 'groups',
+            'labels' => $rows->pluck('label'),
+            'full' => $rows->pluck('label'),
+            'keys' => $rows->pluck('key'),
+            'data' => $rows->pluck('total'),
         ]);
     }
 
-    // ถ้าตาราง inventory_type มีคอลัมน์ชื่อ "type_name" เท่านั้น
-    $rows = DB::table('inventory as i')
-        ->join('department as d', 'i.rec_organize', '=', 'd.id')
-        ->leftJoin('inventory_type as it', 'i.inv_type', '=', 'it.id')
-        ->where('d.gong', $gong)
-        ->groupBy('i.inv_type', 'it.type_name') // group ตามคอลัมน์ที่มีจริง
-        ->selectRaw('
-            COALESCE(it.type_name, CAST(i.inv_type AS CHAR)) AS label,
-            COUNT(*) AS total
-        ')
-        ->orderByDesc('total')
-        ->get();
+    $q = (clone $base);
+    $group === '0' ? $q->whereNull('it.type_group') : $q->where('it.type_group', (int) $group);
+
+    if ($group === '3') {
+        // กลุ่ม "อื่นๆ" แยกตามข้อความที่ระบุเอง (เช่น Monitor, Camera)
+        $rows = $q->selectRaw("COALESCE(NULLIF(i.inv_type_other, ''), 'ไม่ระบุ') AS label, COUNT(*) AS total")
+            ->groupBy(DB::raw("COALESCE(NULLIF(i.inv_type_other, ''), 'ไม่ระบุ')"))
+            ->orderByDesc('total')->get()
+            ->map(fn ($r) => ['short' => $r->label, 'full' => 'อื่นๆ: ' . $r->label, 'total' => (int) $r->total]);
+    } else {
+        $rows = $q->selectRaw('COALESCE(it.type_name, CAST(i.inv_type AS CHAR)) AS label, COUNT(*) AS total')
+            ->groupBy('i.inv_type', 'it.type_name')
+            ->orderByDesc('total')->get()
+            ->map(fn ($r) => ['short' => \App\Support\InventoryTypeCatalog::shortName($r->label), 'full' => $r->label, 'total' => (int) $r->total]);
+    }
 
     return response()->json([
-        'labels' => $rows->pluck('label')->values(),
-        'data'   => $rows->pluck('total')->values(),
+        'mode' => 'types',
+        'labels' => $rows->pluck('short'),
+        'full' => $rows->pluck('full'),
+        'keys' => [],
+        'data' => $rows->pluck('total'),
     ]);
 }
 

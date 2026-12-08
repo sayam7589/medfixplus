@@ -9,7 +9,8 @@
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
   column-gap: .75rem; row-gap: .5rem;
 }
-.main-highlight select#gongSelect {
+.main-highlight select#gongSelect,
+.main-highlight select#groupSelect {
   min-width: 200px;
   max-width: 240px;
   height: auto;
@@ -148,10 +149,20 @@
                     <option value="{{ $gong }}">{{ $gong }}</option>
                   @endforeach
                 </select>
+                <label for="groupSelect" class="mb-0">กลุ่ม:</label>
+                <select id="groupSelect" class="form-control form-control-sm">
+                  <option value="all" selected>ทั้งหมด (รวมตามกลุ่ม)</option>
+                  @foreach (\App\Support\InventoryTypeCatalog::GROUP_LABELS as $g => $label)
+                    <option value="{{ $g }}">{{ $g }}. {{ $label }}</option>
+                  @endforeach
+                  <option value="0">{{ \App\Support\InventoryTypeCatalog::UNGROUPED_LABEL }}</option>
+                </select>
               </div>
-              <div class="chart">
-                <canvas id="invTypeBar" style="min-height:380px;height:400px;max-height:460px;"></canvas>
+              <p id="invTypeHint" class="text-center text-muted small mb-2">คลิกแท่งของกลุ่มเพื่อดูประเภทในกลุ่มนั้น</p>
+              <div class="chart" id="invTypeWrap" style="position:relative;height:260px;">
+                <canvas id="invTypeBar"></canvas>
               </div>
+              <p id="invTypeEmpty" class="text-center text-muted my-4" style="display:none">ไม่มีครุภัณฑ์ในกลุ่มนี้</p>
             </div>
           </div>
         </div>
@@ -385,64 +396,115 @@ $(function () {
     }
   }
 
-  // ====== BAR CHART (inv_type by gong) ======
-  const gongSelect = document.getElementById('gongSelect');
-  const barCanvas  = document.getElementById('invTypeBar');
+  // ====== BAR CHART (ประเภทครุภัณฑ์ ตามกอง + กลุ่ม) — แท่งแนวนอน ชื่ออยู่ซ้าย อ่านง่าย ======
+  const gongSelect  = document.getElementById('gongSelect');
+  const groupSelect = document.getElementById('groupSelect');
+  const barCanvas   = document.getElementById('invTypeBar');
+  const barWrap     = document.getElementById('invTypeWrap');
+  const barHint     = document.getElementById('invTypeHint');
+  const barEmpty    = document.getElementById('invTypeEmpty');
   if (!barCanvas) return;
   const barCtx = barCanvas.getContext('2d');
 
-  // gradient โทน navy-teal ของธีม
-  const gradient = barCtx.createLinearGradient(0, 0, 0, 420);
-  gradient.addColorStop(0, 'rgba(12,113,135,0.92)');
-  gradient.addColorStop(1, 'rgba(20,184,166,0.4)');
+  // gradient โทน navy-teal เดิมของธีม (แนวนอน: เข้มที่ปลายแท่ง)
+  const gradient = barCtx.createLinearGradient(0, 0, 900, 0);
+  gradient.addColorStop(0, 'rgba(20,184,166,0.45)');
+  gradient.addColorStop(1, 'rgba(12,113,135,0.92)');
+
+  let barFull = [], barKeys = [], barMode = 'groups';
+
+  // ตัวเลขที่ปลายแท่ง
+  const valueLabels = {
+    afterDatasetsDraw(chart) {
+      const ctx = chart.ctx;
+      ctx.save();
+      ctx.font = '600 12px Sarabun, sans-serif';
+      ctx.fillStyle = '#0c4a57';
+      ctx.textBaseline = 'middle';
+      chart.data.datasets.forEach((ds, i) => {
+        chart.getDatasetMeta(i).data.forEach((bar, idx) => {
+          const v = ds.data[idx];
+          if (v === undefined) return;
+          ctx.fillText(Number(v).toLocaleString(), bar._model.x + 6, bar._model.y);
+        });
+      });
+      ctx.restore();
+    }
+  };
 
   let invTypeBarChart = new Chart(barCtx, {
-    type: 'bar',
+    type: 'horizontalBar',
+    plugins: [valueLabels],
     data: { labels: [], datasets: [{
-      label: 'จำนวนครุภัณฑ์ (ตามประเภท)',
+      label: 'จำนวนครุภัณฑ์',
       data: [], backgroundColor: gradient,
       borderColor: 'transparent', borderWidth: 0,
-      maxBarThickness: 52,
-      barPercentage: 0.7,
-      categoryPercentage: 0.65,
+      maxBarThickness: 28, barPercentage: 0.8, categoryPercentage: 0.8,
       hoverBackgroundColor: 'rgba(12,113,135,1)'
     }]},
     options: {
-      responsive:true, maintainAspectRatio:false,
-      animation:{ duration:900, easing:'easeOutQuart' },
-      legend:{ display:false },
+      responsive: true, maintainAspectRatio: false,
+      layout: { padding: { right: 48 } },
+      animation: { duration: 700, easing: 'easeOutQuart' },
+      legend: { display: false },
       tooltips: Object.assign({}, mfTooltip, {
-        callbacks:{ label:(t)=>` จำนวน ${Number(t.yLabel).toLocaleString()} รายการ` }
+        callbacks: {
+          title: (items) => barFull[items[0].index] || items[0].yLabel,
+          label: (t) => ` จำนวน ${Number(t.xLabel).toLocaleString()} รายการ`
+        }
       }),
-      scales:{
-        xAxes:[{ gridLines:{ display:false },
-          ticks:{ maxRotation:35, minRotation:0, autoSkip:true, padding:6 }
-        }],
-        yAxes:[{ ticks:{ beginAtZero:true, precision:0, padding:10, maxTicksLimit:8 },
-          gridLines:{ color: MF.grid, zeroLineColor: MF.grid, drawBorder:false }
-        }]
+      scales: {
+        xAxes: [{ ticks: { beginAtZero: true, precision: 0, maxTicksLimit: 8 },
+          gridLines: { color: MF.grid, zeroLineColor: MF.grid, drawBorder: false } }],
+        yAxes: [{ gridLines: { display: false },
+          ticks: { autoSkip: false, padding: 6, callback: (v) => {
+            const max = window.innerWidth < 576 ? 12 : 28; // จอมือถือ: ย่อชื่อ (ชื่อเต็มดูใน tooltip)
+            return String(v).length > max ? String(v).slice(0, max - 1) + '…' : v;
+          } } }]
       },
-      hover:{ animationDuration:300 }
+      onClick: (evt, els) => {
+        if (barMode !== 'groups' || !els.length) return;
+        const key = barKeys[els[0]._index];
+        if (key === undefined) return;
+        groupSelect.value = String(key);
+        loadInvTypeCounts();
+      },
+      onHover: (evt, els) => { barCanvas.style.cursor = (barMode === 'groups' && els.length) ? 'pointer' : 'default'; },
+      hover: { animationDuration: 300 }
     }
   });
 
-  async function loadInvTypeCountsByGong(gong) {
+  async function loadInvTypeCounts() {
+    const gong = gongSelect ? gongSelect.value : '';
     if (!gong) return;
+    const group = groupSelect ? groupSelect.value : 'all';
     const base = @json(route('dashboard.invTypeCounts', [], false)); // << relative
-    const url  = `${base}?gong=${encodeURIComponent(gong)}`;
+    const url  = `${base}?gong=${encodeURIComponent(gong)}&group=${encodeURIComponent(group)}`;
     try {
       const res  = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }});
       const json = await res.json();
-      invTypeBarChart.data.labels = json.labels || [];
+      barMode = json.mode || 'groups';
+      barFull = json.full || [];
+      barKeys = json.keys || [];
+      const labels = json.labels || [];
+      // ความสูงตามจำนวนแท่ง: ไม่เบียด ไม่โล่ง
+      barWrap.style.height = Math.max(180, labels.length * 38 + 60) + 'px';
+      const empty = !(json.data || []).some((v) => v > 0);
+      barEmpty.style.display = empty ? '' : 'none';
+      barWrap.style.display  = empty ? 'none' : '';
+      barHint.style.display  = barMode === 'groups' ? '' : 'none';
+      invTypeBarChart.data.labels = labels;
       invTypeBarChart.data.datasets[0].data = json.data || [];
+      invTypeBarChart.resize();
       invTypeBarChart.update();
     } catch (e) { console.error('โหลดข้อมูล inv_type ล้มเหลว:', e); }
   }
 
   if (gongSelect) {
-    gongSelect.addEventListener('change', () => loadInvTypeCountsByGong(gongSelect.value));
+    gongSelect.addEventListener('change', loadInvTypeCounts);
+    groupSelect?.addEventListener('change', loadInvTypeCounts);
     const firstVal = gongSelect.querySelector('option[value]:not([disabled])')?.value;
-    if (firstVal) { gongSelect.value = firstVal; loadInvTypeCountsByGong(firstVal); }
+    if (firstVal) { gongSelect.value = firstVal; loadInvTypeCounts(); }
   }
 });
 </script>

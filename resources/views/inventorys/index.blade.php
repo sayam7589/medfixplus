@@ -52,20 +52,20 @@
                 </div>
                 <!-- /.card-header -->
                 <div class="card-body">
+                    @include('inventorys._filters')
                     <table id="example1" class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                                <th><input type="checkbox" id="select-all"></th> <!-- Header Checkbox -->
+                                <th><input type="checkbox" id="select-all" aria-label="เลือกทั้งหมด"></th>
                                 <th>ลำดับ</th>
                                 <th>ประเภทสินทรัพย์</th>
                                 <th>ชื่อเครื่อง</th>
                                 <th>เลข macaddress</th>
                                 <th>เลขครุภัณฑ์</th>
                                 <th>หน่วยผู้ใช้</th>
+                                <th>แผนก</th>
+                                <th>ผู้ถือครอง</th>
                                 <th>สถานะการใช้งาน</th>
-                                <th>คำนำหน้า</th>
-                                <th>ชื่อ</th>
-                                <th>นามสกุล</th>
                                 <th>วันที่ติดตั้ง</th>
                                 <th>โครงการจัดซื้อ</th>
                                 <th>ยี่ห้อ</th>
@@ -73,6 +73,7 @@
                                 <th>รายละเอียดเพิ่มเติม</th>
                                 <th>หมายเลขซีเรียล</th>
                                 <th>CPU</th>
+                                <th>ความเร็ว CPU(GHz)</th>
                                 <th>RAM</th>
                                 <th>ความจุ RAM (GB)</th>
                                 <th>ประเภทหน่วยความจำ</th>
@@ -86,8 +87,6 @@
                                 <th>ลิขสิทธิ์โปรแกรมป้องกันไวรัส</th>
                                 <th>เบอร์โทรติดต่อ</th>
                                 <th>เบอร์โทรหน่วย</th>
-                                <th>แผนกผู้ใช้</th>
-                                <th>ความเร็ว CPU(GHz)</th>
                                 <th>กลุ่มสินทรัพย์</th>
                                 <th>เครือข่ายที่ใช้</th>
                                 <th>ประเภทการใช้งาน</th>
@@ -96,42 +95,46 @@
                         </thead>
                         <tbody>
                             @foreach($inventory as $invs)
-                                <tr>
-                                    <td><input type="checkbox" class="row-select" value="{{ $invs->id }}"></td> <!-- Row Checkbox -->
+                                @php
+                                    $ext = $extras[$invs->id] ?? null;
+                                    $groupId = (int) ($ext?->type?->type_group ?? 0);
+                                    $statusText = $invs->inv_status === null || $invs->inv_status === '' ? '' : ((int) $invs->inv_status === 1 ? 'ใช้งาน' : 'ไม่ใช้งาน');
+                                    $holder = trim(implode(' ', array_filter([$invs->prefix, $invs->rec_fname, $invs->rec_lname])));
+                                @endphp
+                                <tr data-group="{{ $groupId }}" data-type="{{ $invs->inv_type }}" data-gong="{{ $invs->gong }}" data-panag="{{ $invs->panag }}"
+                                    data-status="{{ $statusText }}" data-network="{{ $ext?->inv_network }}" data-usage="{{ $ext?->inv_usage_type }}">
+                                    <td><input type="checkbox" class="row-select" value="{{ $invs->id }}" aria-label="เลือก {{ $invs->inv_name }}"></td>
                                     <td>{{ $loop->iteration }}</td>
-                                    @php $ext = $extras[$invs->id] ?? null; @endphp
                                     <td>{{ $ext ? $ext->type_label : $invs->type_name }}</td>
                                     <td>{{ $invs->inv_name }}</td>
                                     <td>{{ $invs->inv_mac_address }}</td>
                                     <td>{{ $invs->inv_rtaf_serial }}</td>
                                     <td>{{ $invs->gong }}</td>
-                                    <td>{{ $invs->inv_status }}</td>
-                                    <td>{{ $invs->prefix }}</td>
-                                    <td>{{ $invs->rec_fname }}</td>
-                                    <td>{{ $invs->rec_lname }}</td>
-                                    <td>{{ $invs->inv_setup_year == '0000-00-00' ? 'ไม่ระบุข้อมูล' : $invs->inv_setup_year}}</td>
+                                    <td>{{ $invs->panag }}</td>
+                                    <td>{{ $holder }}</td>
+                                    <td>{{ $statusText }}</td>
+                                    <td>{{ $invs->inv_setup_year == '0000-00-00' ? 'ไม่ระบุข้อมูล' : $invs->inv_setup_year }}</td>
                                     <td>{{ $invs->project_name }}</td>
                                     <td>{{ $invs->brand_name }}</td>
                                     <td>{{ $invs->inv_model }}</td>
                                     <td>{{ $invs->inv_detail }}</td>
                                     <td>{{ $invs->inv_serial_number }}</td>
-                                    <td>{{ $invs->inv_cpu}}</td>
+                                    <td>{{ $invs->inv_cpu }}</td>
+                                    <td>{{ $invs->inv_cpu_clock }}</td>
                                     <td>{{ $invs->inv_ram }}</td>
                                     <td>{{ $invs->inv_ram_speed }}</td>
                                     <td>{{ $invs->inv_storage_type }}</td>
                                     <td>{{ $invs->inv_storage_size }}</td>
                                     <td>{{ $invs->inv_os_type }}</td>
                                     <td>{{ $invs->inv_os_version }}</td>
-                                    <td>{{ $invs->inv_os_copyright }}</td>
+                                    <td>{{ $invs->inv_os_copyright === null || $invs->inv_os_copyright === '' ? '' : ((int) $invs->inv_os_copyright === 1 ? 'มี' : 'ไม่มี') }}</td>
                                     <td>{{ $invs->inv_msoffice_version }}</td>
-                                    <td>{{ $invs->inv_msoffice_copyright }}</td>
+                                    <td>{{ $invs->inv_msoffice_copyright === null || $invs->inv_msoffice_copyright === '' ? '' : ((int) $invs->inv_msoffice_copyright === 1 ? 'มี' : 'ไม่มี') }}</td>
                                     <td>{{ $invs->inv_antivirus }}</td>
-                                    <td>{{ $invs->inv_antivirus_copyright }}</td>
+                                    <td>{{ $invs->inv_antivirus_copyright === null || $invs->inv_antivirus_copyright === '' ? '' : ((int) $invs->inv_antivirus_copyright === 1 ? 'มี' : 'ไม่มี') }}</td>
                                     <td>{{ $invs->rec_personal_tel }}</td>
                                     <td>{{ $invs->rec_org_tel }}</td>
-                                    <td>{{ $invs->panag }}</td>
-                                    <td>{{ $invs->inv_cpu_clock }}</td>
-                                    <td>{{ \App\Support\InventoryTypeCatalog::groupLabel($ext?->type?->type_group) }}</td>
+                                    <td>{{ \App\Support\InventoryTypeCatalog::groupLabel($groupId ?: null) }}</td>
                                     <td>{{ $ext?->inv_network }}</td>
                                     <td>{{ $ext?->inv_usage_type }}</td>
                                     <td>
@@ -207,48 +210,44 @@
         "deferRender":true,
         "deferLoading": 0,
 
+        // 0 เลือก · 1 ลำดับ · 2 ประเภท · 3 ชื่อเครื่อง · 4 MAC · 5 เลขครุภัณฑ์ · 6 หน่วยผู้ใช้ · 7 แผนก · 8 ผู้ถือครอง (แสดงบนจอ)
+        // 9 สถานะ ... 33 ประเภทการใช้งาน (ซ่อนบนจอ แต่ส่งออก Excel ได้) · 34 ปุ่ม
         "columns": [
-            { "visible": true },  // Checkbox column
-            { "visible": true },  // ID
-            { "visible": true },  // Type
-            { "visible": true },  // Asset Name
-            { "visible": true },  // Mac address
-            { "visible": true },  // Rtaf serial
-            { "visible": true },  // User Department
-            { "visible": true },  // Status
-            { "visible": false },  // User User_prefix
-            { "visible": false },  // User User_name
-            { "visible": false },  // User User_lastname
-            // add what u want to hide
-            // { "visible": false }, // Hidden columns in web page
+            { "visible": true },
+            { "visible": true },
+            { "visible": true },
+            { "visible": true },
+            { "visible": true },
+            { "visible": true },
+            { "visible": true },
+            { "visible": true },
+            { "visible": true },
             { "visible": false },
             { "visible": false },
             { "visible": false },
             { "visible": false },
             { "visible": false },
-            { "visible": false },  // Serial Number
-            { "visible": false },  // CPU
-            { "visible": false },  // RAM
-            { "visible": false },  // RAM Speed
-            { "visible": false },  // Storage Type
-            { "visible": false },  // Storage Size
-            { "visible": false },  // OS Type
-            { "visible": false },  // OS Version
-            { "visible": false },  // OS Copyright
-            { "visible": false },  // MS Office Version
-            { "visible": false },  // MS Office Copyright
-            { "visible": false },  // Antivirus
-            { "visible": false },  // Antivirus Copyright
-            { "visible": false },  // เบอร์โทรติดต่อ (rec_personal_tel)
-            { "visible": false },  // เบอร์โทรหน่วย (rec_org_tel)
-            { "visible": false },  // แผนกผู้ใช้ (panag)
-            { "visible": false },  // ความเร็ว CPU (inv_cpu_clock)
-            { "visible": false },  // กลุ่มสินทรัพย์ (inventory_type.type_group)
-            { "visible": false },  // เครือข่ายที่ใช้ (inv_network)
-            { "visible": false },  // ประเภทการใช้งาน (inv_usage_type)
-
-            // Add more as needed
-            { "visible": true }   // Action buttons
+            { "visible": false },
+            { "visible": false },
+            { "visible": false },
+            { "visible": false },
+            { "visible": false },
+            { "visible": false },
+            { "visible": false },
+            { "visible": false },
+            { "visible": false },
+            { "visible": false },
+            { "visible": false },
+            { "visible": false },
+            { "visible": false },
+            { "visible": false },
+            { "visible": false },
+            { "visible": false },
+            { "visible": false },
+            { "visible": false },
+            { "visible": false },
+            { "visible": false },
+            { "visible": true }
         ],
     "buttons": [
     {
@@ -268,8 +267,8 @@
         exportOptions: {
             // ✅ เลือกเฉพาะคอลัมน์สำคัญให้พอดีกระดาษ A4 แนวนอน
             // 1=ลำดับ, 2=ประเภทสินทรัพย์, 3=ชื่อเครื่อง, 4=macaddress, 5=เลขครุภัณฑ์,
-            // 6=หน่วยผู้ใช้, 7=สถานะ, 8=คำนำหน้า, 9=ชื่อ, 10=นามสกุล, 11=วันที่ติดตั้ง
-            columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+            // 6=หน่วยผู้ใช้, 7=แผนก, 8=ผู้ถือครอง, 9=สถานะ, 10=วันที่ติดตั้ง
+            columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
         },
     customize: function (doc) {
     // ✅ ลด margin ของกระดาษให้กว้างขึ้น
@@ -297,10 +296,9 @@
         75,   // macaddress
         65,   // เลขครุภัณฑ์
         60,   // หน่วยผู้ใช้
+        60,   // แผนก
+        95,   // ผู้ถือครอง
         45,   // สถานะ
-        40,   // คำนำหน้า
-        55,   // ชื่อ
-        55,   // นามสกุล
         55    // วันที่ติดตั้ง
     ];
 
@@ -367,6 +365,46 @@
     });
 
     table.buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+
+    // ====== ตัวกรองหลายช่อง (กลุ่ม → ประเภท, หน่วย → แผนก, สถานะ, เครือข่าย, การใช้งาน) ======
+    var $f = $('#invFilters select[data-filter]');
+    var FILTER_KEY = 'medfix.inventory.filters';
+    function current() {
+        var v = {};
+        $f.each(function () { v[$(this).data('filter')] = this.value; });
+        return v;
+    }
+    $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+        if (settings.nTable.id !== 'example1') return true;
+        var tr = settings.aoData[dataIndex].nTr;
+        if (!tr) return true;
+        var v = current();
+        return Object.keys(v).every(function (k) { return !v[k] || String(tr.dataset[k] || '') === v[k]; });
+    });
+    // ตัวเลือกลูกตามตัวแม่: ประเภทตามกลุ่ม, แผนกตามหน่วย
+    function cascade($child, parentVal, attr) {
+        $child.find('option[value!=""]').each(function () {
+            var ok = parentVal === '' || String($(this).data(attr)) === parentVal;
+            $(this).prop('hidden', !ok).prop('disabled', !ok);
+        });
+        if ($child.find('option:selected').prop('disabled')) $child.val('');
+    }
+    function apply(save) {
+        cascade($('#fType'), $('#fGroup').val(), 'group');
+        cascade($('#fPanag'), $('#fGong').val(), 'gong');
+        table.draw();
+        var shown = table.rows({ search: 'applied' }).count(), total = table.rows().count();
+        var active = $f.filter(function () { return this.value; }).length;
+        $('#fSummary').text(active ? ('แสดง ' + shown.toLocaleString() + ' จาก ' + total.toLocaleString() + ' รายการ · ตัวกรอง ' + active + ' ช่อง') : '');
+        if (save) { try { localStorage.setItem(FILTER_KEY, JSON.stringify(current())); } catch (e) {} }
+    }
+    try {
+        var saved = JSON.parse(localStorage.getItem(FILTER_KEY) || '{}');
+        $f.each(function () { var k = $(this).data('filter'); if (saved[k] && $(this).find('option[value="' + CSS.escape(saved[k]) + '"]').length) this.value = saved[k]; });
+    } catch (e) {}
+    $f.on('change', function () { apply(true); });
+    $('#fClear').on('click', function () { $f.val(''); table.search(''); apply(true); });
+    apply(false);
 
     $('#sendSelected').on('click', function() {
         var selected = [];

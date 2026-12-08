@@ -42,7 +42,15 @@ class InvController extends Controller
         confirmDelete($title, $text);
         //dd($inventory);
         //dd($roles);
-        return view('inventorys.index', compact('inventory', 'extras'));
+        // ตัวเลือกของตัวกรอง สร้างจากข้อมูลที่ผู้ใช้เห็นจริงเท่านั้น (ไม่รั่วชื่อหน่วยอื่น)
+        $filterTypes = $extras->pluck('type')->filter()->unique('id')
+            ->map(fn ($t) => ['id' => $t->id, 'group' => (int) $t->type_group, 'label' => InventoryTypeCatalog::shortName($t->type_name), 'full' => $t->type_name, 'sort' => [(int) ($t->type_group ?: 9), (int) $t->sort_order, $t->id]])
+            ->sortBy('sort')->values();
+        $filterUnits = $inventory->filter(fn ($r) => $r->gong)->groupBy('gong')
+            ->map(fn ($rows) => $rows->pluck('panag')->filter()->unique()->sort()->values())->sortKeys();
+        $filterUsages = $extras->pluck('inv_usage_type')->filter()->unique()->sort()->values();
+
+        return view('inventorys.index', compact('inventory', 'extras', 'filterTypes', 'filterUnits', 'filterUsages'));
         // $inventory = Inventory::all();
 
 
