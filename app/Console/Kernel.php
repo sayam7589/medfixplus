@@ -13,6 +13,19 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         // $schedule->command('inspire')->hourly();
+        // สำรองฐานข้อมูลอัตโนมัติ (spatie/laravel-backup) — ตั้งไว้บนเซิร์ฟเวอร์เดิม นำเข้า repo 2026-12-08
+        // ค่าปลายทาง/การแจ้งเตือนอยู่ใน config/backup.php บนเซิร์ฟเวอร์ · ต้องมี cron: * * * * * php artisan schedule:run
+        $schedule->command('backup:run --only-db')
+            ->timezone('Asia/Bangkok')
+            ->fridays()
+            ->at('02:00')
+            ->onOneServer();
+
+        $schedule->command('backup:clean')
+            ->timezone('Asia/Bangkok')
+            ->fridays()
+            ->at('02:15')
+            ->onOneServer();
     }
 
     /**
