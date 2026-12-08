@@ -171,7 +171,7 @@
         <div class="col-12">
           <div class="card card-outline card-info">
             <div class="card-header text-center">
-              <h3 class="card-title font-weight-bold">กราฟแท่งแสดงประเภทครุภัณฑ์</h3>
+              <h3 class="card-title font-weight-bold">ประเภทสินทรัพย์ตามกอง</h3>
             </div>
             <div class="card-body">
               <div class="gong-select-wrap mb-3">
@@ -195,7 +195,7 @@
               <div class="chart" id="invTypeWrap" style="position:relative;height:260px;">
                 <canvas id="invTypeBar"></canvas>
               </div>
-              <p id="invTypeEmpty" class="text-center text-muted my-4" style="display:none">ไม่มีครุภัณฑ์ในกลุ่มนี้</p>
+              <p id="invTypeEmpty" class="text-center text-muted my-4" style="display:none">ไม่มีสินทรัพย์ในกลุ่มนี้</p>
             </div>
           </div>
         </div>
@@ -265,7 +265,7 @@
               <table class="table table-striped issue-table mb-0">
                 <thead>
                   <tr>
-                    <th style="width:2.5rem">#</th><th>ปัญหาการซ่อม</th><th>สัดส่วน</th><th class="text-center">จำนวนครั้ง</th><th class="text-center">ร้อยละ</th>
+                    <th style="width:2.5rem">#</th><th>ปัญหาที่พบ</th><th>สัดส่วน</th><th class="text-center">จำนวนครั้ง</th><th class="text-center">ร้อยละ</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -462,7 +462,7 @@ $(function () {
     }
   }
 
-  // ====== BAR CHART (ประเภทครุภัณฑ์ ตามกอง + กลุ่ม) — แท่งแนวนอน ชื่ออยู่ซ้าย อ่านง่าย ======
+  // ====== BAR CHART (ประเภทสินทรัพย์ ตามกอง + กลุ่ม) — แท่งแนวนอน ชื่ออยู่ซ้าย อ่านง่าย ======
   const gongSelect  = document.getElementById('gongSelect');
   const groupSelect = document.getElementById('groupSelect');
   const barCanvas   = document.getElementById('invTypeBar');
@@ -502,7 +502,7 @@ $(function () {
     type: 'horizontalBar',
     plugins: [valueLabels],
     data: { labels: [], datasets: [{
-      label: 'จำนวนครุภัณฑ์',
+      label: 'จำนวนสินทรัพย์',
       data: [], backgroundColor: gradient,
       borderColor: 'transparent', borderWidth: 0,
       maxBarThickness: 28, barPercentage: 0.8, categoryPercentage: 0.8,

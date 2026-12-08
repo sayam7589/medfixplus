@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ข้อมูลครุภัณฑ์ — MEDFIX+</title>
+    <title>ข้อมูลสินทรัพย์ — MEDFIX+</title>
 
     <!-- Google Font: Kanit (เฉพาะ weight ที่ใช้จริง) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -132,16 +132,16 @@
                                     <b>เลขครุภัณฑ์</b> <a class="float-right">{{ $inv->inv_rtaf_serial }}</a>
                                 </li>
                                 <li class="list-group-item">
-                                    <b>Serial No.</b> <a class="float-right">{{ $inv->inv_serial_number }}</a>
+                                    <b>หมายเลขซีเรียล</b> <a class="float-right">{{ $inv->inv_serial_number }}</a>
                                 </li>
                                 <li class="list-group-item">
-                                    <b>Device Name</b> <a class="float-right">{{ $inv->inv_name }}</a>
+                                    <b>ชื่อเครื่อง</b> <a class="float-right">{{ $inv->inv_name }}</a>
                                 </li>
                             </ul>
                             @if ($countSixMonth == 0)
                                 <button type="button" class="btn btn-primary btn-block" data-toggle="modal"
                                     data-target="#exampleModal2">
-                                    <b><i class='fas fa-user-edit'></i> ลงทะเบียนผู้ใช้<br>(เจ้าของเครื่องนี้)</b>
+                                    <b><i class='fas fa-user-edit'></i> ลงทะเบียน<br>ผู้ใช้เครื่อง</b>
                                 </button>
                             @else
                                 @if ($medfix_status == 0)
@@ -181,7 +181,7 @@
                                     <div class="modal-dialog" role="document">
                                         <div class="modal-content">
                                             <div class="modal-header">
-                                                <b>แจ้งซ่อม Serial No. {{ $inv->inv_serial_number }}</b>
+                                                <b>แจ้งซ่อม · หมายเลขซีเรียล {{ $inv->inv_serial_number }}</b>
                                                 <button type="button" class="close" data-dismiss="modal"
                                                     aria-label="Close">
                                                     <span aria-hidden="true">&times;</span>
@@ -207,7 +207,7 @@
                                                 </div>
                                                 <div class="mb-3">
                                                     <label for="medfix_owner_prefix" class="form-label">ยศ/คำนำหน้า
-                                                        (เจ้าของเครื่อง)</label>
+                                                        (ผู้ใช้เครื่อง)</label>
                                                     @php
                                                         $rank = $personal['prefix']
                                                     @endphp
@@ -222,7 +222,7 @@
 
                                                 <div class="mb-3">
                                                     <label for="medfix_owner_fname" class="form-label">ชื่อ
-                                                        (เจ้าของเครื่อง)</label>
+                                                        (ผู้ใช้เครื่อง)</label>
                                                     <input type="text" class="form-control"
                                                         id="medfix_owner_fname" name="medfix_owner_fname"
                                                         value="{{ $personal['fname'] }}" required>
@@ -230,14 +230,14 @@
 
                                                 <div class="mb-3">
                                                     <label for="medfix_owner_lname"
-                                                        class="form-label">นามสกุล(เจ้าของเครื่อง)</label>
+                                                        class="form-label">นามสกุล (ผู้ใช้เครื่อง)</label>
                                                     <input type="text" class="form-control"
                                                         id="medfix_owner_lname" name="medfix_owner_lname"
                                                         value="{{ $personal['lname'] }}" required>
                                                 </div>
 
                                                 <div class="mb-3">
-                                                    <label for="department1" class="form-label">หน่วย/สังกัด</label>
+                                                    <label for="department1" class="form-label">หน่วยผู้ใช้</label>
                                                     <input type="text" class="form-control" id="department1" name="department1" placeholder="พิมพ์ชื่อหน่วยของท่าน" autocomplete="off" required>
                                                     <div id="departmentList1"></div>
                                                     <input type="hidden" id="department_id1" name="department_id1" required>
@@ -279,7 +279,7 @@
                                         <div class="modal-dialog" role="document">
                                             <div class="modal-content">
                                                 <div class="modal-header">
-                                                    <b>ตรวจสอบ / ปิดงาน Serial No. {{ $inv->inv_serial_number }}</b>
+                                                    <b>ตรวจสอบ / ปิดงาน · หมายเลขซีเรียล {{ $inv->inv_serial_number }}</b>
                                                     <button type="button" class="close" data-dismiss="modal"
                                                         aria-label="Close">
                                                         <span aria-hidden="true">&times;</span>
@@ -293,11 +293,11 @@
                                                     <b>วันที่แจ้งซ่อม:</b>
                                                     {{ toThaiDateFormat($repair->medfix_ticket_date) }}<br>
                                                     <b>อาการเบื้องต้น:</b> {{ $repair->medfix_detail }}<br>
-                                                    <b>เจ้าของเครื่อง:</b>
+                                                    <b>ผู้ใช้เครื่อง:</b>
                                                     {{ $repair->prefix->prefix_short . $repair->medfix_owner_fname . ' ' . $repair->medfix_owner_lname }}<br>
                                                     <b>ผู้แจ้ง:</b>
                                                     {{ $repair->user->rank . $repair->user->fname . ' ' . $repair->user->lname }}<br>
-                                                    <b>หน่วย/สังกัด:</b> {{ $repair->userorg->gong." ".$repair->userorg->panag }}<br>
+                                                    <b>หน่วยผู้ใช้:</b> {{ $repair->userorg->gong." ".$repair->userorg->panag }}<br>
                                                     <b>เบอร์โทร:</b> {{ $repair->medfix_tel }}<br>
                                                     <hr>
                                                     <div class="mb-3">
@@ -311,7 +311,7 @@
                                                     </div>
                                                     <div class="mb-3">
                                                         <label for="issue"
-                                                            class="form-label">ผลการตรวจสอบพบว่า</label>
+                                                            class="form-label">ปัญหาที่พบ</label>
                                                         <select class="form-control" id="issue" name="issue">
                                                             @foreach ($issues as $issue)
                                                                 <option value="{{ $issue->id }}">
@@ -321,7 +321,7 @@
                                                         </select>
                                                     </div>
                                                     <div class="mb-3">
-                                                        <label for="solving" class="form-label">แก้ปัญหาโดย</label>
+                                                        <label for="solving" class="form-label">วิธีแก้ไข</label>
                                                         <select class="form-control" id="solving" name="solving">
                                                             @foreach ($solvings as $solving)
                                                                 <option value="{{ $solving->id }}">
@@ -367,7 +367,7 @@
                                     <div class="modal-dialog" role="document">
                                         <div class="modal-content">
                                             <div class="modal-header">
-                                                <b>ลงทะเบียนผู้ใช้ (เจ้าของเครื่องนี้)</b>
+                                                <b>ลงทะเบียนผู้ใช้เครื่อง</b>
                                                 <button type="button" class="close" data-dismiss="modal"
                                                     aria-label="Close">
                                                     <span aria-hidden="true">&times;</span>
@@ -403,7 +403,7 @@
                                                 </div>
 
                                                 <div class="mb-3">
-                                                    <label for="department2" class="form-label">หน่วย/สังกัด</label>
+                                                    <label for="department2" class="form-label">หน่วยผู้ใช้</label>
                                                     <input type="text" class="form-control" id="department2" name="department2" placeholder="พิมพ์ชื่อหน่วยของท่าน" autocomplete="off">
                                                     <div id="departmentList2"></div>
                                                     <input type="hidden" id="department_id2" name="department_id2" required>
@@ -419,7 +419,7 @@
                                                 <button type="button" class="btn btn-secondary btn-sm"
                                                     data-dismiss="modal">ปิด</button>
                                                 <button type="submit" class="btn btn-primary btn-sm"><i
-                                                        class='fas fa-user-edit'></i> ลงทะเบียนใช้งาน</button>
+                                                        class='fas fa-user-edit'></i> ลงทะเบียนผู้ใช้เครื่อง</button>
                                             </div>
                                         </div>
                                     </div>
@@ -443,13 +443,13 @@
                                             <p class="text-danger"><b>ข้อ ๒๘</b> ..."ให้มีวิธีการจัดทำและจัดการป้ายชื่อสำหรับ ทรัพย์สิน ซึ่งทรัพย์สินทั้งหมดต้องมีการระบุผู้ถือครองหรือผู้รับผิดชอบ"
                                              <a href="{{ asset('files/rtaf_2563.pdf') }}" target="_blank" rel="noopener"> อ่านเพิ่มเติม..</a>
                                             </p>
-                                            <br>กรุณาลงทะเบียนผู้ถือครองทรัพย์สิน
+                                            <br>กรุณาลงทะเบียนผู้ใช้เครื่องนี้
                                         </div>
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-secondary btn-sm"
                                                 data-dismiss="modal">ฉันลงทะเบียนแล้ว</button>
                                             <button type="button" class="btn btn-primary btn-sm" id="btexampleModal2" data-toggle="modal" data-target="#exampleModal2" data-dismiss="modal">
-                                                <b><i class='fas fa-user-edit'></i> ลงทะเบียนผู้ถือครอง</b>
+                                                <b><i class='fas fa-user-edit'></i> ลงทะเบียนผู้ใช้เครื่อง</b>
                                                 </button>
                                         </div>
                                     </div>
@@ -468,7 +468,7 @@
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body">
-                            <strong><i class="fas fa-book mr-1"></i> โครงการจัดซื้อ/ที่มา</strong>
+                            <strong><i class="fas fa-book mr-1"></i> โครงการจัดซื้อ</strong>
 
                             <p class="text-muted">
                                 {{ $inv->project->project_name }}
@@ -476,9 +476,9 @@
 
                             <hr>
 
-                            <strong><i class='fas fa-calendar-alt mr-1'></i> เริ่มใช้เมื่อ</strong>
+                            <strong><i class='fas fa-calendar-alt mr-1'></i> วันที่ติดตั้ง</strong>
 
-                            <p class="text-muted">{{ toThaiDateFormatWithoutTime($inv->inv_setup_year) }}</p>
+                            <p class="text-muted">{{ thaiDateBE($inv->inv_setup_year) }}</p>
                             <hr>
 
                             <strong><i class="fas fa-map-marker-alt mr-1"></i> เริ่มใช้ครั้งแรกที่</strong>
@@ -487,7 +487,8 @@
 
                             <hr>
 
-                            <strong><i class="fas fa-user-alt mr-1"></i> บุคคลอ้างอิง</strong>
+                            {{-- 2.9.0: ผู้ถือครอง = ที่ admin กรอกในหน้าเพิ่ม/แก้ไข (เดิมเรียก บุคคลอ้างอิง) --}}
+                            <strong><i class="fas fa-user-alt mr-1"></i> ผู้ถือครอง</strong>
 
                             <p class="text-muted">
                                 {{-- เดิมใช้ class "tag" ของ Bootstrap 3 — ไม่มีสไตล์ใน BS4 --}}
@@ -498,6 +499,20 @@
                                 @endif
                                 <br><span class="badge badge-secondary"><i class="fas fa-phone-alt mr-1"></i>โทร: {{ $inv->rec_org_tel }}</span>
                                 <br><span class="badge badge-secondary"><i class="fas fa-mobile-alt mr-1"></i>มือถือ: {{ $inv->rec_personal_tel }}</span>
+                            </p>
+
+                            <hr>
+
+                            {{-- ผู้ใช้เครื่อง = คนที่ลงทะเบียนผ่าน QR ล่าสุด --}}
+                            <strong><i class="fas fa-user-check mr-1"></i> ผู้ใช้เครื่อง</strong>
+                            <p class="text-muted" id="deviceUser">
+                                @if ($deviceUser)
+                                    <span class="badge badge-neutral">{{ ($deviceUserPrefix->prefix_short ?? '') . $deviceUser->fname . ' ' . $deviceUser->lname }}</span>
+                                    @if ($deviceUserOrg)<br><span class="badge badge-secondary">{{ trim($deviceUserOrg->gong . ' ' . $deviceUserOrg->panag) }}</span>@endif
+                                    <br><small>ลงทะเบียนเมื่อ {{ toThaiDateFormatWithoutTime($deviceUser->created_at) }}</small>
+                                @else
+                                    <span class="badge badge-secondary">ยังไม่มีผู้ลงทะเบียน</span>
+                                @endif
                             </p>
 
                             <hr>
@@ -534,7 +549,7 @@
                                             <thead>
                                                 <tr>
                                                     <th scope="col">#</th>
-                                                    <th scope="col">การซ่อม</th>
+                                                    <th scope="col">ปัญหาที่พบ</th>
                                                     <th scope="col" style="width: 40%"></th>
                                                     <th scope="col">จำนวนครั้ง / ร้อยละ</th>
                                                 </tr>
@@ -677,8 +692,8 @@
                                             <tr>
                                                 <th scope="col">วันที่</th>
                                                 <th scope="col">กิจกรรม</th>
-                                                <th scope="col">ผู้ใช้(เจ้าของ)</th>
-                                                <th scope="col">หน่วยงาน</th>
+                                                <th scope="col">ผู้ใช้เครื่อง</th>
+                                                <th scope="col">หน่วยผู้ใช้</th>
                                             </tr>
                                         </thead>
                                         <tbody>

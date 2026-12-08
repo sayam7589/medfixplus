@@ -59,20 +59,24 @@
                                         <label for="project_company_contact">เบอร์โทรติดต่อ</label>
                                         <input type="text" name="project_company_contact" class="form-control" id="project_company_contact" value="{{ $project->project_company_contact }}" readonly>
                                     </div>
-                                    <div class="form-group" >
-                                        <label for="project_file" >อัปโหลดไฟล์</label>
-                                        <div class="input-group">
-                                            <div class="custom-file" >
-                                                <input type="file" class="custom-file-input" id="project_file" name="project_file" disabled>
-                                                <label class="custom-file-label" for="project_file" >{{ $project->project_file ?? 'เลือกไฟล์' }}</label>
-                                            </div>
-                                        </div>
+                                    <div class="form-group">
+                                        <label>ไฟล์โครงการ</label>
+                                        <input type="text" class="form-control" value="{{ $project->project_file ?: '-' }}" readonly>
                                     </div>
                                     <div class="form-group">
                                         <label for="project_date">วันอนุมัติโครงการ</label>
                                         <input type="date" name="project_date" class="form-control" id="project_date" value="{{ $project->project_date }}" readonly>
                                     </div>
-                                    <a href="{{ route('projects.confirm', $project->id) }}" class="btn btn-danger delete-btn" data-confirm-delete="true">ยืนยันการลบ</a>
+                                    {{-- ห้ามลบโครงการที่ยังมีสินทรัพย์ (ถ้าลบ สินทรัพย์ทั้งโครงการจะหายตาม) --}}
+                                    @if ($inUse > 0)
+                                        <div class="alert alert-warning mb-0" id="projectInUse">
+                                            <i class="fas fa-lock mr-1"></i>
+                                            ลบไม่ได้: ยังมีสินทรัพย์อยู่ในโครงการนี้ <strong>{{ number_format($inUse) }}</strong> รายการ
+                                            — ย้ายสินทรัพย์ไปโครงการอื่นหรือลบสินทรัพย์ก่อน
+                                        </div>
+                                    @else
+                                        <a href="{{ route('projects.confirm', $project->id) }}" class="btn btn-danger delete-btn" data-confirm-delete="true">ยืนยันการลบ</a>
+                                    @endif
                                 </div>
                                 <!-- /.card-body -->
            

@@ -226,3 +226,63 @@ if (!function_exists('logAccessDenied')) {
         ], $context));
     }
 }
+
+/*
+ * ปีติดตั้งแบบ พ.ศ. (2.9.0) — ในฐานข้อมูลยังเก็บเป็นวันที่ ค.ศ. (Y-m-d) เหมือนเดิม
+ * แสดง/กรอกเป็น พ.ศ. ให้ตรงกับส่วนอื่นของระบบ
+ */
+if (!function_exists('setupDateValid')) {
+    function setupDateValid($date): bool
+    {
+        if ($date === null || $date === '' || str_starts_with((string) $date, '0000')) {
+            return false;
+        }
+        return strtotime((string) $date) !== false;
+    }
+}
+
+if (!function_exists('thaiDateBE')) {
+    /** "15 มี.ค. 2567" · ว่าง/0000-00-00 → $empty (เดิม null ได้ 1 ม.ค. 2513) */
+    function thaiDateBE($date, string $empty = 'ไม่ระบุ'): string
+    {
+        return setupDateValid($date) ? toThaiDateFormatWithoutTime(substr((string) $date, 0, 10)) : $empty;
+    }
+}
+
+if (!function_exists('dateToBeInput')) {
+    /** "2024-03-15" → "15/03/2567" (ค่าในช่องกรอก) */
+    function dateToBeInput($date): string
+    {
+        if (!setupDateValid($date)) {
+            return '';
+        }
+        $ts = strtotime((string) $date);
+        return date('d/m/', $ts) . ((int) date('Y', $ts) + 543);
+    }
+}
+
+if (!function_exists('beInputToDate')) {
+    /**
+     * "15/03/2567" หรือ "15-3-2567" → "2024-03-15" · ว่าง → null · รูปแบบผิด → false
+     * รับ Y-m-d (ค.ศ.) เดิมได้ด้วย เผื่อข้อมูลจากการนำเข้า/ระบบอื่น
+     */
+    function beInputToDate($value)
+    {
+        $value = trim((string) $value);
+        if ($value === '') {
+            return null;
+        }
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m)) {
+            return checkdate((int) $m[2], (int) $m[3], (int) $m[1]) ? $value : false;
+        }
+        if (!preg_match('/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/', $value, $m)) {
+            return false;
+        }
+        [$d, $mo, $y] = [(int) $m[1], (int) $m[2], (int) $m[3]];
+        if ($y < 2400 || $y > 2700) {
+            return false; // ต้องเป็นปี พ.ศ.
+        }
+        $y -= 543;
+        return checkdate($mo, $d, $y) ? sprintf('%04d-%02d-%02d', $y, $mo, $d) : false;
+    }
+}

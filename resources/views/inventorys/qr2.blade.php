@@ -61,11 +61,11 @@
             {!! $qrcode !!}
         </div>
         <div class="content">
-            <h4><u>MEDFIX+ (แจ้งซ่อม, ลงทะเบียนผู้ใช้งาน)</u></h4>
-            <p><strong>MAC-Address: {{ $inventory->inv_mac_address ?? 'ไม่พบข้อมูล' }}</strong></p>
-            <p><strong>RTAF-Number: {{ $inventory->inv_rtaf_serial  ?? 'ไม่พบข้อมูล' }}</strong></p>
+            <h4><u>MEDFIX+ (แจ้งซ่อม · ลงทะเบียนผู้ใช้เครื่อง)</u></h4>
+            <p><strong>MAC Address: {{ $inventory->inv_mac_address ?? 'ไม่พบข้อมูล' }}</strong></p>
+            <p><strong>เลขครุภัณฑ์: {{ $inventory->inv_rtaf_serial  ?? 'ไม่พบข้อมูล' }}</strong></p>
             <p><strong>โครงการ: {{ $inventory->project->project_name  ?? 'ไม่พบข้อมูล' }}</strong></p>
-            <p><strong>วันที่เริ่มใช้(ป/ด/ว): {{ $inventory->inv_setup_year  ?? 'ไม่พบข้อมูล' }}</strong></p>
+            <p><strong>วันที่ติดตั้ง: {{ thaiDateBE($inventory->inv_setup_year, 'ไม่พบข้อมูล') }}</strong></p>
             <p><strong>นททสส.พอ.(โทร 20008)</strong></p>
         </div>
     </div>

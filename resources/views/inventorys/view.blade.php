@@ -4,7 +4,7 @@
     <!-- Style (Page) -->
 @endsection
 
-@section('title', 'ข้อมูลครุภัณฑ์')
+@section('title', 'ข้อมูลสินทรัพย์')
 
 @section('content')
     <!-- Content Wrapper. Contains page content -->
@@ -164,7 +164,7 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="inv_os_version">เวอร์ชั่น OS</label>
+                                            <label for="inv_os_version">เวอร์ชัน OS</label>
                                             <p>{{ $inventory->inv_os_version }}</p>
                                         </div>
                                     </div>
@@ -179,7 +179,7 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="inv_msoffice_version">เวอร์ชั่น MS Office</label>
+                                            <label for="inv_msoffice_version">เวอร์ชัน MS Office</label>
                                             <p>{{ $inventory->inv_msoffice_version }}</p>
                                         </div>
                                     </div>
@@ -209,8 +209,8 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="inv_setup_year">ปีที่ติดตั้ง</label>
-                                            <p>{{ $inventory->inv_setup_year }}</p>
+                                            <label for="inv_setup_year">วันที่ติดตั้ง</label>
+                                            <p>{{ thaiDateBE($inventory->inv_setup_year) }}</p>
                                         </div>
                                     </div>
                                     <div class="col-md-6">

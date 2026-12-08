@@ -62,7 +62,7 @@ class InventoryBrandController extends Controller
         // ถ้าลบ ครุภัณฑ์ของทุกหน่วยที่ใช้ยี่ห้อนี้จะถูกลบตาม (Red team R20)
         $inUse = DB::table('inventory')->where('inv_brand', $brand->id)->count();
         if ($inUse > 0) {
-            toast('ลบไม่ได้: ยังมีครุภัณฑ์ใช้ยี่ห้อนี้อยู่ ' . $inUse . ' รายการ', 'error');
+            toast('ลบไม่ได้: ยังมีสินทรัพย์ใช้ยี่ห้อนี้อยู่ ' . $inUse . ' รายการ', 'error');
             return redirect()->route('inventory_brands.create');
         }
 

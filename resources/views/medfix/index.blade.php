@@ -49,8 +49,8 @@
                         <thead>
                             <tr>
                                 <th>#</th>
-                                <th>รายการ</th>
-                                <th>Serial No.</th>
+                                <th>สินทรัพย์</th>
+                                <th>เลขครุภัณฑ์ / หมายเลขซีเรียล</th>
                                 <th>ผู้แจ้ง</th>
                                 <th>อาการเบื้องต้น</th>
                                 <th>สถานะ</th>
@@ -62,7 +62,7 @@
                                 <tr>
                                     <td>{{ $medfix->id }}</td>
                                     <td><a href="{{ route('inventorys.edit', $medfix->inv_id) }}">{{ $medfix->inventory->brand->brand_name }} ({{ $medfix->inventory->type_label }})<br><span>{{ $medfix->inventory->inv_model }}</span></a></td>
-                                    <td>RTAF SN: {{ $medfix->inventory->inv_rtaf_serial }}<br>Product SN: {{ $medfix->inventory->inv_serial_number }}</td>
+                                    <td>เลขครุภัณฑ์: {{ $medfix->inventory->inv_rtaf_serial }}<br>ซีเรียล: {{ $medfix->inventory->inv_serial_number }}</td>
                                     <td>{{ $medfix->user->rank.$medfix->user->fname.' '.$medfix->user->lname }}<br>{{ $medfix->userorg->gong." ".$medfix->userorg->panag }}</td>
                                     <td style="width: 30%">{{ $medfix->medfix_detail }}</td>
                                     <td>

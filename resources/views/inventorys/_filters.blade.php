@@ -49,7 +49,7 @@
             </select>
         </div>
         <div class="col-6 col-md-3 mb-2">
-            <label for="fStatus" class="small mb-1">สถานะ</label>
+            <label for="fStatus" class="small mb-1">สถานะการใช้งาน</label>
             <select id="fStatus" class="form-control form-control-sm" data-filter="status">
                 <option value="">ทั้งหมด</option>
                 <option value="ใช้งาน">ใช้งาน</option>
@@ -57,7 +57,7 @@
             </select>
         </div>
         <div class="col-6 col-md-3 mb-2">
-            <label for="fNetwork" class="small mb-1">เครือข่าย</label>
+            <label for="fNetwork" class="small mb-1">เครือข่ายที่ใช้</label>
             <select id="fNetwork" class="form-control form-control-sm" data-filter="network">
                 <option value="">ทั้งหมด</option>
                 @foreach (Cat::NETWORKS as $n)
@@ -66,7 +66,7 @@
             </select>
         </div>
         <div class="col-6 col-md-3 mb-2">
-            <label for="fUsage" class="small mb-1">การใช้งาน</label>
+            <label for="fUsage" class="small mb-1">ประเภทการใช้งาน</label>
             <select id="fUsage" class="form-control form-control-sm" data-filter="usage">
                 <option value="">ทั้งหมด</option>
                 @foreach ($filterUsages as $u)

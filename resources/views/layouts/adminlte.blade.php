@@ -232,7 +232,7 @@
                                 <li class="nav-item">
                                     <a href="{{ route('problem_solving.create') }}" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
-                                        <p>วิธีการแก้ไข</p>
+                                        <p>วิธีแก้ไข</p>
                                     </a>
                                 </li>
                             </ul>

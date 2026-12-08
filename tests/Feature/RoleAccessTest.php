@@ -242,8 +242,14 @@ class RoleAccessTest extends TestCase
         $this->makeInventory($this->makeDepartment('BBB'), ['project_id' => $pid]);
         $sa = $this->makeUser(['user', 'admin', 'superadmin']);
 
+        // 2.9.0: โครงการที่ยังมีสินทรัพย์ลบไม่ได้ (FK cascade จะลบสินทรัพย์ทั้งโครงการตาม)
         $this->actingAs($sa)->delete('/projects/' . $pid)->assertRedirect(route('projects.index'));
-        $this->assertDatabaseMissing('project', ['id' => $pid]);
+        $this->assertDatabaseHas('project', ['id' => $pid]);
+
+        // โครงการว่าง superadmin ลบได้ตามเดิม
+        $empty = $this->makeProject('โครงการว่าง');
+        $this->actingAs($sa)->delete('/projects/' . $empty)->assertRedirect(route('projects.index'));
+        $this->assertDatabaseMissing('project', ['id' => $empty]);
     }
 
     public function test_unused_brand_issue_solving_department_can_still_be_deleted(): void

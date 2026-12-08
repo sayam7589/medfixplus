@@ -37,7 +37,12 @@ class MedfixController extends Controller
 
     public function store(Request $request, $invid)
     {
-        //dd($invid);
+        // 2.9.0: เครื่องต้องมีอยู่จริง (เดิม 500) และห้ามเปิดงานซ้ำระหว่างที่ยังมีงานค้าง
+        $inventory = Inventory::findOrFail($invid);
+        if (Medfix::where('inv_id', $inventory->id)->where('medfix_status', 0)->exists()) {
+            Alert::warning('แจ้งซ่อมซ้ำไม่ได้', 'เครื่องนี้มีงานซ่อมที่ยังไม่ปิดอยู่แล้ว');
+            return redirect()->route('inventory', $inventory->id);
+        }
         $imagePath = 0;
         $request->validate([
             'medfix_owner_prefix' => 'required',
@@ -78,7 +83,7 @@ class MedfixController extends Controller
         ]);
         //dd($dataset);
         if($medfix = Medfix::create($dataset)){
-            Alert::success('ดำเนินการ เสร็จสิ้น!', 'บันทึกข้อมูลเสร็จสิ้น');
+            Alert::success('ดำเนินการเสร็จสิ้น', 'บันทึกข้อมูลเรียบร้อยแล้ว');
             $title = "🔧🔧 แจ้งซ่อม‼ 🔧🔧";
             $person = "👤: ".getPrefixShortById($request->medfix_owner_prefix).$request->medfix_owner_fname." ".$request->medfix_owner_lname;
             $invname = "💻: ".getInvDetailsById($invid);
@@ -90,7 +95,7 @@ class MedfixController extends Controller
             //sendLineNotify($message);
             return redirect()->route('inventory', $invid);
         }else{
-            Alert::warning('พบข้อผิดพลาด', 'กรุณาตรวจสอบว่ากรอกข้อมูลครับถ้วนแล้ว');
+            Alert::warning('พบข้อผิดพลาด', 'กรุณาตรวจสอบว่ากรอกข้อมูลครบถ้วนแล้ว');
             return redirect()->route('inventory', $invid);
         }
     }
@@ -103,10 +108,16 @@ class MedfixController extends Controller
     public function closejob(Request $request, $id)
     {
         $comment = "-";
+        // 2.9.0: ตรวจค่าให้อยู่ในรายการจริง (เดิมส่งสถานะ 9 ได้ → "สถานะไม่รู้จัก", ส่งปัญหาที่ไม่มี → 500)
         $request->validate([
-            'issue' => 'required',
-            'solving' => 'required',
-            'status' => 'required'
+            'issue' => 'required|integer|exists:issue,id',
+            'solving' => 'required|integer|exists:solving,id',
+            'status' => 'required|integer|in:1,2,3',
+            'comment' => 'nullable|string|max:2000',
+        ], [
+            'status.in' => 'สถานะปิดงานต้องเป็น ซ่อมสำเร็จ / ส่งกลับหน่วย / ชำรุด',
+            'issue.exists' => 'ไม่พบปัญหาที่เลือก',
+            'solving.exists' => 'ไม่พบวิธีแก้ไขที่เลือก',
         ]);
         if($request->comment != ""){
             $comment = $request->comment;
@@ -127,13 +138,13 @@ class MedfixController extends Controller
         $medfix->medfix_technician_comment = $comment;
         $medfix->medfix_status = $request->status;
         $medfix->medfix_date = date('Y-m-d H:i:s');
+        // กลับหน้าเครื่องของงานนี้ (เดิมใช้ inv_id จากฟอร์ม — ไม่ส่งมาก็ 500)
         if($medfix->save()){
-            Alert::success('ดำเนินการ เสร็จสิ้น!', 'บันทึกข้อมูลเสร็จสิ้น');
-            return redirect()->route('inventory', $request->inv_id);
+            Alert::success('ดำเนินการเสร็จสิ้น', 'บันทึกข้อมูลเรียบร้อยแล้ว');
         }else{
-            Alert::warning('พบข้อผิดพลาด', 'กรุณาตรวจสอบว่ากรอกข้อมูลครับถ้วนแล้ว');
-            return redirect()->route('inventory', $request->inv_id);
+            Alert::warning('พบข้อผิดพลาด', 'กรุณาตรวจสอบว่ากรอกข้อมูลครบถ้วนแล้ว');
         }
+        return redirect()->route('inventory', $medfix->inv_id);
     }
 
     public function destroy($id)
@@ -165,7 +176,7 @@ class MedfixController extends Controller
             'lname' => 'required',
             'department_id2' => 'nullable',
             'tel' => 'nullable',
-            'inv_id' => 'required|integer',
+            'inv_id' => 'required|integer|exists:inventory,id',
         ]);
 
         $data = ([
@@ -178,10 +189,10 @@ class MedfixController extends Controller
         ]);
 
         if(PersonalHasInv::create($data)){
-            Alert::success('ดำเนินการ เสร็จสิ้น!', 'บันทึกข้อมูลเสร็จสิ้น');
+            Alert::success('ดำเนินการเสร็จสิ้น', 'บันทึกข้อมูลเรียบร้อยแล้ว');
             return redirect()->route('inventory', $request->inv_id);
         }else{
-            Alert::warning('พบข้อผิดพลาด', 'กรุณาตรวจสอบว่ากรอกข้อมูลครับถ้วนแล้ว');
+            Alert::warning('พบข้อผิดพลาด', 'กรุณาตรวจสอบว่ากรอกข้อมูลครบถ้วนแล้ว');
             return redirect()->route('inventory', $request->inv_id);
         }
 

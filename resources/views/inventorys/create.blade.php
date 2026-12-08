@@ -100,7 +100,7 @@
                                         </div>
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="inv_rtaf_serial">หมายเลขคุรุภัณฑ์</label>
+                                                <label for="inv_rtaf_serial">เลขครุภัณฑ์</label>
                                                 <input type="text" name="inv_rtaf_serial" class="form-control" id="inv_rtaf_serial" placeholder="หมายเลขอ้างอิง" required value="{{ isset($formData['inv_rtaf_serial']) ? $formData['inv_rtaf_serial'] : '' }}">
                                             </div>
                                         </div>
@@ -231,9 +231,9 @@
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="inv_os_version">เวอร์ชั่น OS</label>
+                                                <label for="inv_os_version">เวอร์ชัน OS</label>
                                                 <select name="inv_os_version" class="form-control" id="inv_os_version" required>
-                                                    <option value="">เลือกเวอร์ชั่น OS</option>
+                                                    <option value="">เลือกเวอร์ชัน OS</option>
                                                     <option value="macOS 10.15" {{ isset($formData['inv_os_version']) && $formData['inv_os_version'] == 'macOS 10.15' ? 'selected' : '' }}>macOS 10.15</option>
                                                     <option value="Windows Xp" {{ isset($formData['inv_os_version']) && $formData['inv_os_version'] == 'Windows Xp' ? 'selected' : '' }}>Windows Xp</option>
                                                     <option value="Windows 7 32 bit" {{ isset($formData['inv_os_version']) && $formData['inv_os_version'] == 'Windows 7 32 bit' ? 'selected' : '' }}>Windows 7 32 bit</option>
@@ -260,7 +260,7 @@
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="inv_msoffice_version">เวอร์ชั่น MS Office</label>
+                                                <label for="inv_msoffice_version">เวอร์ชัน MS Office</label>
                                                 <select name="inv_msoffice_version" class="form-control" id="inv_msoffice_version" required>
                                                     <option value="">เลือกเวอร์ชัน MS Office</option>
                                                     <option value="MS-Office 2007" {{ isset($formData['inv_msoffice_version']) && $formData['inv_msoffice_version'] == 'MS-Office 2007' ? 'selected' : '' }}>MS-Office 2007</option>
@@ -319,8 +319,9 @@
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="inv_setup_year">วันที่ติดตั้ง (ปี ค.ศ.)</label>
-                                                <input type="date" name="inv_setup_year" class="form-control" id="inv_setup_year" placeholder="ปีที่ติดตั้ง" value="{{ isset($formData['inv_setup_year']) ? $formData['inv_setup_year'] : '' }}" >
+                                                <label for="inv_setup_year">วันที่ติดตั้ง (ปี พ.ศ.)</label>
+                                                <input type="text" name="inv_setup_year" class="form-control @error('inv_setup_year') is-invalid @enderror" id="inv_setup_year" inputmode="numeric" maxlength="10" placeholder="วว/ดด/ปปปป เช่น 15/03/2567" value="{{ old('inv_setup_year', isset($formData['inv_setup_year']) ? dateToBeInput($formData['inv_setup_year']) : '') }}">
+                                                @error('inv_setup_year')<small class="text-danger">{{ $message }}</small>@enderror
 
                                             </div>
                                         </div>
@@ -338,7 +339,7 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group">
-                                            <label for="inv_cpu_clock">ความเร็ว CPU(GHz)</label>
+                                            <label for="inv_cpu_clock">ความเร็ว CPU (GHz)</label>
                                             <input type="text" name="inv_cpu_clock" class="form-control" id="inv_cpu_clock" placeholder="ความเร็ว CPU" value="{{ isset($formData['inv_cpu_clock']) ? $formData['inv_cpu_clock'] : '' }}" required>
                                         </div>
                                     </div>
@@ -367,7 +368,7 @@
                                     <div class="container-fluid">
                                         <div class="row">
                                             <div class="col-sm-6">
-                                                <h1>เพิ่มรายชื่อผู้รับ</h1>
+                                                <h1>ผู้ถือครอง</h1>
                                             </div>
                                         </div>
                                     </div>
@@ -381,7 +382,7 @@
                                             <!-- jquery validation -->
                                             <div class="card card-primary">
                                                 <div class="card-header">
-                                                    <h3 class="card-title"><i class="fas fa-user-check mr-2 text-muted"></i>ข้อมูลผู้รับ</h3>
+                                                    <h3 class="card-title"><i class="fas fa-user-check mr-2 text-muted"></i>ข้อมูลผู้ถือครอง</h3>
                                                 </div>
                                                 <!-- /.card-header -->
                                                 <!-- form start -->
@@ -454,11 +455,11 @@
                                                         <div class="col-md-6">
                                                             <div class="form-group">
                                                                 <label for="department2" class="form-label">
-                                                                    หน่วย/สังกัด
+                                                                    หน่วยผู้ใช้
                                                                 </label>
                                                                 @if($myDepartments->count() > 0)
                                                                     <select class="form-control select2-dept" id="department2" name="rec_organize" style="width: 100%;" required>
-                                                                        <option value="">-- เลือกหน่วย/สังกัด --</option>
+                                                                        <option value="">-- เลือกหน่วยผู้ใช้ --</option>
                                                                         @foreach($myDepartments as $dep)
                                                                             @php
                                                                                 $parts = array_filter([$dep->short_name, $dep->gong, $dep->panag, $dep->fay], fn($v) => !empty(trim((string)$v)));
@@ -667,7 +668,7 @@ function clearFields() {
     $(document).ready(function () {
         $('.select2-dept').select2({
             theme: 'bootstrap4',
-            placeholder: '-- เลือกหน่วย/สังกัด --',
+            placeholder: '-- เลือกหน่วยผู้ใช้ --',
             allowClear: true,
             language: {
                 noResults: function () { return 'ไม่พบหน่วยที่ค้นหา'; },

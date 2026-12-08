@@ -38,7 +38,7 @@
                         <div class="col-6">
                             <form action="{{ route('problem_issue.store') }}" method="POST">
                                 @csrf
-                                <label for="issue_name">ปัญหาใหม่ที่พบ: </label>
+                                <label for="issue_name">เพิ่มปัญหาที่พบ: </label>
                                 <div class="input-group input-group-sm">
                                     <input id="issue_name" name="issue_name" type="text" class="form-control"
                                         placeholder="รายละเอียด" required>

@@ -4,9 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use Illuminate\Http\Request;
-Use Alert;
-
-
+use Illuminate\Support\Facades\DB;
 
 class ProjectController extends Controller
 {
@@ -14,57 +12,28 @@ class ProjectController extends Controller
     {
         $projects = Project::all();
 
-        // if($check){
-        //     toast('ลบข้อมูลสำเร็จเเล้วนะจ๊ะ', 'success');
-        //     return redirect()->route('projects.index');
-        // }
-
-        // else{
-        //     toast('WTF','error');
-        //     return redirect()->route('projects.index');
-        // }
-
         return view('projects.index', compact('projects'));
     }
 
     public function show(Project $project)
     {
-        // เดิมเป็นหน้าว่าง — ยังไม่มีหน้ารายละเอียดโครงการ พากลับหน้ารายการแทน
+        // ไม่มีหน้ารายละเอียดแยก — กลับไปหน้ารายการ
         return redirect()->route('projects.index');
     }
 
     public function delete($id)
     {
-        //ประกาศ confirmdelete ก่อน !!!!!!!
-        $title = ' คำเตือน ';
-        $text = "ข้อมูลสินทัพย์ในโครงการนี้จะถูกลบทั้งหมด คุณต้องการลบโครงการนี้ใช่หรือไม่";
-        confirmDelete($title, $text);
-
         $project = Project::findOrFail($id);
-        return view('projects.delete', compact('project'));
-        
+        $inUse = $this->inventoryCount($project->id);
+        confirmDelete('คำเตือน', 'ต้องการลบโครงการนี้ใช่หรือไม่');
+
+        return view('projects.delete', compact('project', 'inUse'));
     }
 
-    
     public function confirm($id)
-    {           
-            
-            $del = Project::findOrFail($id);
-            $check = $del->delete();
-
-
-            if($check){
-                toast('ลบข้อมูลสำเร็จเเล้วนะจ๊ะ', 'success');
-                return redirect()->route('projects.index');
-            }
-
-            else{
-                toast('ลบข้อมูลไม่สำเร็จนะจ๊ะ', 'error');
-                return redirect()->route('projects.index');
-            }
-
+    {
+        return $this->deleteProject(Project::findOrFail($id));
     }
-
 
     public function create()
     {
@@ -82,41 +51,27 @@ class ProjectController extends Controller
             'project_date' => 'required|date',
         ]);
 
-        // ใช้ข้อมูลที่ผ่าน validation เท่านั้น (กัน mass assignment)
-        $check = Project::create($validated);
-
-        if($check){
-            //toast('บันทึกโครงการสำเร็จเเล้วนะจ๊ะ','success');
-            toast('เพิ่มโครงการสำเร็จเเล้วนะจ๊ะ','success');
+        if (Project::create($validated)) {
+            toast('เพิ่มโครงการเรียบร้อยแล้ว', 'success');
             return redirect()->route('projects.index');
         }
 
-        else{
-            toast('เพิ่มโครงการไม่สำเร็จได้นะจ๊ะ', 'error');
-            return redirect()->back()->withInput();
-        }
-
+        toast('เพิ่มโครงการไม่สำเร็จ', 'error');
+        return redirect()->back()->withInput();
     }
 
     /**
-     * Show the form for editing the specified project.
-     *
-     * @param  \App\Models\Project  $project
-     * @return \Illuminate\Http\Response
+     * หน้าแก้ไข — route เก่า /projects_edit (ไม่มี id) ให้กลับหน้ารายการแทน error 500 (2.9.0)
      */
-    public function edit(Project $project)
+    public function edit(?Project $project = null)
     {
+        if (!$project || !$project->exists) {
+            return redirect()->route('projects.index');
+        }
 
         return view('projects.edit', compact('project'));
     }
 
-    /**
-     * Update the specified project in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Project  $project
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, Project $project)
     {
         $validated = $request->validate([
@@ -128,38 +83,44 @@ class ProjectController extends Controller
             'project_date' => 'nullable|date',
         ]);
 
-        // ใช้ข้อมูลที่ผ่าน validation เท่านั้น (กัน mass assignment)
-        $check = $project->update($validated);
-
-        if($check){
-            toast('บันทึกข้อมูลสำเร็จเเล้วนะจ๊ะ','success');
+        if ($project->update($validated)) {
+            toast('บันทึกข้อมูลเรียบร้อยแล้ว', 'success');
             return redirect()->route('projects.index');
         }
 
-        else{
-            toast('เพิ่มโครงการไม่สำเร็จนะจ๊ะ', 'error');
-            return redirect()->back()->withInput();
-        }
+        toast('บันทึกข้อมูลไม่สำเร็จ', 'error');
+        return redirect()->back()->withInput();
+    }
+
+    public function destroy(Project $project)
+    {
+        return $this->deleteProject($project);
     }
 
     /**
-     * Remove the specified project from storage.
-     *
-     * @param  \App\Models\Project  $project
-     * @return \Illuminate\Http\Response
+     * ห้ามลบโครงการที่ยังมีสินทรัพย์ (2.9.0)
+     * foreign key inventory.project_id ตั้ง ON DELETE CASCADE — ถ้าลบ สินทรัพย์ทั้งโครงการ
+     * และประวัติซ่อมของเครื่องเหล่านั้นจะหายตามไปด้วย (กันแบบเดียวกับยี่ห้อ/หน่วย)
      */
-    public function destroy(Project $project)
+    private function deleteProject(Project $project)
     {
-       
-            $check = $project->delete();
-      
-            if($check){
-                toast('ลบข้อมูลสำเร็จเเล้วนะจ๊ะ', 'success');
-                return redirect()->route('projects.index');
-            }
-            else{
-                toast('ลบข้อมูลไม่สำเร็จนะจ๊ะ', 'error');
-                return redirect()->back()->withInput();
-            }
+        $inUse = $this->inventoryCount($project->id);
+        if ($inUse > 0) {
+            toast('ลบไม่ได้: ยังมีสินทรัพย์อยู่ในโครงการนี้ ' . number_format($inUse) . ' รายการ', 'error');
+            return redirect()->route('projects.index');
+        }
+
+        if ($project->delete()) {
+            toast('ลบโครงการเรียบร้อยแล้ว', 'success');
+        } else {
+            toast('ลบโครงการไม่สำเร็จ', 'error');
+        }
+
+        return redirect()->route('projects.index');
+    }
+
+    private function inventoryCount(int $projectId): int
+    {
+        return DB::table('inventory')->where('project_id', $projectId)->count();
     }
 }

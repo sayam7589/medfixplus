@@ -60,7 +60,7 @@
                                 <th>ลำดับ</th>
                                 <th>ประเภทสินทรัพย์</th>
                                 <th>ชื่อเครื่อง</th>
-                                <th>เลข macaddress</th>
+                                <th>MAC Address</th>
                                 <th>เลขครุภัณฑ์</th>
                                 <th>หน่วยผู้ใช้</th>
                                 <th>แผนก</th>
@@ -73,15 +73,15 @@
                                 <th>รายละเอียดเพิ่มเติม</th>
                                 <th>หมายเลขซีเรียล</th>
                                 <th>CPU</th>
-                                <th>ความเร็ว CPU(GHz)</th>
+                                <th>ความเร็ว CPU (GHz)</th>
                                 <th>RAM</th>
                                 <th>ความจุ RAM (GB)</th>
                                 <th>ประเภทหน่วยความจำ</th>
                                 <th>ขนาดหน่วยความจำ</th>
                                 <th>ระบบปฏิบัติการ</th>
-                                <th>เวอร์ชั่น OS</th>
+                                <th>เวอร์ชัน OS</th>
                                 <th>ลิขสิทธิ์ OS</th>
-                                <th>เวอร์ชั่น MS Office</th>
+                                <th>เวอร์ชัน MS Office</th>
                                 <th>ลิขสิทธิ์ MS Office</th>
                                 <th>โปรแกรมป้องกันไวรัส</th>
                                 <th>ลิขสิทธิ์โปรแกรมป้องกันไวรัส</th>
@@ -113,7 +113,8 @@
                                     <td>{{ $invs->panag }}</td>
                                     <td>{{ $holder }}</td>
                                     <td>{{ $statusText }}</td>
-                                    <td>{{ $invs->inv_setup_year == '0000-00-00' ? 'ไม่ระบุข้อมูล' : $invs->inv_setup_year }}</td>
+                                    {{-- แสดง พ.ศ. · เรียงตามวันที่จริงด้วย data-order --}}
+                                    <td data-order="{{ setupDateValid($invs->inv_setup_year) ? substr($invs->inv_setup_year, 0, 10) : '' }}">{{ setupDateValid($invs->inv_setup_year) ? dateToBeInput($invs->inv_setup_year) : 'ไม่ระบุ' }}</td>
                                     <td>{{ $invs->project_name }}</td>
                                     <td>{{ $invs->brand_name }}</td>
                                     <td>{{ $invs->inv_model }}</td>
@@ -149,7 +150,7 @@
                 </div>
                 <!-- /.card-body -->
             </div>
-        <button id="sendSelected" class="btn btn-success  mb-3 btn-lg-print"><i class="fas fa-print" target="_blank"></i> print QR</button>
+        <button id="sendSelected" class="btn btn-success  mb-3 btn-lg-print"><i class="fas fa-print" target="_blank"></i> พิมพ์ QR ที่เลือก</button>
             <!-- /.card -->
         </div>
     </section>

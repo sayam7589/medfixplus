@@ -101,7 +101,7 @@ class DepartmentController extends Controller
             + DB::table('personal_has_inv')->where('org', (string) $brand->id)->count()
             + DB::table('network_diagrams')->where('department_id', $brand->id)->count();
         if ($inUse > 0) {
-            toast('ลบไม่ได้: ยังมีครุภัณฑ์/งานซ่อม/ผู้ถือครอง/ผังเครือข่ายผูกกับหน่วยนี้อยู่ ' . $inUse . ' รายการ', 'error');
+            toast('ลบไม่ได้: ยังมีสินทรัพย์/งานซ่อม/ผู้ใช้เครื่อง/ผังเครือข่ายผูกกับหน่วยนี้อยู่ ' . $inUse . ' รายการ', 'error');
             return redirect()->route('department.create');
         }
 

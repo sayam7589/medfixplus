@@ -22,7 +22,7 @@
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
                             <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
-                            <li class="breadcrumb-item active">กอง/แผนก</li>
+                            <li class="breadcrumb-item active">หน่วยปฏิบัติงาน</li>
                         </ol>
                     </div>
                 </div>

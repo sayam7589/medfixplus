@@ -13,7 +13,7 @@
                     <div class="col-sm-4">
                         <ol class="breadcrumb float-sm-right">
                             <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
-                            <li class="breadcrumb-item active">จัดกลุ่มประเภท</li>
+                            <li class="breadcrumb-item active">จัดกลุ่มประเภทสินทรัพย์</li>
                         </ol>
                     </div>
                 </div>
@@ -23,7 +23,7 @@
         <section class="content">
             <div class="container-fluid">
                 <div class="callout callout-info">
-                    <p class="mb-1">ครุภัณฑ์ที่ยังใช้ประเภทเดิมทั้งหมด <strong>{{ number_format($legacyTotal) }}</strong> รายการ
+                    <p class="mb-1">สินทรัพย์ที่ยังใช้ประเภทเดิมทั้งหมด <strong>{{ number_format($legacyTotal) }}</strong> รายการ
                         — คอมพิวเตอร์ดูจากรุ่น CPU · อุปกรณ์อื่นถ้าตรงกับ 14 รายการใช้รายการนั้น ไม่ตรงเป็น "อื่นๆ" + ชื่อเดิม</p>
                     <p class="mb-0 text-muted">ติ๊กเฉพาะกลุ่มที่เห็นด้วยแล้วกด "ยืนยันย้าย" · กลุ่มที่ไม่ติ๊กจะไม่ถูกแตะ · ย้ายแล้วแก้รายตัวได้ในหน้าแก้ไข</p>
                 </div>
@@ -55,7 +55,7 @@
                                             <td class="text-right">{{ number_format($row['count']) }}</td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="5" class="text-center text-muted py-4">ไม่มีครุภัณฑ์ประเภทเดิมที่ระบบเสนอได้แล้ว</td></tr>
+                                        <tr><td colspan="5" class="text-center text-muted py-4">ไม่มีสินทรัพย์ประเภทเดิมที่ระบบเสนอได้แล้ว</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>

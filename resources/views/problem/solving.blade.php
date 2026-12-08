@@ -1,6 +1,6 @@
 @extends('layouts.adminlte')
 
-@section('title', 'วิธีการแก้ไข')
+@section('title', 'วิธีแก้ไข')
 
 @section('style')
     <!-- Style (Page) -->
@@ -17,12 +17,12 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1>วิธีแก้ไขปัญหา</h1>
+                        <h1>วิธีแก้ไข</h1>
                     </div>
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
                             <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
-                            <li class="breadcrumb-item active">วิธีแก้ไขปัญหา</li>
+                            <li class="breadcrumb-item active">วิธีแก้ไข</li>
                         </ol>
                     </div>
                 </div>
@@ -38,7 +38,7 @@
                         <div class="col-6">
                             <form action="{{ route('problem_solving.store') }}" method="POST">
                                 @csrf
-                                <label for="solving_title">วิธีการแก้ไขใหม่: </label>
+                                <label for="solving_title">เพิ่มวิธีแก้ไข: </label>
                                 <div class="input-group input-group-sm">
                                     <input id="solving_title" name="solving_title" type="text" class="form-control"
                                         placeholder="รายละเอียด" required>
@@ -57,7 +57,7 @@
             <!-- Default box -->
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title">วิธีแก้ไขปัญหา</h3>
+                    <h3 class="card-title">วิธีแก้ไข</h3>
                     <div class="card-tools">
                         <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Collapse">
                             <i class="fas fa-minus"></i>

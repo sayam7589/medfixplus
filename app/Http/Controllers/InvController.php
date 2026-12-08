@@ -78,7 +78,7 @@ class InvController extends Controller
     public function show($id = null)
     {
         if ($id === null) {
-            toast('กรุณาเลือกครุภัณฑ์จากรายการ', 'info');
+            toast('กรุณาเลือกสินทรัพย์จากรายการ', 'info');
             return redirect()->route('inventorys.index');
         }
 
@@ -87,7 +87,7 @@ class InvController extends Controller
 
         if (!$inventory) {
             logAccessDenied('department', ['action' => 'inventory.show', 'inventory_id' => $id]);
-            toast('คุณไม่มีสิทธิ์ดูข้อมูลนี้นะจ๊ะ', 'error');
+            toast('คุณไม่มีสิทธิ์ดูข้อมูลนี้', 'error');
             return redirect()->route('inventorys.index');
         }
 
@@ -120,6 +120,7 @@ class InvController extends Controller
 
     public function store(Request $request)
     {
+        $this->normalizeSetupYear($request);
 
         $validate = $request->validate([
             'project_id' => 'required|integer',
@@ -146,7 +147,7 @@ class InvController extends Controller
             'inv_msoffice_copyright' => 'nullable|integer',
             'inv_antivirus' => 'nullable|string|max:255',
             'inv_antivirus_copyright' => 'nullable|integer',
-            'inv_setup_year' => 'nullable|date',
+            'inv_setup_year' => 'nullable|date_format:Y-m-d',
             'inv_status' => 'nullable|integer',
             'inv_cpu_clock' => 'nullable|string|max:255',
             'inv_picture' => 'nullable|file|mimes:jpeg,png,jpg,gif,svg|max:2048',
@@ -175,17 +176,17 @@ class InvController extends Controller
             $check = Inventory::create($validate);
 
             if ($check) {
-                toast('เพิ่มข้อมูลสำเร็จเเล้วนะจ๊ะ', 'success');
+                toast('เพิ่มข้อมูลเรียบร้อยแล้ว', 'success');
                 return redirect()->route('inventorys.create');
             }
 
             // fallback กรณี create ไม่สำเร็จ (เดิมไม่มี return → หน้าขาว)
-            toast('เกิดข้อผิดพลาดนะจ๊ะ', 'error');
+            toast('เกิดข้อผิดพลาด กรุณาลองใหม่', 'error');
             return redirect()->route('inventorys.create');
 
         } catch (\Exception $e) {
             \Log::error('Inventory store error: ' . $e->getMessage());
-            toast('เกิดข้อผิดพลาดนะจ๊ะ','error');
+            toast('เกิดข้อผิดพลาด กรุณาลองใหม่','error');
             return redirect()->route('inventorys.create');
         }
     }
@@ -200,7 +201,7 @@ class InvController extends Controller
     {
         // /inventorys_edit (ไม่มี id) เดิม error 500 → พากลับหน้ารายการ
         if ($id === null) {
-            toast('กรุณาเลือกครุภัณฑ์ที่ต้องการแก้ไขจากรายการ', 'info');
+            toast('กรุณาเลือกสินทรัพย์ที่ต้องการแก้ไขจากรายการ', 'info');
             return redirect()->route('inventorys.index');
         }
 
@@ -209,7 +210,7 @@ class InvController extends Controller
         $invcheck = InventoryDepartmentView::whereIn('dep_short_name', $roles)->Where('id', $id)->first();
         if (!$invcheck) {
             logAccessDenied('department', ['action' => 'inventory.edit', 'inventory_id' => $id]);
-            toast('คุณไม่มีสิทธิ์ในการแก้ไขข้อมูลนี้นะจ๊ะ', 'error');
+            toast('คุณไม่มีสิทธิ์แก้ไขข้อมูลนี้', 'error');
             return redirect()->route('inventorys.index');
         }
         $inventory = Inventory::findOrFail($id);
@@ -289,18 +290,18 @@ class InvController extends Controller
 
         // Handle the GET request (for displaying the QR codes)
         if ($request->isMethod('get')) {
-            $ids = explode(',', $request->query('ids'));
+            // 2.9.0: รับเฉพาะตัวเลข · จำกัดตามหน่วย (superadmin ทุกหน่วย) · ไม่พบ → กลับหน้ารายการ
+            // (เดิมเรียก view errors.general ที่ไม่มีอยู่จริง → 500 และพิมพ์ QR เครื่องหน่วยอื่นได้)
+            $ids = collect(explode(',', (string) $request->query('ids')))
+                ->map(fn ($v) => trim($v))->filter(fn ($v) => ctype_digit($v))->map(fn ($v) => (int) $v)->unique()->values();
 
-            // Debug log to ensure the IDs are being passed
-            if (empty($ids)) {
-                return view('errors.general', ['message' => 'No IDs found']);
-            }
+            $inventories = $ids->isEmpty() ? collect() : \App\Support\UnitScope::apply(
+                Inventory::whereIn('id', $ids), 'rec_organize', \App\Support\UnitScope::departmentIds()
+            )->get();
 
-            $inventories = Inventory::whereIn('id', $ids)->get();
-
-            // Make sure there are inventories to process
             if ($inventories->isEmpty()) {
-                return view('errors.general', ['message' => 'No inventories found']);
+                toast('ไม่พบสินทรัพย์ที่เลือก หรือไม่มีสิทธิ์พิมพ์ QR ของรายการนี้', 'error');
+                return redirect()->route('inventorys.index');
             }
 
             $qrcodes = $inventories->mapWithKeys(function ($inventory) {
@@ -326,10 +327,10 @@ class InvController extends Controller
         $invcheck = InventoryDepartmentView::whereIn('dep_short_name', $roles)->Where('id', $inventory->id)->first();
         if (!$invcheck) {
             logAccessDenied('department', ['action' => 'inventory.update', 'inventory_id' => $inventory->id]);
-            toast('คุณไม่มีสิทธิ์ในการแก้ไขข้อมูลนี้นะจ๊ะ', 'error');
+            toast('คุณไม่มีสิทธิ์แก้ไขข้อมูลนี้', 'error');
             return redirect()->route('inventorys.index');
         }
-        //dd($request->all());
+        $this->normalizeSetupYear($request);
         $validated = $request->validate([
             'project_id' => 'required|integer',
             'inv_type' => $this->typeRule((int) $inventory->inv_type),
@@ -355,7 +356,7 @@ class InvController extends Controller
             'inv_msoffice_copyright' => 'nullable|integer',
             'inv_antivirus' => 'nullable|string|max:255',
             'inv_antivirus_copyright' => 'nullable|integer',
-            'inv_setup_year' => 'nullable|date',
+            'inv_setup_year' => 'nullable|date_format:Y-m-d',
             'inv_status' => 'nullable|integer',
             'inv_cpu_clock' => 'nullable|string|max:255',
             'inv_picture' => 'nullable|file|mimes:jpeg,png,jpg,gif,svg|max:2048',
@@ -380,7 +381,7 @@ class InvController extends Controller
         $check = $inventory->update($validated);
 
         if($check){
-            toast('บันทึกข้อมูลสำเร็จเเล้วนะจ๊ะ', 'success');
+            toast('บันทึกข้อมูลเรียบร้อยแล้ว', 'success');
             return redirect()->route('inventorys.index');
         } else {
             toast('เกิดข้อผิดพลาด', 'error');
@@ -403,7 +404,7 @@ class InvController extends Controller
         $invcheck = InventoryDepartmentView::whereIn('dep_short_name', $roles)->where('id', $inventory->id)->first();
         if (!$invcheck) {
             logAccessDenied('department', ['action' => 'inventory.destroy', 'inventory_id' => $inventory->id]);
-            toast('คุณไม่มีสิทธิ์ในการลบข้อมูลนี้นะจ๊ะ', 'error');
+            toast('คุณไม่มีสิทธิ์ลบข้อมูลนี้', 'error');
             return redirect()->route('inventorys.index');
         }
 
@@ -411,7 +412,7 @@ class InvController extends Controller
             $check = $inventory->delete();
 
             if($check){
-                toast('ลบข้อมูลสำเร็จเเล้วนะจ๊ะ', 'success');
+                toast('ลบข้อมูลเรียบร้อยแล้ว', 'success');
                 return redirect()->route('inventorys.index');
             } else {
                 toast('เกิดข้อผิดพลาด', 'error');
@@ -428,7 +429,8 @@ class InvController extends Controller
 
     public function profile($id)
     {
-        $personal_data = PersonalHasInv::where('inv_id',  $id)->first();
+        // ผู้ใช้เครื่อง = คนที่ลงทะเบียนผ่าน QR ล่าสุด (2.9.0 — เดิมใช้ first() ได้คนแรกเสมอ คนใหม่ลงทะเบียนแล้วไม่เห็นผล)
+        $personal_data = PersonalHasInv::where('inv_id', $id)->orderByDesc('created_at')->orderByDesc('id')->first();
 
         $personal = ([
             'prefix' => '',
@@ -511,7 +513,7 @@ class InvController extends Controller
                             IF(department.fay IS NOT NULL, CONCAT("  ", department.fay), "")
                         ) as organize'),
                         'personal_has_inv.created_at as activity_date',
-                        DB::raw('"ลงทะเบียนผู้ใช้" as activity_type')
+                        DB::raw('"ลงทะเบียนผู้ใช้เครื่อง" as activity_type')
                     )
                     ->where('inv_id', $id)
             )
@@ -550,10 +552,17 @@ class InvController extends Controller
             ->whereBetween('created_at', [$sixMonthsAgo, $now])
             ->count();
 
+        $deviceUser = $personal_data;
+        $deviceUserOrg = $personal_data ? \App\Models\Department::find($personal_data->org) : null;
+        $deviceUserPrefix = $personal_data ? Prefix::find($personal_data->prefix) : null;
+
         return view('inventorys.profile', compact(
             'inv',
             'prefix',
             'personal',
+            'deviceUser',
+            'deviceUserOrg',
+            'deviceUserPrefix',
             'medfix_status',
             'medfix_status2',
             'medfixs',
@@ -574,6 +583,24 @@ class InvController extends Controller
     /**
      * ตัวเลือกประเภทในฟอร์ม จัดตามกลุ่ม — key = เลขกลุ่ม (0 = ประเภทเดิมที่รอจัดกลุ่ม ใช้ตอนแก้ไขเท่านั้น)
      */
+    /**
+     * ช่องวันที่ติดตั้งกรอกเป็น พ.ศ. (วว/ดด/ปปปป) → แปลงเป็น Y-m-d (ค.ศ.) ก่อนตรวจ (2.9.0)
+     * รูปแบบผิด → error ภาษาไทยที่ช่องนี้
+     */
+    private function normalizeSetupYear(Request $request): void
+    {
+        if (!$request->has('inv_setup_year')) {
+            return;
+        }
+        $date = beInputToDate($request->input('inv_setup_year'));
+        if ($date === false) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'inv_setup_year' => 'วันที่ติดตั้งต้องเป็น วว/ดด/ปปปป (ปี พ.ศ.) เช่น 15/03/2567',
+            ]);
+        }
+        $request->merge(['inv_setup_year' => $date]);
+    }
+
     private function typeOptions(?int $currentTypeId = null)
     {
         $groups = Inventory_type::selectable()->get()->groupBy(fn ($t) => (int) $t->type_group);

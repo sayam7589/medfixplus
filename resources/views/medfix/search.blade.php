@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ค้นหาครุภัณฑ์ — MEDFIX+</title>
+    <title>ค้นหาสินทรัพย์ — MEDFIX+</title>
 
     <!-- Google Font: Kanit (เฉพาะ weight ที่ใช้จริง) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,7 +79,9 @@
                 </li>
             -->
             </ul>
-            <form class="form-inline my-2 my-lg-0">
+            {{-- 2.9.0: เดิมฟอร์มไม่มี action/method → กดแล้วแค่โหลดหน้าเดิม ออกจากระบบไม่ได้ --}}
+            <form class="form-inline my-2 my-lg-0" id="searchSignout" method="POST" action="{{ route('logout') }}">
+                @csrf
                 <label style="padding-right: 10px;">
                     @auth
                         {{ session()->get('user_rank') }}
@@ -87,7 +89,6 @@
                         {{ session()->get('user_lname') }}
                     @endauth
                 </label>
-                {{-- หมายเหตุ: ปุ่มนี้เดิมไม่ได้ต่อกับ logout จริง (form ไม่มี action) — คงพฤติกรรมเดิม เปลี่ยนเฉพาะข้อความ --}}
                 <button class="btn btn-danger my-2" type="submit"><i class="fas fa-sign-out-alt mr-1"></i>ออกจากระบบ</button>
             </form>
         </div>
@@ -103,7 +104,7 @@
                     <!-- About Me Box -->
                     <div class="card card-info">
                         <div class="card-header">
-                            <h3 class="card-title"><i class="fas fa-search mr-2 text-muted"></i>ค้นหาครุภัณฑ์ตามกอง</h3>
+                            <h3 class="card-title"><i class="fas fa-search mr-2 text-muted"></i>ค้นหาสินทรัพย์ตามกอง</h3>
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body">
@@ -124,10 +125,10 @@
                                 <thead>
                                     <tr>
                                         <th>ลำดับ</th>
-                                        <th>ประเภท</th>
+                                        <th>ประเภทสินทรัพย์</th>
                                         <th>ยี่ห้อ</th>
-                                        <th>ชื่อสินทรัพย์</th>
-                                        <th>Serial No./เลขครุภัณฑ์</th>
+                                        <th>ชื่อเครื่อง</th>
+                                        <th>เลขครุภัณฑ์ / หมายเลขซีเรียล</th>
                                         <th>หน่วยผู้ใช้</th>
                                         <th>เพิ่มเติม</th>
                                     </tr>
@@ -140,8 +141,8 @@
                                             <td>{{ $invs->brand->brand_name }}<br>{{ $invs->inv_model }}</td>
                                             <td>{{ $invs->inv_name }}</td>
                                             <td>
-                                                Serial No: {{ $invs->inv_serial_number }}<br>
-                                                เลขครุภัณฑ์: {{ $invs->inv_rtaf_serial }}
+                                                เลขครุภัณฑ์: {{ $invs->inv_rtaf_serial }}<br>
+                                                ซีเรียล: {{ $invs->inv_serial_number }}
                                             </td>
                                             <td>
                                                 @if ($invs->panag == null || $invs->panag == "")
