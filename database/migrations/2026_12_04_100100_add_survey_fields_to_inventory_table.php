@@ -16,10 +16,18 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('inventory', function (Blueprint $table) {
-            $table->string('inv_type_other')->nullable()->after('inv_type');
-            $table->string('inv_network', 50)->nullable()->after('inv_mac_address');
-            $table->string('inv_usage_type', 100)->nullable()->after('inv_status');
+        // รันซ้ำได้: production รอบแรก (2026-12-08) เพิ่มคอลัมน์สำเร็จแต่ไปล้มตอนเปลี่ยนชนิดเบอร์โทร
+        $add = fn (string $col) => !Schema::hasColumn('inventory', $col);
+        Schema::table('inventory', function (Blueprint $table) use ($add) {
+            if ($add('inv_type_other')) {
+                $table->string('inv_type_other')->nullable()->after('inv_type');
+            }
+            if ($add('inv_network')) {
+                $table->string('inv_network', 50)->nullable()->after('inv_mac_address');
+            }
+            if ($add('inv_usage_type')) {
+                $table->string('inv_usage_type', 100)->nullable()->after('inv_status');
+            }
         });
 
         $this->phonesTo('string');
@@ -41,7 +49,15 @@ return new class extends Migration
         if ($driver === 'mysql' || $driver === 'mariadb') {
             // MODIFY เก็บข้อมูลเดิมไว้ (ตัวเลขเดิมกลายเป็นข้อความ)
             $sqlType = $type === 'string' ? 'VARCHAR(100)' : 'INT';
-            DB::statement("ALTER TABLE inventory MODIFY rec_personal_tel {$sqlType} NULL, MODIFY rec_org_tel {$sqlType} NULL");
+            // ข้อมูลเก่าบน production มี created_at/updated_at = '0000-00-00 00:00:00'
+            // MODIFY ต้องคัดลอกทั้งตาราง โหมด strict ของ Laravel (NO_ZERO_DATE) จึงปฏิเสธ → ผ่อนโหมดเฉพาะคำสั่งนี้แล้วคืนค่าเดิม
+            $mode = DB::selectOne('SELECT @@SESSION.sql_mode AS m')->m;
+            try {
+                DB::statement("SET SESSION sql_mode = 'NO_ENGINE_SUBSTITUTION'");
+                DB::statement("ALTER TABLE inventory MODIFY rec_personal_tel {$sqlType} NULL, MODIFY rec_org_tel {$sqlType} NULL");
+            } finally {
+                DB::statement('SET SESSION sql_mode = ?', [$mode]);
+            }
             return;
         }
 
