@@ -50,7 +50,7 @@ class SurveyNormalizer
     private const REQUIRED = ['unit', 'name', 'serial', 'mac', 'type'];
 
     /** ค่าที่ถือว่า "ว่าง" */
-    private const BLANKS = ['-', '--', '—', 'ไม่มี', 'ไม่ระบุ', 'ไม่ระบุข้อมูล', 'n/a', 'na', 'none', 'null', '0'];
+    private const BLANKS = ['-', '--', '—', 'ไม่มี', 'ไม่ระบุ', 'ไม่ระบุข้อมูล', 'ไม่พบข้อมูล', 'ไม่ทราบ', 'n/a', 'na', 'none', 'null', '0'];
 
     /**
      * @param  array<int, array<int, string|null>>  $sheet  จาก SpreadsheetReader (คีย์ = เลขแถว Excel)

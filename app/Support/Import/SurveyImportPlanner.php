@@ -209,19 +209,108 @@ class SurveyImportPlanner
         return $map;
     }
 
-    /** ลงข้อมูลตามแผน (ทั้งหมดในทรานแซกชันเดียว) */
+    /** ค่าตั้งต้นของคอลัมน์ที่ห้ามว่าง แยกตามตาราง (แคชต่อรอบนำเข้า) */
+    private array $required = [];
+
+    /**
+     * คอลัมน์ที่ฐานข้อมูลจริงบังคับ NOT NULL และไม่มีค่า default (2.9.4)
+     * โครงตารางบน production ต่างจาก migration (เช่น inv_model ห้ามว่าง) → อ่านจากฐานข้อมูลจริงทุกครั้ง
+     * @return array<string, array{type:string, default:mixed}>
+     */
+    private function requiredColumns(string $table): array
+    {
+        if (isset($this->required[$table])) {
+            return $this->required[$table];
+        }
+        if (DB::getDriverName() !== 'mysql') {
+            return $this->required[$table] = [];
+        }
+        $cols = DB::select(
+            "SELECT COLUMN_NAME AS name, DATA_TYPE AS type FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND IS_NULLABLE = 'NO'
+               AND COLUMN_DEFAULT IS NULL AND EXTRA NOT LIKE '%auto_increment%'",
+            [$table]
+        );
+        $out = [];
+        foreach ($cols as $c) {
+            $type = strtolower($c->type);
+            $out[$c->name] = [
+                'type' => $type,
+                'default' => match (true) {
+                    in_array($type, ['char', 'varchar', 'tinytext', 'text', 'mediumtext', 'longtext', 'enum', 'set'], true) => '',
+                    in_array($type, ['tinyint', 'smallint', 'mediumint', 'int', 'integer', 'bigint', 'decimal', 'float', 'double'], true) => 0,
+                    default => null, // date/datetime/time — ปล่อยให้ฐานข้อมูลใส่ค่าศูนย์ (ต้องผ่อนโหมด ดู apply)
+                },
+            ];
+        }
+
+        return $this->required[$table] = $out;
+    }
+
+    /** เติมค่าว่างที่ฐานข้อมูลยอมรับให้คอลัมน์ที่ห้ามว่างแต่ไฟล์ไม่มีข้อมูล (ไม่แตะคอลัมน์ที่มีค่าแล้ว) */
+    private function fillRequired(string $table, array $row): array
+    {
+        foreach ($this->requiredColumns($table) as $col => $info) {
+            if (in_array($col, ['created_at', 'updated_at'], true)) {
+                continue;
+            }
+            if ((!array_key_exists($col, $row) || $row[$col] === null) && $info['default'] !== null) {
+                $row[$col] = $info['default'];
+            }
+        }
+
+        return $row;
+    }
+
+    /** มีคอลัมน์วันที่ห้ามว่างที่เติมค่าเองไม่ได้หรือไม่ (ข้อมูลเดิมบน production ใช้ 0000-00-00) */
+    private function needsRelaxedDates(): bool
+    {
+        foreach (['inventory', 'project', 'inventory_brand'] as $t) {
+            foreach ($this->requiredColumns($t) as $col => $info) {
+                if ($info['default'] === null && !in_array($col, ['created_at', 'updated_at'], true)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * ลงข้อมูลตามแผน (ทั้งหมดในทรานแซกชันเดียว — ผิดพลาดตรงไหน ยกเลิกทั้งหมด)
+     * 2.9.4: เติมค่าให้คอลัมน์ที่ฐานข้อมูลจริงบังคับห้ามว่าง (เดิม error 1364 inv_model ตอนเพิ่มเครื่องใหม่)
+     */
     public function apply(array $plan): array
+    {
+        $relax = $this->needsRelaxedDates();
+        $mode = $relax ? DB::selectOne('SELECT @@SESSION.sql_mode AS m')->m : null;
+        try {
+            if ($relax) {
+                // เหลือแต่คอลัมน์วันที่ → ผ่อนเฉพาะข้อห้ามวันที่ศูนย์ (ข้อมูลเดิมก็เป็นแบบนี้) แล้วคืนค่าใน finally
+                $relaxed = implode(',', array_diff(explode(',', (string) $mode), ['NO_ZERO_DATE', 'NO_ZERO_IN_DATE', 'STRICT_TRANS_TABLES', 'STRICT_ALL_TABLES']));
+                DB::statement('SET SESSION sql_mode = ?', [$relaxed]);
+            }
+
+            return $this->applyRows($plan);
+        } finally {
+            if ($relax) {
+                DB::statement('SET SESSION sql_mode = ?', [$mode]);
+            }
+        }
+    }
+
+    private function applyRows(array $plan): array
     {
         return DB::transaction(function () use ($plan) {
             $brandIds = Inventory_brand::get(['id', 'brand_name'])->mapWithKeys(fn ($b) => [mb_strtolower(trim($b->brand_name)) => $b->id])->all();
             foreach ($plan['new_brands'] as $name) {
-                $brandIds[mb_strtolower($name)] ??= Inventory_brand::create(['brand_name' => $name])->id;
+                $brandIds[mb_strtolower($name)] ??= tap((new Inventory_brand())->forceFill($this->fillRequired('inventory_brand', ['brand_name' => $name])))->save()->id;
             }
             $projectIds = Project::get(['id', 'project_name'])->mapWithKeys(fn ($p) => [self::projectKey($p->project_name) => $p->id])->all();
             foreach ($plan['new_projects'] as $name) {
-                $projectIds[self::projectKey($name)] ??= Project::create([
+                $projectIds[self::projectKey($name)] ??= tap((new Project())->forceFill($this->fillRequired('project', [
                     'project_name' => $name, 'project_detail' => 'สร้างอัตโนมัติจากการนำเข้าไฟล์สำรวจคอมพิวเตอร์',
-                ])->id;
+                ])))->save()->id;
             }
 
             $updated = 0;
@@ -236,7 +325,8 @@ class SurveyImportPlanner
 
             $created = 0;
             foreach ($plan['create'] as $item) {
-                Inventory::create($item['fields'] + ['inv_brand' => $brandIds[$item['brand']], 'project_id' => $projectIds[$item['project']]]);
+                // forceFill: คอลัมน์ที่เติมให้อาจไม่อยู่ใน \$fillable ของโมเดล (ค่ามาจากแผนที่ระบบสร้างเอง ไม่ใช่จากผู้ใช้โดยตรง)
+                (new Inventory())->forceFill($this->fillRequired('inventory', $item['fields'] + ['inv_brand' => $brandIds[$item['brand']], 'project_id' => $projectIds[$item['project']]]))->save();
                 $created++;
             }
 

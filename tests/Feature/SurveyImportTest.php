@@ -243,6 +243,12 @@ class SurveyImportTest extends TestCase
         $this->assertSame('คอมประกอบ', SurveyNormalizer::brand('คอมประกอบ เครื่อง สอ.'));
         $this->assertSame('Dell', SurveyNormalizer::brand('Dell All-in-one'));
         $this->assertNull(SurveyNormalizer::serialKey('-'));
+        // 2.9.4: "ไม่พบข้อมูล" ในไฟล์จริงถือว่าว่าง (เดิมกลายเป็นชื่อผู้ถือครอง)
+        $rows = SurveyNormalizer::normalize([
+            1 => ['สถานที่ติดตั้งอุปกรณ์', 'ชื่อเครื่องคอมพิวเตอร์ (Computer Name)', 'Serial number', 'MAC Address', 'ชนิดเครื่องคอมพิวเตอร์', 'ผู้รับผิดชอบ'],
+            2 => ['กองบริการ', 'PC-1', 'SN-1', '', 'Desktop', 'ไม่พบข้อมูล'],
+        ]);
+        $this->assertArrayNotHasKey('rec_fname', $rows[2]['fields']);
     }
 
     public function test_edit_form_keeps_imported_values_not_in_dropdown(): void
