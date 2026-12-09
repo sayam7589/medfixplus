@@ -41,7 +41,7 @@
         <x-slot:actions>
             {{-- 2.12.1: ปุ่มเพิ่มบัญชีสินทรัพย์ออก (มีในเมนูแถบข้างแล้ว) · นำเข้าไฟล์อยู่ที่นี่ที่เดียว --}}
             @role('superadmin')
-                <a href="{{ route('inventory_import.index') }}" class="btn btn-default"><i class="fas fa-file-import" aria-hidden="true"></i> นำเข้าไฟล์</a>
+                <a href="{{ route('inventory_import.index') }}" class="btn btn-primary"><i class="fas fa-file-import" aria-hidden="true"></i> นำเข้าไฟล์</a>
             @endrole
         </x-slot:actions>
     </x-page-hero>

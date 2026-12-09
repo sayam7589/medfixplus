@@ -194,6 +194,6 @@ class InventoryListAndChartTest extends TestCase
         $superHtml = $this->actingAs($super)->get('/inventorys_index')->getContent();
         $this->assertSame(1, substr_count($superHtml, 'href="' . route('inventory_import.index') . '"'), 'นำเข้าไฟล์มีที่เดียว: ปุ่มในหน้ารายการ (ไม่มีในแถบข้าง)');
         $this->assertStringNotContainsString('<li class="nav-header">นำเข้าข้อมูล</li>', $superHtml);
-        $this->assertStringContainsString('นำเข้าไฟล์</a>', $superHtml);
+        $this->assertStringContainsString('class="btn btn-primary"><i class="fas fa-file-import" aria-hidden="true"></i> นำเข้าไฟล์</a>', $superHtml, '2.12.3: ปุ่มหลักสีเด่น');
     }
 }
