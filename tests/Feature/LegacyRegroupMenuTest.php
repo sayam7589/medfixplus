@@ -25,14 +25,14 @@ class LegacyRegroupMenuTest extends TestCase
         // ยังมีของเก่า → เมนูแสดงพร้อมจำนวน · ตัวกรองมีตัวเลือกยังไม่จัดกลุ่ม
         $this->assertSame(1, InventoryTypeCatalog::legacyInventoryCount());
         $this->actingAs($super)->get('/dashboard')->assertSee('id="menuRegroup"', false);
-        $this->actingAs($admin)->get('/inventorys_index')->assertSee('<option value="0">', false);
+        $this->actingAs($admin)->get('/inventorys_index')->assertSee('class="mf-seg-item is-legacy" data-value="0"', false); // 2.10.0: แท็บแทนตัวเลือก
         $this->actingAs($admin)->get('/dashboard')->assertDontSee('id="menuRegroup"', false);
 
         // จัดกลุ่มครบ → ซ่อนทั้งเมนูและตัวเลือก แต่หน้าเดิมยังเปิดได้ (ว่าง)
         Inventory::whereKey($inv->id)->update(['inv_type' => $this->typeId('เครื่องคอมพิวเตอร์ สำหรับงานสำนักงาน')]);
         $this->assertSame(0, InventoryTypeCatalog::legacyInventoryCount());
         $this->actingAs($super)->get('/dashboard')->assertDontSee('id="menuRegroup"', false);
-        $this->actingAs($super)->get('/inventorys_index')->assertDontSee('<option value="0">', false);
+        $this->actingAs($super)->get('/inventorys_index')->assertDontSee('data-value="0"', false);
         $this->actingAs($super)->get('/inventory_types/regroup')->assertOk();
 
         // ของเก่าโผล่มาอีก → เมนูกลับมาเอง

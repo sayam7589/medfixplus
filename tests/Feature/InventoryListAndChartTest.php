@@ -152,4 +152,27 @@ class InventoryListAndChartTest extends TestCase
         $this->assertSame($opts($create, 'inv_type'), $opts($index, 'fType'));
         $this->assertSame($groups($create, 'inv_type'), $groups($index, 'fType'));
     }
+
+    /** 2.10.0: แถบตัวกรองใหม่ — แท็บกลุ่ม · ค้นหา · ปุ่มหลักตามสิทธิ์ · พิมพ์ QR ไม่ยิงโดเมนตายตัว */
+    public function test_list_toolbar_redesign(): void
+    {
+        $this->seedMix();
+        $admin = $this->makeUser(['user', 'admin', 'SV']);
+        $html = $this->actingAs($admin)->get('/inventorys_index')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<div class="card card-primary">', $html, 'มีพื้นการ์ด');
+        $this->assertStringContainsString('6 รายการในหน่วยของคุณ', $html);
+        $this->assertStringContainsString('id="fSearch"', $html);
+        $this->assertSame(5, substr_count($this->between($html, 'id="fGroup"', 'mf-filterbar'), 'class="mf-seg-item'), 'ทั้งหมด + 3 กลุ่ม + ยังไม่จัดกลุ่ม');
+        $this->assertStringContainsString('>ทุกประเภท</option>', $html);
+        $this->assertStringContainsString('เพิ่มบัญชีสินทรัพย์</a>', $html);
+        $this->assertStringNotContainsString('inventory_import', $html, 'admin ไม่เห็นปุ่มนำเข้าไฟล์ (superadmin เท่านั้น)');
+        $this->assertStringNotContainsString('medfix.site', $html, 'ไม่ยิงโดเมนตายตัว');
+        $this->assertStringNotContainsString('font-awesome/6.0.0-beta3', $html, 'ใช้ไอคอนชุดเดียวกับทั้งระบบ');
+        $this->assertStringNotContainsString("alert(", $html, 'ไม่ใช้ alert ของเบราว์เซอร์');
+        $this->assertStringContainsString('aria-label="ลบ เครื่องทดสอบ"', $html, 'ปุ่มไอคอนมีชื่อให้โปรแกรมอ่านจอ');
+
+        $super = $this->makeUser(['user', 'admin', 'superadmin', 'SV']);
+        $this->actingAs($super)->get('/inventorys_index')->assertSee('นำเข้าไฟล์</a>', false);
+    }
 }

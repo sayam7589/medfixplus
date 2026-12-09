@@ -5,7 +5,6 @@
     <link rel="stylesheet" href="{{ asset('adminlte/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css') }}">
     <link rel="stylesheet" href="{{ asset('adminlte/plugins/datatables-responsive/css/responsive.bootstrap4.min.css') }}">
     <link rel="stylesheet" href="{{ asset('adminlte/plugins/datatables-buttons/css/buttons.bootstrap4.min.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
     .content {
         display: none;
@@ -46,9 +45,17 @@
 
     <section class="content">
         <div class="col-12">
-            <div class="card-primary">
-                <div class="card-header">
+            {{-- 2.10.0: เดิมขาดคลาส card (ไม่มีพื้นการ์ด) · หัวการ์ดมีจำนวนรายการ + ปุ่มหลักของหน้า --}}
+            <div class="card card-primary">
+                <div class="card-header mf-card-head">
                     <h3 class="card-title">ข้อมูลสินทรัพย์</h3>
+                    <span class="mf-total">{{ number_format($inventory->count()) }} รายการในหน่วยของคุณ</span>
+                    <div class="mf-head-actions">
+                        @role('superadmin')
+                            <a href="{{ route('inventory_import.index') }}" class="btn btn-default btn-sm"><i class="fas fa-file-import" aria-hidden="true"></i> นำเข้าไฟล์</a>
+                        @endrole
+                        <a href="{{ route('inventorys.create') }}" class="btn btn-primary btn-sm"><i class="fas fa-plus" aria-hidden="true"></i> เพิ่มบัญชีสินทรัพย์</a>
+                    </div>
                 </div>
                 <!-- /.card-header -->
                 <div class="card-body">
@@ -90,7 +97,7 @@
                                 <th>กลุ่มสินทรัพย์</th>
                                 <th>เครือข่ายที่ใช้</th>
                                 <th>ประเภทการใช้งาน</th>
-                                <th>เพิ่มเติม</th>
+                                <th>จัดการ</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -105,10 +112,11 @@
                                     data-status="{{ $statusText }}" data-network="{{ $ext?->inv_network }}" data-usage="{{ $ext?->inv_usage_type }}">
                                     <td><input type="checkbox" class="row-select" value="{{ $invs->id }}" aria-label="เลือก {{ $invs->inv_name }}"></td>
                                     <td>{{ $loop->iteration }}</td>
-                                    <td>{{ $ext ? $ext->type_label : $invs->type_name }}</td>
-                                    <td>{{ $invs->inv_name }}</td>
-                                    <td>{{ $invs->inv_mac_address }}</td>
-                                    <td>{{ $invs->inv_rtaf_serial }}</td>
+                                    <td class="mf-type">{{ $ext ? $ext->type_label : $invs->type_name }}</td>
+                                    <td class="mf-nowrap">{{ $invs->inv_name }}</td>
+                                    {{-- MAC หลายค่าคั่นด้วย / → ตัดบรรทัดที่ / เท่านั้น ไม่ตัดกลางค่า --}}
+                                    <td class="mf-code">{!! collect(explode('/', (string) $invs->inv_mac_address))->map(fn ($m) => '<span class="text-nowrap">' . e($m) . '</span>')->implode('/<wbr>') !!}</td>
+                                    <td class="mf-code text-nowrap">{{ $invs->inv_rtaf_serial }}</td>
                                     <td>{{ $invs->gong }}</td>
                                     <td>{{ $invs->panag }}</td>
                                     <td>{{ $holder }}</td>
@@ -139,9 +147,11 @@
                                     <td>{{ $ext?->inv_network }}</td>
                                     <td>{{ $ext?->inv_usage_type }}</td>
                                     <td>
-                                        <a href="{{ route('inventorys.edit', $invs->id) }}" class="btn btn-warning btn-sm">ตรวจสอบ/แก้ไข</a>
-                                        <a href="{{ route('inventorys.qr', $invs->id) }}" class="btn btn-primary btn-sm" target="_blank">QR</a>
-                                        <a href="{{ route('inventorys.destroy', $invs->id) }}" class="btn btn-danger btn-sm delete-btn" data-confirm-delete="true">ลบ</a>
+                                        <div class="mf-row-actions">
+                                            <a href="{{ route('inventorys.edit', $invs->id) }}" class="btn btn-warning btn-sm">ตรวจสอบ/แก้ไข</a>
+                                            <a href="{{ route('inventorys.qr', $invs->id) }}" class="btn btn-primary btn-sm" target="_blank" title="QR ของ {{ $invs->inv_name }}" aria-label="QR ของ {{ $invs->inv_name }}"><i class="fas fa-qrcode" aria-hidden="true"></i></a>
+                                            <a href="{{ route('inventorys.destroy', $invs->id) }}" class="btn btn-danger btn-sm delete-btn" data-confirm-delete="true" title="ลบ {{ $invs->inv_name }}" aria-label="ลบ {{ $invs->inv_name }}"><i class="fas fa-trash-alt" aria-hidden="true"></i></a>
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach
@@ -150,7 +160,6 @@
                 </div>
                 <!-- /.card-body -->
             </div>
-        <button id="sendSelected" class="btn btn-success  mb-3 btn-lg-print"><i class="fas fa-print" target="_blank"></i> พิมพ์ QR ที่เลือก</button>
             <!-- /.card -->
         </div>
     </section>
@@ -203,26 +212,36 @@
         "searching": true,
         "pageLength": 10,
         "ordering": false,
-        "info": false,
+        "info": true,
         "autoWidth": false,
         "responsive": true,
         "processing": true,
         "stateSave": true,
         "deferRender":true,
         "deferLoading": 0,
+        // 2.10.0: ใช้ช่องค้นหาในแถบตัวกรองแทนช่องของ DataTables · ปุ่มส่งออกย้ายไปแถบผลลัพธ์
+        "dom": "<'row'<'col-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+        "language": {
+            "info": "แสดง _START_–_END_ จาก _TOTAL_ รายการ",
+            "infoFiltered": "",
+            "infoEmpty": "ไม่มีรายการ",
+            "zeroRecords": "ไม่พบสินทรัพย์ที่ตรงกับตัวกรอง <button type=\"button\" class=\"btn btn-link btn-sm p-0 align-baseline js-clear-all\">ล้างตัวกรองทั้งหมด</button>",
+            "emptyTable": "ยังไม่มีสินทรัพย์ในหน่วยของคุณ <a href=\"{{ route('inventorys.create') }}\">เพิ่มบัญชีสินทรัพย์</a>"
+        },
 
         // 0 เลือก · 1 ลำดับ · 2 ประเภท · 3 ชื่อเครื่อง · 4 MAC · 5 เลขครุภัณฑ์ · 6 หน่วยผู้ใช้ · 7 แผนก · 8 ผู้ถือครอง (แสดงบนจอ)
         // 9 สถานะ ... 33 ประเภทการใช้งาน (ซ่อนบนจอ แต่ส่งออก Excel ได้) · 34 ปุ่ม
+        // 2.10.0: จอแคบ (เช่น 1366) ให้คอลัมน์ที่สำคัญน้อยพับลงแถวย่อยก่อน — ปุ่มจัดการ/ช่องเลือก/ชื่อเครื่อง อยู่จนสุดท้าย
         "columns": [
-            { "visible": true },
-            { "visible": true },
-            { "visible": true },
-            { "visible": true },
-            { "visible": true },
-            { "visible": true },
-            { "visible": true },
-            { "visible": true },
-            { "visible": true },
+            { "visible": true, "responsivePriority": 1 },
+            { "visible": true, "responsivePriority": 9 },
+            { "visible": true, "responsivePriority": 3 },
+            { "visible": true, "responsivePriority": 2 },
+            { "visible": true, "responsivePriority": 8 },
+            { "visible": true, "responsivePriority": 4 },
+            { "visible": true, "responsivePriority": 6 },
+            { "visible": true, "responsivePriority": 7 },
+            { "visible": true, "responsivePriority": 5 },
             { "visible": false },
             { "visible": false },
             { "visible": false },
@@ -248,19 +267,21 @@
             { "visible": false },
             { "visible": false },
             { "visible": false },
-            { "visible": true }
+            { "visible": true, "responsivePriority": 1 }
         ],
     "buttons": [
     {
         extend: 'excel',
-        text: 'Export to Excel',
+        text: '<i class="far fa-file-excel" aria-hidden="true"></i> ส่งออก Excel',
+        className: 'btn-sm',
         exportOptions: {
             columns: ':not(:first-child):not(:last-child)' // Exclude the last column (actions)
         }
     },
     {
         extend: 'pdfHtml5',
-        text: 'Export to PDF',
+        text: '<i class="far fa-file-pdf" aria-hidden="true"></i> ส่งออก PDF',
+        className: 'btn-sm',
         orientation: 'landscape',
         pageSize: 'A4',
         title: '',
@@ -365,105 +386,187 @@
         }
     });
 
-    table.buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+    table.buttons().container().appendTo('#invExport');
 
-    // ====== ตัวกรองหลายช่อง (กลุ่ม → ประเภท, หน่วย → แผนก, สถานะ, เครือข่าย, การใช้งาน) ======
-    var $f = $('#invFilters select[data-filter]');
+    // ====== ตัวกรอง (2.10.0): แท็บกลุ่ม + ค้นหา + ตัวกรองหลัก/เพิ่มเติม + ป้ายตัวกรองที่ใช้อยู่ + ตัวเลขตามข้อมูลจริง ======
     var FILTER_KEY = 'medfix.inventory.filters';
+    var $selects = $('#invFilters select[data-filter]');
+    var $tabs = $('#fGroup .mf-seg-item');
+    var LABELS = { group: 'กลุ่ม', type: 'ประเภท', gong: 'หน่วย', panag: 'แผนก', status: 'สถานะ', network: 'เครือข่าย', usage: 'การใช้งาน' };
+    var ADVANCED = ['network', 'usage'];
+    var KEYS = Object.keys(LABELS);
+
+    // เก็บชื่อเดิมของตัวเลือก (ก่อนเติมจำนวนต่อท้าย)
+    $selects.find('option').each(function () { $(this).attr('data-label', $(this).text().trim()); });
+
+    // ข้อมูลของทุกแถว (รวมแถวที่อยู่หน้าอื่น) สำหรับนับจำนวน — ข้อความค้นหารวมคอลัมน์ที่ซ่อนด้วย เหมือนช่องค้นหาของตาราง
+    var rowsMeta = [];
+    table.rows().every(function () {
+        var d = this.data(), parts = $.map(Array.isArray(d) ? d : $.map(d, function (x) { return [x]; }), function (x) {
+            return x !== null && typeof x === 'object' ? (x.display || '') : x;
+        });
+        var tr = this.node(), text = $('<div>').html(parts.join(' ')).text().toLowerCase();
+        rowsMeta.push({ d: tr.dataset, text: text });
+    });
+
     function current() {
-        var v = {};
-        $f.each(function () { v[$(this).data('filter')] = this.value; });
+        var v = { group: String($tabs.filter('.is-active').data('value') ?? '') };
+        $selects.each(function () { v[$(this).data('filter')] = this.value; });
         return v;
+    }
+    function matches(d, v, except) {
+        for (var i = 0; i < KEYS.length; i++) {
+            var k = KEYS[i];
+            if (k !== except && v[k] && String(d[k] || '') !== v[k]) return false;
+        }
+        return true;
+    }
+    function textMatch(text, q) {
+        if (!q) return true;
+        return q.split(/\s+/).every(function (w) { return !w || text.indexOf(w) !== -1; });
     }
     $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
         if (settings.nTable.id !== 'example1') return true;
         var tr = settings.aoData[dataIndex].nTr;
-        if (!tr) return true;
-        var v = current();
-        return Object.keys(v).every(function (k) { return !v[k] || String(tr.dataset[k] || '') === v[k]; });
+        return !tr || matches(tr.dataset, current(), null);
     });
+
     // ตัวเลือกลูกตามตัวแม่: ประเภทตามกลุ่ม, แผนกตามหน่วย
     function cascade($child, parentVal, attr) {
         $child.find('option[value!=""]').each(function () {
             var ok = parentVal === '' || String($(this).data(attr)) === parentVal;
             $(this).prop('hidden', !ok).prop('disabled', !ok);
         });
-        // ซ่อนหัวกลุ่มที่ไม่เหลือตัวเลือก (เมื่อเลือกกลุ่มแล้ว)
         $child.find('optgroup').each(function () {
             $(this).prop('hidden', $(this).children('option:not([hidden])').length === 0);
         });
         if ($child.find('option:selected').prop('disabled')) $child.val('');
     }
+
+    // นับจำนวนต่อแท็บ/ตัวเลือก ตามตัวกรองช่องอื่น + คำค้นหา (เลือกแล้วได้กี่รายการ เห็นก่อนกด)
+    function refreshCounts(v) {
+        var q = ($('#fSearch').val() || '').trim().toLowerCase();
+        var pool = rowsMeta.filter(function (r) { return textMatch(r.text, q); });
+        function tally(key) {
+            var c = {}, all = 0;
+            pool.forEach(function (r) { if (matches(r.d, v, key)) { all++; var x = String(r.d[key] || ''); c[x] = (c[x] || 0) + 1; } });
+            c[''] = all;
+            return c;
+        }
+        var g = tally('group');
+        $tabs.each(function () { $(this).find('.mf-count').text((g[String($(this).data('value') ?? '')] || 0).toLocaleString()); });
+        $selects.each(function () {
+            var key = $(this).data('filter'), c = tally(key);
+            $(this).find('option[value!=""]').each(function () {
+                $(this).text($(this).attr('data-label') + ' (' + (c[this.value] || 0).toLocaleString() + ')');
+            });
+        });
+    }
+
+    function chipText(k, v) {
+        if (k === 'group') return $tabs.filter('[data-value="' + v[k] + '"]').clone().children().remove().end().text().trim();
+        return $selects.filter('[data-filter="' + k + '"]').find('option:selected').attr('data-label');
+    }
+    function renderChips(v) {
+        var $c = $('#fChips').empty();
+        KEYS.forEach(function (k) {
+            if (!v[k]) return;
+            var label = LABELS[k] + ': ' + chipText(k, v);
+            $('<span class="mf-chip">').text(label).append(
+                $('<button type="button">').attr({ 'data-key': k, 'aria-label': 'เอาตัวกรอง ' + label + ' ออก', title: 'เอาออก' })
+                    .html('<i class="fas fa-times" aria-hidden="true"></i>')
+            ).appendTo($c);
+        });
+        var q = ($('#fSearch').val() || '').trim();
+        if (q) {
+            $('<span class="mf-chip">').text('ค้นหา: ' + q).append(
+                $('<button type="button" data-key="search">').attr({ 'aria-label': 'ล้างคำค้นหา', title: 'เอาออก' }).html('<i class="fas fa-times" aria-hidden="true"></i>')
+            ).appendTo($c);
+        }
+        return $c.children().length;
+    }
+
+    function setGroup(val) {
+        $tabs.each(function () {
+            var on = String($(this).data('value') ?? '') === String(val);
+            $(this).toggleClass('is-active', on).attr('aria-pressed', on ? 'true' : 'false');
+        });
+    }
+
     function apply(save) {
-        cascade($('#fType'), $('#fGroup').val(), 'group');
+        cascade($('#fType'), current().group, 'group');
         cascade($('#fPanag'), $('#fGong').val(), 'gong');
+        var v = current();
         table.draw();
         var shown = table.rows({ search: 'applied' }).count(), total = table.rows().count();
-        var active = $f.filter(function () { return this.value; }).length;
-        $('#fSummary').text(active ? ('แสดง ' + shown.toLocaleString() + ' จาก ' + total.toLocaleString() + ' รายการ · ตัวกรอง ' + active + ' ช่อง') : '');
-        if (save) { try { localStorage.setItem(FILTER_KEY, JSON.stringify(current())); } catch (e) {} }
+        var chips = renderChips(v);
+        $('#fSummary').html(chips
+            ? 'พบ <b>' + shown.toLocaleString() + '</b> จาก ' + total.toLocaleString() + ' รายการ'
+            : 'ทั้งหมด <b>' + total.toLocaleString() + '</b> รายการ');
+        $('#fClear').prop('hidden', chips === 0);
+        $selects.each(function () { $(this).closest('.mf-field').toggleClass('is-set', !!this.value); });
+        var adv = ADVANCED.filter(function (k) { return v[k]; }).length;
+        $('#fMoreCount').text(adv).toggleClass('is-hidden', adv === 0);
+        refreshCounts(v);
+        if (save) { try { localStorage.setItem(FILTER_KEY, JSON.stringify(v)); } catch (e) {} }
     }
+
+    function toggleMore(open) {
+        $('#fMore').prop('hidden', !open);
+        $('#fMoreToggle').attr('aria-expanded', open ? 'true' : 'false');
+    }
+
+    // คืนค่าตัวกรองครั้งก่อน (เฉพาะค่าที่ยังมีอยู่ในตัวเลือก)
     try {
         var saved = JSON.parse(localStorage.getItem(FILTER_KEY) || '{}');
-        $f.each(function () { var k = $(this).data('filter'); if (saved[k] && $(this).find('option[value="' + CSS.escape(saved[k]) + '"]').length) this.value = saved[k]; });
+        if (saved.group && $tabs.filter('[data-value="' + CSS.escape(saved.group) + '"]').length) setGroup(saved.group);
+        $selects.each(function () { var k = $(this).data('filter'); if (saved[k] && $(this).find('option[value="' + CSS.escape(saved[k]) + '"]').length) this.value = saved[k]; });
+        if (ADVANCED.some(function (k) { return saved[k]; })) toggleMore(true);
     } catch (e) {}
-    $f.on('change', function () { apply(true); });
-    $('#fClear').on('click', function () { $f.val(''); table.search(''); apply(true); });
+    $('#fSearch').val(table.search());
+
+    $tabs.on('click', function () { setGroup($(this).data('value') ?? ''); apply(true); });
+    $selects.on('change', function () { apply(true); });
+    var searchTimer;
+    $('#fSearch').on('input search', function () {
+        var q = this.value;
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () { table.search(q); apply(false); }, 200);
+    });
+    $('#fMoreToggle').on('click', function () { toggleMore($('#fMore').prop('hidden')); });
+    $('#fChips').on('click', 'button[data-key]', function () {
+        var k = $(this).data('key');
+        if (k === 'search') { $('#fSearch').val(''); table.search(''); }
+        else if (k === 'group') setGroup('');
+        else $selects.filter('[data-filter="' + k + '"]').val('');
+        apply(true);
+    });
+    function clearAll() { setGroup(''); $selects.val(''); $('#fSearch').val(''); table.search(''); apply(true); }
+    $('#fClear').on('click', clearAll);
+    $('#example1').on('click', '.js-clear-all', clearAll);
     apply(false);
 
-    $('#sendSelected').on('click', function() {
-        var selected = [];
-        $('.row-select:checked').each(function() {
-            selected.push($(this).val());
-        });
+    // ====== เลือกหลายแถว → พิมพ์ QR (ปุ่มบอกจำนวนที่เลือก) ======
+    function refreshSelection() {
+        var n = $('.row-select:checked').length;
+        $('#sendSelected').prop('disabled', n === 0).attr('title', n ? 'พิมพ์ QR ' + n + ' รายการ' : 'ติ๊กเลือกแถวในตารางก่อน');
+        $('#selCount').text(n).toggleClass('is-hidden', n === 0);
+    }
+    $('#example1').on('change', '.row-select, #select-all', refreshSelection);
+    $('#select-all').on('click', refreshSelection);
 
-        if (selected.length > 0) {
-            // Send selected IDs to a route via AJAX
-            $.ajax({
-                url: '//medfix.site/inventorys/mulqr',
-                method: 'POST',
-                data: {
-                    _token: '{{ csrf_token() }}',
-                    ids: selected
-                },
-                success: function(response) {
-                    if (response.redirect_url) {
-                        window.location.href = response.redirect_url;
-                    } else {
-                        alert('An unexpected error occurred.');
-                    }
-                },
-                error: function(xhr) {
-                    alert('Error occurred: ' + xhr.status + ' ' + xhr.statusText + '\nResponse: ' + xhr.responseText + selected);
-                }
-            });
-        } else {
-            alert('กรุณาเลือกข้อมูลที่ต้องการ'); // "Please select data" in Thai
-        }
+    $('#sendSelected').on('click', function () {
+        var selected = $('.row-select:checked').map(function () { return this.value; }).get();
+        if (!selected.length) return;
+        // ไปหน้าพิมพ์ QR โดยตรง (หน้าปลายทางตรวจสิทธิ์ตามหน่วยเองอยู่แล้ว) · เดิมยิง AJAX ไปโดเมนตายตัว
+        window.open('{{ route('inventorys.mulqr') }}?ids=' + selected.join(','), '_blank');
     });
 
+    // ล้างการเลือกเมื่อเปลี่ยนหน้า/เรียง/ค้นหา (กันพิมพ์ QR แถวที่มองไม่เห็น)
     table.on('draw', function () {
-    // Clear checkboxes when the table is redrawn
-    $('input[type="checkbox"]').prop('checked', false);
+        $('#example1 input[type="checkbox"]').prop('checked', false);
+        refreshSelection();
     });
-
-    table.on('page.dt', function () {
-    // Clear checkboxes when the page is changed
-    $('input[type="checkbox"]').prop('checked', false);
-    });
-
-    table.on('order.dt', function () {
-    // Clear checkboxes when the table is sorted
-    $('input[type="checkbox"]').prop('checked', false);
-    });
-
-    table.on('search.dt', function () {
-    // Clear checkboxes when a search/filter is applied
-    $('input[type="checkbox"]').prop('checked', false);
-    });
-
-
-    // Handle send selected button click
 });
 
 </script>

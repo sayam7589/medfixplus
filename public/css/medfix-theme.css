@@ -465,7 +465,7 @@ label { color: var(--mf-text); font-weight: 500; }
     color: var(--mf-text-2) !important;
     font-size: .8rem;
     font-weight: 600;
-    letter-spacing: .5px;
+    letter-spacing: 0; /* 2.10.0: ตัวอักษรไทยไม่ถ่างระยะ (เดิม .5px ทำให้หัวตารางอ่านยาก) */
     white-space: nowrap;
     padding: .75rem 1rem;
     vertical-align: middle !important;
@@ -1072,3 +1072,204 @@ button:focus-visible,
 ::-webkit-scrollbar-thumb { background: #cdd8e0; border-radius: 8px; }
 ::-webkit-scrollbar-thumb:hover { background: #aabccA; }
 .sidebar::-webkit-scrollbar-thumb { background: #dde5eb; }
+
+
+/* ============================================================
+   หน้ารายการ: แถบตัวกรอง (mf-listbar) — 2.10.0
+   แท็บกลุ่มพร้อมจำนวน → ค้นหา + ตัวกรองหลัก (ที่เหลือพับเก็บ) → ผลลัพธ์ + ป้ายตัวกรอง + ปุ่มทำงานกับรายการ
+   ============================================================ */
+.mf-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.mf-card-head::after { display: none; }
+.mf-card-head .card-title { float: none; margin: 0; font-size: 1.1rem; }
+.mf-total { color: var(--mf-text-muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.mf-head-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: .5rem; }
+.mf-head-actions .btn { display: inline-flex; align-items: center; gap: .4rem; }
+/* AdminLTE ทำลิงก์ในหัวการ์ดสีเป็นตัวขาว → ปุ่มรองต้องคืนสีเอง */
+.card-header.mf-card-head a.btn-default { color: var(--mf-text-2); }
+.card-header.mf-card-head a.btn-default:hover { color: var(--mf-primary); border-color: var(--mf-primary); }
+
+/* ตัวเลขจำนวน (ใช้ในแท็บ ปุ่ม) */
+.mf-count {
+    display: inline-block;
+    min-width: 1.6rem;
+    padding: .05rem .45rem;
+    border-radius: 20px;
+    background: #eef2f6;
+    color: var(--mf-text-2);
+    font-size: .78rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.mf-count.is-hidden { display: none; }
+
+/* แท็บกลุ่มสินทรัพย์ */
+.mf-seg {
+    display: flex;
+    gap: .25rem;
+    margin: -.25rem 0 1rem;
+    border-bottom: 1px solid var(--mf-border);
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+.mf-seg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    flex: 0 0 auto;
+    margin-bottom: -1px;
+    padding: .55rem .9rem .6rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 8px 8px 0 0;
+    background: transparent;
+    color: var(--mf-text-2);
+    font-weight: 500;
+    line-height: 1.5;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+}
+.mf-seg-item:hover { color: var(--mf-primary); background: var(--mf-primary-50); }
+.mf-seg-item:focus-visible { outline: 2px solid var(--mf-primary); outline-offset: -2px; }
+.mf-seg-item.is-active { color: var(--mf-primary-dark); border-bottom-color: var(--mf-primary); font-weight: 600; }
+.mf-seg-item.is-active .mf-count { background: var(--mf-primary-100); color: var(--mf-primary-dark); }
+.mf-seg-item.is-legacy .mf-count { background: var(--mf-warning-100); color: var(--mf-warning); }
+
+/* แถบค้นหา + ตัวกรอง */
+.mf-filterbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .75rem;
+    padding: .9rem 1rem;
+    background: var(--mf-surface-2);
+    border: 1px solid var(--mf-border);
+    border-radius: var(--mf-radius-sm);
+}
+.mf-field { flex: 1 1 140px; min-width: 0; }
+.mf-field-search { flex: 2 1 200px; }
+.mf-field > label {
+    display: block;
+    margin-bottom: .3rem;
+    color: var(--mf-text-2);
+    font-size: .8rem;
+    font-weight: 500;
+    line-height: 1.5;
+}
+.mf-filterbar .form-control { height: 38px; padding-top: .35rem; padding-bottom: .35rem; font-size: .9rem; background-color: #fff; text-overflow: ellipsis; }
+.mf-field.is-set .form-control { border-color: var(--mf-primary); background-color: var(--mf-primary-50); color: var(--mf-primary-dark); }
+.mf-search { position: relative; }
+.mf-search .fa-search {
+    position: absolute;
+    top: 50%;
+    left: .85rem;
+    transform: translateY(-50%);
+    color: var(--mf-text-muted);
+    font-size: .85rem;
+    pointer-events: none;
+}
+.mf-search .form-control { padding-left: 2.2rem; }
+.mf-more-toggle {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    height: 38px;
+    font-size: .9rem;
+}
+.mf-more-toggle .fa-chevron-down { font-size: .7rem; transition: transform .2s ease; }
+.mf-more-toggle[aria-expanded="true"] .fa-chevron-down { transform: rotate(180deg); }
+.mf-more-toggle .mf-count { background: var(--mf-primary); color: #fff; }
+.mf-filter-more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    flex-basis: 100%;
+    padding-top: .75rem;
+    border-top: 1px dashed var(--mf-border);
+}
+.mf-filter-more[hidden] { display: none; }
+.mf-filter-more .mf-field { flex: 0 1 260px; }
+
+/* แถบผลลัพธ์ */
+.mf-resultbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .75rem;
+    margin: .9rem 0 .75rem;
+}
+.mf-result-count { color: var(--mf-text-2); font-size: .9rem; white-space: nowrap; }
+.mf-result-count b { color: var(--mf-text); font-variant-numeric: tabular-nums; }
+.mf-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.mf-chips:empty { display: none; }
+.mf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .2rem;
+    max-width: 100%;
+    padding: .15rem .2rem .15rem .7rem;
+    border: 1px solid var(--mf-primary-100);
+    border-radius: 20px;
+    background: var(--mf-primary-50);
+    color: var(--mf-primary-dark);
+    font-size: .82rem;
+    line-height: 1.5;
+}
+.mf-chip button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: .7rem;
+    cursor: pointer;
+}
+.mf-chip button:hover { background: var(--mf-primary-100); }
+.mf-clear { padding: 0; font-size: .85rem; }
+.mf-result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-left: auto; }
+.mf-result-actions .dt-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.mf-result-actions .dt-buttons .btn { margin: 0; }
+.mf-btn-soft {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    border: 1px solid var(--mf-border);
+    border-radius: 50rem;
+    background: #fff;
+    color: var(--mf-primary-600);
+    font-size: .85rem;
+    font-weight: 500;
+    padding: .35rem 1rem;
+}
+.mf-btn-soft:hover:not(:disabled) { background: var(--mf-primary); border-color: var(--mf-primary); color: #fff; }
+.mf-btn-soft:hover:not(:disabled) .mf-count { background: #fff; }
+.mf-btn-soft:disabled { opacity: .55; cursor: not-allowed; }
+.mf-btn-soft .mf-count { background: var(--mf-primary-100); color: var(--mf-primary-dark); }
+
+/* ตารางในหน้ารายการ */
+.table td.mf-nowrap { white-space: nowrap; }
+.table td.mf-code { font-variant-numeric: tabular-nums; }
+.mf-row-actions { display: inline-flex; align-items: center; gap: 4px; }
+.table td .mf-row-actions .btn + .btn { margin-left: 0; }
+.table td.dataTables_empty .btn-link { font-size: inherit; }
+
+@media (max-width: 767.98px) {
+    .mf-head-actions { margin-left: 0; width: 100%; }
+    .mf-head-actions .btn { flex: 1 1 auto; justify-content: center; }
+    .mf-filterbar { padding: .75rem; }
+    .mf-field { flex: 1 1 130px; }
+    .mf-field-search { flex-basis: 100%; }
+    .mf-more-toggle { flex: 1 1 100%; justify-content: center; }
+    .mf-filter-more .mf-field { flex: 1 1 130px; }
+    .mf-result-actions { margin-left: 0; width: 100%; }
+}
+/* ชื่อประเภทยาว ไม่บีบจนเหลือคำละบรรทัด */
+.table td.mf-type { min-width: 11rem; }
