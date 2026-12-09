@@ -361,7 +361,7 @@ class SurveyImportTest extends TestCase
         $this->assertSame($active, $types, 'รายการประเภทในแม่แบบต้องตรงกับประเภทที่เปิดใช้ (สร้างแม่แบบใหม่ด้วย build_import_template.py)');
     }
 
-    public function test_upload_page_explains_format_and_menu_sits_at_bottom(): void
+    public function test_upload_page_explains_format_and_is_reached_from_the_asset_list(): void
     {
         $html = $this->actingAs($this->sa)->get('/inventory_import')->assertOk()->getContent();
         $this->assertStringContainsString('<h1>นำเข้าไฟล์</h1>', $html);
@@ -369,11 +369,9 @@ class SurveyImportTest extends TestCase
         $this->assertStringContainsString('<span class="imp-chip">Serial number</span>', $html);
         $this->assertStringContainsString(route('inventory_import.template'), $html);
 
-        // เมนู: หัวข้อ "นำเข้าข้อมูล" อยู่หลังเมนูอื่นทั้งหมด และก่อน "ออกจากระบบ"
-        $posHeader = strpos($html, '<li class="nav-header">นำเข้าข้อมูล</li>');
-        $this->assertNotFalse($posHeader);
-        $this->assertGreaterThan(strpos($html, 'สิทธิ์การใช้งาน'), $posHeader);
-        $this->assertNotFalse(strpos($html, 'ออกจากระบบ', $posHeader), 'เมนูออกจากระบบในแถบซ้ายอยู่ถัดลงมา');
-        $this->assertSame(1, substr_count($html, 'href="' . route('inventory_import.index') . '"'), 'มีลิงก์เมนูเดียว ไม่ซ้ำ');
+        // 2.12.1: ไม่มีเมนูในแถบข้างแล้ว — เข้าจากปุ่มในหน้ารายการบัญชีสินทรัพย์ · breadcrumb พากลับหน้ารายการ
+        $this->assertStringNotContainsString('<li class="nav-header">นำเข้าข้อมูล</li>', $html);
+        $this->assertSame(0, substr_count($html, 'href="' . route('inventory_import.index') . '"'), 'ไม่มีลิงก์เมนูนำเข้าในแถบข้าง');
+        $this->assertStringContainsString('<a href="/inventorys_index">รายการบัญชีสินทรัพย์</a>', $html);
     }
 }

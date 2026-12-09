@@ -39,7 +39,7 @@
         </x-slot:crumbs>
         <x-slot:sub>ครุภัณฑ์คอมพิวเตอร์และอุปกรณ์{{ $scopeText }} ทั้งหมด {{ number_format($stats['total']) }}&nbsp;รายการ</x-slot:sub>
         <x-slot:actions>
-            <a href="{{ route('inventorys.create') }}" class="btn btn-primary"><i class="fas fa-plus" aria-hidden="true"></i> เพิ่มบัญชีสินทรัพย์</a>
+            {{-- 2.12.1: ปุ่มเพิ่มบัญชีสินทรัพย์ออก (มีในเมนูแถบข้างแล้ว) · นำเข้าไฟล์อยู่ที่นี่ที่เดียว --}}
             @role('superadmin')
                 <a href="{{ route('inventory_import.index') }}" class="btn btn-default"><i class="fas fa-file-import" aria-hidden="true"></i> นำเข้าไฟล์</a>
             @endrole

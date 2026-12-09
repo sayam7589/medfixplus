@@ -170,7 +170,8 @@ class InventoryListAndChartTest extends TestCase
         $this->assertStringContainsString('id="fSearch"', $html);
         $this->assertSame(5, substr_count($this->between($html, 'id="fGroup"', 'mf-filterbar'), 'class="mf-seg-item'), 'ทั้งหมด + 3 กลุ่ม + ยังไม่จัดกลุ่ม');
         $this->assertStringContainsString('>ทุกประเภท</option>', $html);
-        $this->assertStringContainsString('เพิ่มบัญชีสินทรัพย์</a>', $html);
+        $this->assertStringNotContainsString('class="btn btn-primary"><i class="fas fa-plus" aria-hidden="true"></i> เพิ่มบัญชีสินทรัพย์</a>', $html, '2.12.1: ปุ่มเพิ่มในหัวหน้าเอาออก (ใช้เมนูแถบข้าง)');
+        $this->assertStringContainsString('<p>เพิ่มบัญชีสินทรัพย์</p>', $html, 'เมนูแถบข้างยังอยู่');
         $this->assertStringNotContainsString('inventory_import', $html, 'admin ไม่เห็นปุ่มนำเข้าไฟล์ (superadmin เท่านั้น)');
         $this->assertStringNotContainsString('medfix.site', $html, 'ไม่ยิงโดเมนตายตัว');
         $this->assertStringNotContainsString('font-awesome/6.0.0-beta3', $html, 'ใช้ไอคอนชุดเดียวกับทั้งระบบ');
@@ -189,6 +190,9 @@ class InventoryListAndChartTest extends TestCase
         $this->assertStringContainsString('data-export="เครื่องทดสอบ"', $html);
 
         $super = $this->makeUser(['user', 'admin', 'superadmin', 'SV']);
-        $this->actingAs($super)->get('/inventorys_index')->assertSee('นำเข้าไฟล์</a>', false);
+        $superHtml = $this->actingAs($super)->get('/inventorys_index')->getContent();
+        $this->assertSame(1, substr_count($superHtml, 'href="' . route('inventory_import.index') . '"'), 'นำเข้าไฟล์มีที่เดียว: ปุ่มในหน้ารายการ (ไม่มีในแถบข้าง)');
+        $this->assertStringNotContainsString('<li class="nav-header">นำเข้าข้อมูล</li>', $superHtml);
+        $this->assertStringContainsString('นำเข้าไฟล์</a>', $superHtml);
     }
 }

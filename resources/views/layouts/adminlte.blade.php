@@ -277,16 +277,7 @@
                             </a>
                         </li>
                         @endrole
-                        {{-- นำเข้าข้อมูล: แยกเป็นหัวข้อของตัวเอง ไว้ล่างสุดก่อนออกจากระบบ (superadmin เท่านั้น) --}}
-                        @role('superadmin')
-                        <li class="nav-header">นำเข้าข้อมูล</li>
-                        <li class="nav-item">
-                            <a href="{{ route('inventory_import.index') }}" class="nav-link {{ request()->routeIs('inventory_import.*') ? 'active' : '' }}">
-                                <i class="nav-icon fas fa-file-import"></i>
-                                <p>นำเข้าไฟล์</p>
-                            </a>
-                        </li>
-                        @endrole
+                        {{-- 2.12.1: เอาเมนู "นำเข้าไฟล์" ออกจากแถบข้าง (พี่สั่ง) — เข้าได้จากปุ่มในหน้ารายการบัญชีสินทรัพย์ (superadmin) --}}
                         <li class="nav-header">อื่น ๆ</li>
                         <li class="nav-item mf-logout">
                             {{-- ฟอร์ม logout ใช้ร่วมกับ dropdown ใน navbar ด้านบน · 2.11.1: กดแล้วถามยืนยันด้วย SweetAlert ก่อนออก --}}

@@ -15,6 +15,7 @@
             <x-slot:title>นำเข้าไฟล์</x-slot:title>
             <x-slot:crumbs>
                 <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                <li class="breadcrumb-item"><a href="/inventorys_index">รายการบัญชีสินทรัพย์</a></li>
                 <li class="breadcrumb-item active">นำเข้าไฟล์</li>
             </x-slot:crumbs>
             <x-slot:sub>นำข้อมูลจาก <strong>แบบฟอร์มสำรวจเครื่องคอมพิวเตอร์</strong> เข้าบัญชีสินทรัพย์ — ตรวจตัวอย่างได้ก่อนบันทึกจริงทุกครั้ง</x-slot:sub>
