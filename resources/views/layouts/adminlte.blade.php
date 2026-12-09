@@ -79,8 +79,7 @@
                             @endauth
                         </span>
                         <div class="dropdown-divider"></div>
-                        <a href="#" class="dropdown-item text-danger"
-                            onclick="document.getElementById('signout').submit(); return false;">
+                        <a href="#" class="dropdown-item text-danger" role="button" data-logout>
                             <i class="fas fa-sign-out-alt mr-2"></i>ออกจากระบบ
                         </a>
                     </div>
@@ -288,13 +287,12 @@
                         </li>
                         @endrole
                         <li class="nav-header">อื่น ๆ</li>
-                        <li class="nav-item">
-                            {{-- ฟอร์ม logout ใช้ร่วมกับ dropdown ใน navbar ด้านบน --}}
+                        <li class="nav-item mf-logout">
+                            {{-- ฟอร์ม logout ใช้ร่วมกับ dropdown ใน navbar ด้านบน · 2.11.1: กดแล้วถามยืนยันด้วย SweetAlert ก่อนออก --}}
                             <form name="signout" id="signout" method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <input type="hidden" name="user_id" value="{{ auth()->user()->id }}">
-                                <a href="#" class="nav-link"
-                                    onclick="document.getElementById('signout').submit()">
+                                <a href="#" class="nav-link" role="button" data-logout>
                                     <i class="nav-icon fas fa-sign-out-alt"></i>
                                     <p>
                                         ออกจากระบบ
@@ -381,6 +379,35 @@
     </script>
 
     <script>
+        // 2.11.1: ออกจากระบบต้องถามยืนยันก่อน (SweetAlert) · หน้าไหนยังไม่ได้โหลด SweetAlert จะโหลดให้ตอนกด
+        // (sweetalert::alert โหลดสคริปต์เฉพาะหน้าที่มีแจ้งเตือน/ปุ่มลบ เดิมเลยไม่มี Swal ในบางหน้า)
+        function mfWithSwal(cb) {
+            if (window.Swal) return cb();
+            var s = document.createElement('script');
+            s.src = @json(asset_v('vendor/sweetalert/sweetalert.all.js'));
+            s.onload = function () { cb(); };
+            s.onerror = function () { cb(); };
+            document.head.appendChild(s);
+        }
+        $(document).on('click', '[data-logout]', function (e) {
+            e.preventDefault();
+            var form = document.getElementById('signout');
+            mfWithSwal(function () {
+                if (!window.Swal) { if (window.confirm('ต้องการออกจากระบบใช่หรือไม่?')) form.submit(); return; }
+                Swal.fire({
+                    icon: 'question',
+                    title: 'ออกจากระบบ?',
+                    text: 'เมื่อต้องการใช้งานต่อ ต้องเข้าสู่ระบบใหม่อีกครั้ง',
+                    showCancelButton: true,
+                    confirmButtonText: 'ออกจากระบบ',
+                    cancelButtonText: 'ยกเลิก',
+                    reverseButtons: true,
+                    focusCancel: true,
+                    customClass: { confirmButton: 'mf-swal-danger' }
+                }).then(function (r) { if (r.isConfirmed) form.submit(); });
+            });
+        });
+
         // 2.11.0: การ์ดสรุป (x-stat search=...) → ค้นในตาราง DataTables ตัวแรกของหน้า แล้วเลื่อนลงไปที่ตาราง
         $(document).on('click', '[data-kpi-search]', function () {
             if (!$.fn.dataTable) return;

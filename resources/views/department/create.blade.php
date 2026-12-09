@@ -28,7 +28,7 @@
                     <x-stat label="กอง" :value="$unitStats['gongs']" icon="sitemap" tone="primary" />
                     <x-stat label="หน่วยทั้งหมด" :value="$unitStats['total']" sub="กอง/แผนกที่ลงทะเบียน" icon="building" tone="info" />
                     <x-stat label="หน่วยที่มีสินทรัพย์" :value="$unitStats['with_assets']" icon="boxes" tone="success" />
-                    <x-stat label="หน่วยที่มีผู้ใช้" :value="$unitStats['with_users']" sub="มีผู้ใช้ได้รับสิทธิ์หน่วยนี้" icon="users" tone="warning" />
+                    <x-stat label="หน่วยที่มีผู้ใช้" :value="$unitStats['with_users']" sub="มีผู้ใช้ทั่วไป/admin ได้รับสิทธิ์ (ไม่นับ superadmin)" icon="users" tone="warning" />
                 </div>
             </div>
             <!-- Default box -->

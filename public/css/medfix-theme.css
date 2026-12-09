@@ -1387,3 +1387,12 @@ button.mf-kpi-link:focus-visible { outline: 2px solid var(--mf-primary); outline
     .mf-kpi { padding: .85rem .9rem .5rem; }
     .mf-kpi-top .mf-kpi-icon { display: none; }
 }
+
+/* ---------- ออกจากระบบ: สีแดงชัด + ปุ่มยืนยันสีแดง — 2.11.1 ---------- */
+/* เดิมลิงก์อยู่ใน <form> เลยไม่โดนกฎ .nav-item > .nav-link ของธีม → ได้สีเทาอ่อนของ AdminLTE */
+.nav-sidebar .mf-logout .nav-link { color: var(--mf-danger) !important; font-weight: 500; }
+.nav-sidebar .mf-logout .nav-link .nav-icon { color: inherit; }
+.nav-sidebar .mf-logout .nav-link:hover,
+.nav-sidebar .mf-logout .nav-link:focus-visible { background: var(--mf-danger-100); color: #b32424 !important; }
+.swal2-styled.swal2-confirm.mf-swal-danger { background-color: var(--mf-danger) !important; }
+.swal2-styled.swal2-confirm.mf-swal-danger:hover { background-color: #b32424 !important; }

@@ -137,8 +137,8 @@ class PageHeroTest extends TestCase
         $this->assertSame(['2', '1', '4', '1'], $this->kpis($get('/projects_index', $this->admin)), 'นับสินทรัพย์เฉพาะหน่วยตัวเอง');
         // ยี่ห้อ: ยี่ห้อตั้งต้นจาก migration 1 + Dell + HP = 3 · ใช้ 1 (Dell) · ไม่ใช้ 2 · ใช้มากสุด Dell
         $this->assertSame(['3', '1', '2', 'Dell'], $this->kpis($get('/inventory_brands_create')));
-        // หน่วย: 2 กอง 2 หน่วย มีสินทรัพย์ 2 มีผู้ใช้ 2
-        $this->assertSame(['2', '2', '2', '2'], $this->kpis($get('/department.create')));
+        // หน่วย: 2 กอง 2 หน่วย มีสินทรัพย์ 2 · มีผู้ใช้ 1 (admin SV) — superadmin ถือ SV+KB แต่ไม่นับ (2.11.1)
+        $this->assertSame(['2', '2', '2', '1'], $this->kpis($get('/department.create')));
         // ผู้ใช้: 3 คน superadmin 1 admin 1 ยังไม่ผูกหน่วย 1
         $this->assertSame(['3', '1', '1', '1'], $this->kpis($get('/users/permission')));
         // ผังเครือข่าย: 1 ผัง 1 หน่วย PDF 1 / รูป 0
@@ -155,5 +155,16 @@ class PageHeroTest extends TestCase
         $this->assertMatchesRegularExpression('/data-kpi-search="ส่งกลับหน่วย\|ชำรุด"\s+data-kpi-col="5"\s+data-kpi-regex="1"/u', $html);
         $this->assertMatchesRegularExpression('/data-kpi-search=""\s*>/u', $html, 'การ์ดทั้งหมด = ล้างการค้น');
         $this->assertStringContainsString("\$(document).on('click', '[data-kpi-search]'", $html, 'ตัวจัดการกลางอยู่ใน layout');
+    }
+
+    /** 2.11.1: ออกจากระบบ (แถบข้าง + เมนูมุมขวา) ต้องถามยืนยันก่อน ไม่ submit ทันที และแถบข้างเป็นสีแดง */
+    public function test_logout_asks_for_confirmation(): void
+    {
+        $html = $this->actingAs($this->admin)->get('/dashboard')->assertOk()->getContent();
+        $this->assertSame(2, substr_count($html, 'role="button" data-logout>'), 'แถบข้าง + เมนูมุมขวา');
+        $this->assertStringContainsString('<li class="nav-item mf-logout">', $html);
+        $this->assertStringNotContainsString("getElementById('signout').submit()", $html, 'ไม่ส่งฟอร์มทันทีโดยไม่ถาม');
+        $this->assertStringContainsString("title: 'ออกจากระบบ?'", $html);
+        $this->assertStringContainsString('vendor\/sweetalert\/sweetalert.all.js', $html, 'โหลด SweetAlert ให้เองถ้าหน้านั้นยังไม่มี');
     }
 }

@@ -48,7 +48,10 @@ class DepartmentController extends Controller
 
         // 2.11.0: การ์ดสรุป — กอง / หน่วยทั้งหมด / หน่วยที่มีสินทรัพย์ / หน่วยที่มีผู้ใช้
         $withAssets = Inventory::whereNotNull('rec_organize')->distinct()->pluck('rec_organize');
-        $roleNames = \Spatie\Permission\Models\Role::whereHas('users')->pluck('name');
+        // 2.11.1: นับเฉพาะสิทธิ์ของผู้ใช้ที่ไม่ใช่ superadmin (บน production superadmin ถือสิทธิ์ทุกหน่วย → เดิมได้ 206/206 ไม่มีความหมาย)
+        $roleNames = \App\Models\User::with('roles')->get()
+            ->reject(fn ($u) => $u->roles->contains('name', 'superadmin'))
+            ->flatMap(fn ($u) => $u->roles->pluck('name'))->unique();
         $unitStats = [
             'gongs' => $departments->pluck('gong')->filter()->unique()->count(),
             'total' => $departments->count(),
