@@ -55,6 +55,12 @@ class AuthController extends Controller
 
         $cleanedUsername = $this->cleanUsername($request->username);
 
+        // 2.12.5: ชื่อ qa-test-* สงวนไว้ให้บัญชีทดสอบ — เข้าได้ทางสวมสิทธิ์ของ superadmin เท่านั้น
+        if (\App\Support\QaAccounts::isReservedUsername($cleanedUsername)) {
+            Log::notice('Login refused: reserved QA username', ['ip' => $request->ip(), 'username' => $cleanedUsername]);
+            return redirect()->route('login')->with('error', 'ชื่อผู้ใช้นี้สงวนไว้สำหรับทดสอบระบบ เข้าสู่ระบบโดยตรงไม่ได้');
+        }
+
         // ======================================================
         // BYPASS MODE — โหมดสำรองตอน API otp.rtaf.mi.th ล่ม
         //

@@ -154,6 +154,12 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('users/{user}/permission', [UserPermissionController::class, 'update'])->name('users.permissions.update')->middleware(['role:superadmin']);
 
 
+    ///////////////////// 2.12.5 สวมสิทธิ์บัญชีทดสอบ QA (superadmin → บัญชี qa-test-* เท่านั้น)
+    Route::post('/qa/impersonate/{user}', [\App\Http\Controllers\QaImpersonateController::class, 'start'])
+        ->name('qa.impersonate')->whereNumber('user')->middleware(['role:superadmin']);
+    Route::post('/qa/leave', [\App\Http\Controllers\QaImpersonateController::class, 'leave'])->name('qa.leave');
+
+
     ///////////////////// User not have Permission
     Route::get('/404notpermission', function () {
         return view('users.notpermission');

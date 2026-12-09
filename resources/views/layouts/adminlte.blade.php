@@ -43,6 +43,7 @@
 
     <!-- Alert -->
     @include('sweetalert::alert')
+    @include('partials.qa-banner')
     <!-- Site wrapper -->
     <div class="wrapper">
         <!-- Navbar -->
@@ -79,6 +80,7 @@
                                 {{ session()->get('user_lname') }}
                             @endauth
                         </span>
+                        @include('partials.qa-switcher')
                         <div class="dropdown-divider"></div>
                         <a href="#" class="dropdown-item text-danger" role="button" data-logout>
                             <i class="fas fa-sign-out-alt mr-2"></i>ออกจากระบบ

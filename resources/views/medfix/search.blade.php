@@ -47,6 +47,7 @@
 <body>
     <!-- Alert -->
     @include('sweetalert::alert')
+    @include('partials.qa-banner')
     <nav class="navbar navbar-expand-lg navbar-light mf-qr-navbar">
         <a class="navbar-brand d-flex align-items-center" href="#"><span class="brand-icon"><i class="fas fa-briefcase-medical"></i></span>MED<b>FIX+</b></a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
