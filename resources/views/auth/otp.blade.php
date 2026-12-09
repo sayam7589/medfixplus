@@ -126,7 +126,7 @@
                     timer.textContent = 'หมดเวลา';
                     input.disabled = true;
                     lock('หมดเวลา');
-                    setTimeout(function () { window.location.href = @json(route('login')); }, 1800);
+                    setTimeout(function () { window.location.href = @json(route('login', [], false)); }, 1800);
                     return;
                 }
                 timer.textContent = format(left);

@@ -108,6 +108,10 @@ class PageHeroTest extends TestCase
             $this->assertLessThan(strpos($html, '<h1'), strpos($html, 'class="mf-page-hero'), "$name: ชื่อหน้า (h1 แรก) อยู่ในหัวหน้าแบบใหม่ ไม่เหลือหัวหน้าแบบเดิม");
             $this->assertStringContainsString('class="breadcrumb"', $html, "$name: มี breadcrumb");
             $this->assertStringNotContainsString('&amp;quot;', $html, "$name: ไม่มีอักขระหนีซ้อน");
+            // 2.12.1: URL ในสคริปต์ต้องไม่ผูก http://โดเมน — production ได้ http:// จาก route() และ Cloudflare แก้ให้เฉพาะลิงก์ใน HTML
+            preg_match_all('#<script\b[^>]*>(.*?)</script>#is', $html, $js);
+            $inline = preg_replace('#text: "' . preg_quote(url('/inventory'), '#') . '/\d+"#', '', implode("\n", $js[1])); // ข้อความใน QR ต้องเป็น URL เต็ม (สติกเกอร์ที่พิมพ์แล้ว)
+            $this->assertStringNotContainsString(rtrim(url('/'), '/') . '/', $inline, "$name: สคริปต์ใช้ URL แบบ relative");
             if ($art) {
                 $this->assertSame(1, substr_count($html, 'class="mf-page-hero-art" width="260" height="149"'), "$name: ภาพประกอบ 1 ภาพ ขนาดกำหนดในตัว");
             } else {

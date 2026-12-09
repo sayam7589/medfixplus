@@ -238,7 +238,7 @@
             "infoFiltered": "",
             "infoEmpty": "ไม่มีรายการ",
             "zeroRecords": "ไม่พบสินทรัพย์ที่ตรงกับตัวกรอง <button type=\"button\" class=\"btn btn-link btn-sm p-0 align-baseline js-clear-all\">ล้างตัวกรองทั้งหมด</button>",
-            "emptyTable": "ยังไม่มีสินทรัพย์ในหน่วยของคุณ <a href=\"{{ route('inventorys.create') }}\">เพิ่มบัญชีสินทรัพย์</a>"
+            "emptyTable": "ยังไม่มีสินทรัพย์ในหน่วยของคุณ <a href=\"{{ route('inventorys.create', [], false) }}\">เพิ่มบัญชีสินทรัพย์</a>"
         },
 
         // 0 เลือก · 1 ลำดับ · 2 ประเภท · 3 ชื่อเครื่อง · 4 MAC · 5 เลขครุภัณฑ์ · 6 หน่วยผู้ใช้ · 7 แผนก · 8 ผู้ถือครอง (แสดงบนจอ)
@@ -576,7 +576,8 @@
         // 2.12.1: เปิดแบบ noopener — หน้า QR สั่ง window.print() ทันที ถ้าแท็บใหม่ยังผูกกับหน้านี้ (window.opener)
         // Chrome จะรันสองแท็บในโปรเซสเดียว หน้าต่างพิมพ์เลยทำให้หน้ารายการค้าง กดตัวกรอง/ติ๊กเลือกไม่ได้
         var a = document.createElement('a');
-        a.href = '{{ route('inventorys.mulqr') }}?ids=' + selected.join(',');
+        // URL แบบ relative: route() บน production ได้ http:// (Cloudflare แก้เป็น https ให้เฉพาะลิงก์ใน HTML ไม่แก้ในสคริปต์)
+        a.href = '{{ route('inventorys.mulqr', [], false) }}?ids=' + selected.join(',');
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
         document.body.appendChild(a);

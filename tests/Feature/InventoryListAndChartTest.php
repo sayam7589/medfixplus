@@ -178,6 +178,7 @@ class InventoryListAndChartTest extends TestCase
         $this->assertStringNotContainsString("alert(", $html, 'ไม่ใช้ alert ของเบราว์เซอร์');
         // 2.12.1: หน้าพิมพ์ QR หลายรายการเปิดแบบ noopener (ไม่งั้นหน้าต่างพิมพ์ทำให้หน้ารายการค้าง)
         $this->assertStringContainsString("a.rel = 'noopener noreferrer';", $html);
+        $this->assertStringContainsString("a.href = '/inventorys/mulqr?ids=' +", $html, 'URL ในสคริปต์เป็น relative (production เคยได้ http://)');
         $this->assertStringNotContainsString("window.open('" . route('inventorys.mulqr'), $html);
         $this->assertStringContainsString('aria-label="ลบ เครื่องทดสอบ"', $html, 'ปุ่มไอคอนมีชื่อให้โปรแกรมอ่านจอ');
 
