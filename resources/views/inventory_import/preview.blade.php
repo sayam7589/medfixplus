@@ -31,6 +31,23 @@
 
         <section class="content">
             <div class="container-fluid">
+                {{-- 2.9.5: ผลทดลองนำเข้า / นำเข้าไม่สำเร็จ --}}
+                @if (session('importError'))
+                    <div class="alert alert-danger d-flex align-items-start" id="impError" role="alert">
+                        <i class="fas fa-times-circle mr-2 mt-1"></i>
+                        <div><strong>{{ session('importError') }}</strong>
+                            <div class="small">แจ้งทีมพร้อมข้อความนี้ได้เลย · ไฟล์ที่อัปโหลดยังอยู่ แก้แล้วกดทดลองใหม่ได้</div></div>
+                    </div>
+                @endif
+                @if (session('importCheck'))
+                    @php($chk = session('importCheck'))
+                    <div class="alert alert-success d-flex align-items-start" id="impCheckOk" role="status">
+                        <i class="fas fa-check-circle mr-2 mt-1"></i>
+                        <div><strong>ทดลองกับฐานข้อมูลจริงผ่าน (ยังไม่ได้บันทึกอะไร)</strong>
+                            <div class="small">อัปเดต {{ number_format($chk['updated']) }} · เพิ่มใหม่ {{ number_format($chk['created']) }}
+                                · ยี่ห้อใหม่ {{ number_format($chk['brands']) }} · โครงการใหม่ {{ number_format($chk['projects']) }} — กด "ยืนยันนำเข้า" เพื่อบันทึกจริง</div></div>
+                    </div>
+                @endif
                 @include('inventory_import._steps', ['step' => 2])
 
                 <div class="row">
@@ -163,7 +180,12 @@
                           data-update="{{ count($plan['update']) }}" data-create="{{ count($plan['create']) }}" data-skip="{{ count($plan['skip']) }}">
                         @csrf
                         <a href="{{ route('inventory_import.index') }}" class="btn btn-default mr-2">ยกเลิก</a>
-                        <button type="submit" class="btn btn-primary" @disabled(!$plan['update'] && !$plan['create'])>
+                        {{-- ทดลองกับฐานข้อมูลจริงแล้วยกเลิก — ใช้ตรวจก่อนนำเข้าจริง --}}
+                        <button type="submit" class="btn btn-outline-primary mr-2" id="impCheck" formaction="{{ route('inventory_import.check', $token) }}" formnovalidate
+                                @disabled(!$plan['update'] && !$plan['create'])>
+                            <i class="fas fa-vial mr-1"></i> ทดลองนำเข้า (ไม่บันทึก)
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="impSubmit" @disabled(!$plan['update'] && !$plan['create'])>
                             <i class="fas fa-file-import mr-1"></i> ยืนยันนำเข้า
                         </button>
                     </form>
@@ -182,12 +204,20 @@
     if (!f) return;
     var n = function (k) { return Number(f.dataset[k] || 0).toLocaleString('th-TH'); };
     var go = function () {
-        var b = f.querySelector('button[type=submit]');
+        var b = document.getElementById('impSubmit');
         b.disabled = true;
         b.innerHTML = '<span class="spinner-border mr-1" role="status" aria-hidden="true"></span> กำลังนำเข้า…';
         f.submit();
     };
     f.addEventListener('submit', function (e) {
+        // ปุ่มทดลองนำเข้า: ส่งไปหน้า check เลย ไม่ต้องยืนยัน
+        if (e.submitter && e.submitter.id === 'impCheck') {
+            e.submitter.disabled = true;
+            e.submitter.innerHTML = '<span class="spinner-border mr-1" role="status" aria-hidden="true"></span> กำลังทดลอง…';
+            var h = document.createElement('input'); h.type = 'hidden'; h.name = '_check'; h.value = '1'; f.appendChild(h);
+            f.action = e.submitter.getAttribute('formaction');
+            return;
+        }
         e.preventDefault();
         if (typeof Swal === 'undefined') { if (confirm('ยืนยันนำเข้า: อัปเดต ' + n('update') + ' · เพิ่มใหม่ ' + n('create') + ' รายการ?')) go(); return; }
         Swal.fire({

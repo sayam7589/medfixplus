@@ -293,6 +293,53 @@ class SurveyImportTest extends TestCase
         $this->assertSame('7021358450000', $inv->inv_rtaf_serial);
     }
 
+    private function templateWithOneRow(): UploadedFile
+    {
+        $src = resource_path(\App\Http\Controllers\InventoryImportController::TEMPLATE_FILE);
+        $path = tempnam(sys_get_temp_dir(), 'tpl') . '.xlsx';
+        copy($src, $path);
+        $zip = new ZipArchive();
+        $zip->open($path);
+        $xml = preg_replace('/(<c r="A5"[^>]*>)<is><t>[^<]*<\/t><\/is>/', '<c r="A5" t="inlineStr"><is><t>1</t></is>', $zip->getFromName('xl/worksheets/sheet1.xml'), 1);
+        $zip->addFromString('xl/worksheets/sheet1.xml', $xml);
+        $zip->close();
+
+        return new UploadedFile($path, 'medfix-import-template.xlsx', null, null, true);
+    }
+
+    /** 2.9.5: ทดลองนำเข้ากับฐานข้อมูลจริง → ได้ผลลัพธ์ แต่ไม่บันทึกอะไร · กดนำเข้าจริงต่อได้ */
+    public function test_dry_run_reports_counts_and_writes_nothing(): void
+    {
+        $token = $this->upload($this->templateWithOneRow());
+        $before = [Inventory::count(), DB::table('project')->count(), DB::table('inventory_brand')->count()];
+
+        $this->actingAs($this->sa)->post("/inventory_import/{$token}/check")
+            ->assertRedirect(route('inventory_import.preview', $token))
+            ->assertSessionHas('importCheck', fn ($r) => $r['created'] === 1 && $r['dry_run'] === true);
+        $this->assertSame($before, [Inventory::count(), DB::table('project')->count(), DB::table('inventory_brand')->count()]);
+        $this->actingAs($this->sa)->get("/inventory_import/{$token}")->assertOk()->assertSee('id="impCheck"', false);
+
+        $this->actingAs($this->sa)->post("/inventory_import/{$token}/apply")->assertRedirect(route('inventory_import.index'));
+        $this->assertSame($before[0] + 1, Inventory::count());
+    }
+
+    /** 2.9.5: ฐานข้อมูลปฏิเสธ → กลับหน้าตัวอย่างพร้อมเหตุผลภาษาไทย ไม่ใช่หน้า 500 และไม่โชว์ SQL */
+    public function test_database_error_on_apply_is_explained_not_500(): void
+    {
+        $token = $this->upload($this->templateWithOneRow());
+        $pdo = new \PDOException("SQLSTATE[HY000]: General error: 1364 Field 'inv_model' doesn't have a default value");
+        $pdo->errorInfo = ['HY000', 1364, "Field 'inv_model' doesn't have a default value"];
+        $boom = new \Illuminate\Database\QueryException('mysql', 'insert into `inventory` (...) values (secret)', [], $pdo);
+        $this->mock(\App\Support\Import\SurveyImportPlanner::class, function ($m) use ($boom) {
+            $m->shouldReceive('plan')->andReturn(['update' => [], 'create' => [['x']], 'skip' => [], 'not_in_file' => 0, 'rows' => 1]);
+            $m->shouldReceive('apply')->andThrow($boom);
+        });
+
+        $res = $this->actingAs($this->sa)->post("/inventory_import/{$token}/apply")->assertRedirect(route('inventory_import.preview', $token));
+        $res->assertSessionHas('importError', 'นำเข้าไม่สำเร็จ ระบบยกเลิกทั้งหมดแล้ว ข้อมูลเดิมไม่เปลี่ยน: ช่อง inv_model ในฐานข้อมูลห้ามว่าง');
+        $this->assertStringNotContainsString('secret', (string) session('importError'));
+    }
+
     /** แม่แบบต้องตรงกับระบบ: หัวตาราง = TEMPLATE_COLUMNS · dropdown ประเภท = ประเภทที่เปิดใช้ทั้งหมด */
     public function test_template_matches_system_columns_and_types(): void
     {

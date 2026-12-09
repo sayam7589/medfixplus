@@ -7,6 +7,7 @@ use App\Models\Prefix;
 use App\Support\Import\SpreadsheetReader;
 use App\Support\Import\SurveyImportPlanner;
 use App\Support\Import\SurveyNormalizer;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -160,13 +161,52 @@ class InventoryImportController extends Controller
         $data = $this->load($token);
         // คำนวณแผนใหม่จากข้อมูลปัจจุบันตอนกดยืนยัน (เผื่อมีคนแก้บัญชีสินทรัพย์ระหว่างดูตัวอย่าง)
         $plan = $planner->plan($data['rows'], $data['unit_map']);
-        $result = $planner->apply($plan);
+        try {
+            $result = $planner->apply($plan);
+        } catch (QueryException $e) {
+            // 2.9.5: ทั้งหมดอยู่ในทรานแซกชันเดียว → ยกเลิกแล้ว ข้อมูลไม่เปลี่ยน · แจ้งเหตุเป็นภาษาไทย แทนหน้า error 500
+            return $this->failed($token, $e, 'นำเข้าไม่สำเร็จ ระบบยกเลิกทั้งหมดแล้ว ข้อมูลเดิมไม่เปลี่ยน');
+        }
         Storage::disk('local')->delete($this->path($token));
 
         $summary = $result + ['skipped' => count($plan['skip']), 'not_in_file' => $plan['not_in_file'], 'rows' => $plan['rows']];
         Log::info('inventory.survey_import.applied', ['user_id' => Auth::id(), 'file' => $data['file_name']] + $summary);
 
         return redirect()->route('inventory_import.index')->with('importResult', $summary);
+    }
+
+    /**
+     * ทดลองนำเข้ากับฐานข้อมูลจริงแล้วยกเลิกทั้งหมด (2.9.5) — ตรวจกับโครงตารางจริงบน production ก่อนกดนำเข้า
+     * ไม่มีอะไรถูกบันทึก (ทรานแซกชัน rollback) · ไฟล์ที่อัปโหลดยังอยู่ให้กดนำเข้าจริงต่อได้
+     */
+    public function check(string $token, SurveyImportPlanner $planner)
+    {
+        $data = $this->load($token);
+        $plan = $planner->plan($data['rows'], $data['unit_map']);
+        try {
+            $result = $planner->apply($plan, true);
+        } catch (QueryException $e) {
+            return $this->failed($token, $e, 'ทดลองนำเข้าไม่ผ่าน (ยังไม่ได้บันทึกอะไร)');
+        }
+        Log::info('inventory.survey_import.dry_run', ['user_id' => Auth::id(), 'file' => $data['file_name']] + $result);
+
+        return redirect()->route('inventory_import.preview', $token)->with('importCheck', $result);
+    }
+
+    /** ข้อความผิดพลาดของฐานข้อมูลแบบย่อ (ไม่โชว์คำสั่ง SQL/ค่าในแถว) */
+    private function failed(string $token, QueryException $e, string $title)
+    {
+        $info = $e->errorInfo ?? [];
+        $reason = match ((int) ($info[1] ?? 0)) {
+            1364 => 'ช่อง ' . (preg_match("/Field '([^']+)'/", (string) ($info[2] ?? ''), $m) ? $m[1] : '?') . ' ในฐานข้อมูลห้ามว่าง',
+            1406 => 'ข้อมูลยาวเกินช่อง ' . (preg_match("/column '([^']+)'/", (string) ($info[2] ?? ''), $m) ? $m[1] : '?'),
+            1062 => 'ข้อมูลซ้ำกับรายการที่มีอยู่',
+            1452 => 'อ้างถึงข้อมูลที่ไม่มีอยู่ (เช่น หน่วย/ประเภท)',
+            default => 'ฐานข้อมูลปฏิเสธ (รหัส ' . ($info[1] ?? $e->getCode()) . ')',
+        };
+        Log::error('inventory.survey_import.failed', ['user_id' => Auth::id(), 'token' => $token, 'code' => $info[1] ?? null, 'message' => $info[2] ?? $e->getMessage()]);
+
+        return redirect()->route('inventory_import.preview', $token)->with('importError', $title . ': ' . $reason);
     }
 
     private function path(string $token): string

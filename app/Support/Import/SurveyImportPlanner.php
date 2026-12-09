@@ -280,7 +280,7 @@ class SurveyImportPlanner
      * ลงข้อมูลตามแผน (ทั้งหมดในทรานแซกชันเดียว — ผิดพลาดตรงไหน ยกเลิกทั้งหมด)
      * 2.9.4: เติมค่าให้คอลัมน์ที่ฐานข้อมูลจริงบังคับห้ามว่าง (เดิม error 1364 inv_model ตอนเพิ่มเครื่องใหม่)
      */
-    public function apply(array $plan): array
+    public function apply(array $plan, bool $dryRun = false): array
     {
         $relax = $this->needsRelaxedDates();
         $mode = $relax ? DB::selectOne('SELECT @@SESSION.sql_mode AS m')->m : null;
@@ -291,7 +291,9 @@ class SurveyImportPlanner
                 DB::statement('SET SESSION sql_mode = ?', [$relaxed]);
             }
 
-            return $this->applyRows($plan);
+            return $this->applyRows($plan, $dryRun);
+        } catch (ImportDryRunRollback $done) {
+            return $done->result + ['dry_run' => true];
         } finally {
             if ($relax) {
                 DB::statement('SET SESSION sql_mode = ?', [$mode]);
@@ -299,9 +301,9 @@ class SurveyImportPlanner
         }
     }
 
-    private function applyRows(array $plan): array
+    private function applyRows(array $plan, bool $dryRun = false): array
     {
-        return DB::transaction(function () use ($plan) {
+        return DB::transaction(function () use ($plan, $dryRun) {
             $brandIds = Inventory_brand::get(['id', 'brand_name'])->mapWithKeys(fn ($b) => [mb_strtolower(trim($b->brand_name)) => $b->id])->all();
             foreach ($plan['new_brands'] as $name) {
                 $brandIds[mb_strtolower($name)] ??= tap((new Inventory_brand())->forceFill($this->fillRequired('inventory_brand', ['brand_name' => $name])))->save()->id;
@@ -330,7 +332,22 @@ class SurveyImportPlanner
                 $created++;
             }
 
-            return ['updated' => $updated, 'created' => $created, 'brands' => count($plan['new_brands']), 'projects' => count($plan['new_projects'])];
+            $result = ['updated' => $updated, 'created' => $created, 'brands' => count($plan['new_brands']), 'projects' => count($plan['new_projects'])];
+            if ($dryRun) {
+                // ทดลองกับฐานข้อมูลจริงแล้วยกเลิกทั้งหมด (2.9.5) — โยนออกเพื่อให้ทรานแซกชัน rollback
+                throw new ImportDryRunRollback($result);
+            }
+
+            return $result;
         });
+    }
+}
+
+/** ใช้ยกเลิกทรานแซกชันตอน "ทดลองนำเข้า" พร้อมส่งผลลัพธ์ออกมา */
+class ImportDryRunRollback extends \RuntimeException
+{
+    public function __construct(public array $result)
+    {
+        parent::__construct('dry run');
     }
 }
