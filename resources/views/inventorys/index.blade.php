@@ -26,64 +26,26 @@
         </button>
     </div>
  @endif
-    {{-- 2.10.0: หัวหน้าแบบมีภาพประกอบ (ชีสะวาดใหม่ โทนธีม) + การ์ดสรุปที่กดแล้วกรองรายการได้ --}}
+    {{-- 2.10.0: หัวหน้าแบบมีภาพประกอบ + การ์ดสรุปที่กดแล้วกรองรายการได้ · 2.11.0: ใช้ x-page-hero ร่วมทั้งระบบ --}}
     @php
         $units = $filterUnits->keys();
         $scopeText = $units->count() === 0 ? 'ในหน่วยของคุณ' : ($units->count() <= 2 ? 'ของ' . $units->implode(' และ ') : 'ของ ' . $units->count() . ' หน่วยที่คุณดูแล');
         $pct = fn ($n) => $stats['total'] ? round($n * 100 / $stats['total']) : 0;
     @endphp
-    <section class="content-header mf-page-hero-wrap">
-        <div class="container-fluid">
-            <div class="mf-page-hero">
-                <div class="mf-page-hero-text">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
-                        <li class="breadcrumb-item active">รายการบัญชีสินทรัพย์</li>
-                    </ol>
-                    <h1>รายการบัญชีสินทรัพย์</h1>
-                    <p class="mf-page-hero-sub">ครุภัณฑ์คอมพิวเตอร์และอุปกรณ์{{ $scopeText }} ทั้งหมด {{ number_format($stats['total']) }}&nbsp;รายการ</p>
-                    <div class="mf-page-hero-actions">
-                        <a href="{{ route('inventorys.create') }}" class="btn btn-primary"><i class="fas fa-plus" aria-hidden="true"></i> เพิ่มบัญชีสินทรัพย์</a>
-                        @role('superadmin')
-                            <a href="{{ route('inventory_import.index') }}" class="btn btn-default"><i class="fas fa-file-import" aria-hidden="true"></i> นำเข้าไฟล์</a>
-                        @endrole
-                    </div>
-                </div>
-                {{-- width/height กันภาพขยายเต็มจอถ้า CSS ยังไม่โหลด --}}
-                <svg class="mf-page-hero-art" width="260" height="149" viewBox="0 0 280 160" aria-hidden="true" focusable="false">
-                    <ellipse cx="166" cy="96" rx="112" ry="60" fill="#e6f3f7"/>
-                    <circle cx="238" cy="34" r="22" fill="#d9f3ef"/>
-                    <circle cx="40" cy="58" r="5" fill="#14b8a6" opacity=".35"/>
-                    <circle cx="258" cy="128" r="4" fill="#0c7187" opacity=".3"/>
-                    <rect x="92" y="26" width="120" height="82" rx="10" fill="#fff" stroke="#0c7187" stroke-width="3"/>
-                    <rect x="102" y="36" width="100" height="58" rx="5" fill="#e6f3f7"/>
-                    <rect x="114" y="70" width="12" height="16" rx="3" fill="#14b8a6"/>
-                    <rect x="132" y="58" width="12" height="28" rx="3" fill="#0c7187"/>
-                    <rect x="150" y="64" width="12" height="22" rx="3" fill="#14b8a6"/>
-                    <rect x="168" y="48" width="12" height="38" rx="3" fill="#0a637b"/>
-                    <path d="M142 108h20l4 16h-28z" fill="#0a637b"/>
-                    <rect x="128" y="123" width="48" height="7" rx="3.5" fill="#085468"/>
-                    <rect x="38" y="80" width="66" height="44" rx="6" fill="#fff" stroke="#0c7187" stroke-width="3"/>
-                    <rect x="45" y="87" width="52" height="30" rx="3" fill="#d9f3ef"/>
-                    <path d="M54 104l8-8 7 6 12-12" fill="none" stroke="#0c7187" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                    <rect x="28" y="123" width="86" height="7" rx="3.5" fill="#0c7187"/>
-                    <g transform="rotate(8 230 100)">
-                        <rect x="206" y="70" width="48" height="60" rx="8" fill="#fff" stroke="#14b8a6" stroke-width="3"/>
-                        <circle cx="230" cy="80" r="3" fill="#14b8a6"/>
-                        <rect x="214" y="90" width="12" height="12" rx="2" fill="#085468"/>
-                        <rect x="234" y="90" width="12" height="12" rx="2" fill="#085468"/>
-                        <rect x="214" y="110" width="12" height="12" rx="2" fill="#085468"/>
-                        <rect x="236" y="112" width="4" height="4" fill="#085468"/>
-                        <rect x="242" y="118" width="4" height="4" fill="#085468"/>
-                        <rect x="236" y="120" width="4" height="4" fill="#085468"/>
-                        <rect x="242" y="110" width="4" height="4" fill="#085468"/>
-                    </g>
-                    <circle cx="212" cy="30" r="13" fill="#14b8a6"/>
-                    <path d="M206 30l4.5 4.5 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-            </div>
-        </div>
-    </section>
+    <x-page-hero art="assets">
+        <x-slot:title>รายการบัญชีสินทรัพย์</x-slot:title>
+        <x-slot:crumbs>
+            <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+            <li class="breadcrumb-item active">รายการบัญชีสินทรัพย์</li>
+        </x-slot:crumbs>
+        <x-slot:sub>ครุภัณฑ์คอมพิวเตอร์และอุปกรณ์{{ $scopeText }} ทั้งหมด {{ number_format($stats['total']) }}&nbsp;รายการ</x-slot:sub>
+        <x-slot:actions>
+            <a href="{{ route('inventorys.create') }}" class="btn btn-primary"><i class="fas fa-plus" aria-hidden="true"></i> เพิ่มบัญชีสินทรัพย์</a>
+            @role('superadmin')
+                <a href="{{ route('inventory_import.index') }}" class="btn btn-default"><i class="fas fa-file-import" aria-hidden="true"></i> นำเข้าไฟล์</a>
+            @endrole
+        </x-slot:actions>
+    </x-page-hero>
 
     <section class="content">
       <div class="container-fluid">

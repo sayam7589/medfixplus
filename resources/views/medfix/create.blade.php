@@ -4,22 +4,13 @@
 
 @section('content')
 <div class="content-wrapper">
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1>แจ้งซ่อม</h1>
-                </div>
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
-                        <li class="breadcrumb-item active">แจ้งซ่อม</li>
-                    </ol>
-                </div>
-            </div>
-        </div><!-- /.container-fluid -->
-    </section>
+    <x-page-hero icon="tools" :compact="true" subtitle="บันทึกอาการเสียของสินทรัพย์เพื่อส่งเป็นงานซ่อม">
+        <x-slot:title>แจ้งซ่อม</x-slot:title>
+        <x-slot:crumbs>
+            <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+            <li class="breadcrumb-item active">แจ้งซ่อม</li>
+        </x-slot:crumbs>
+    </x-page-hero>
 
     <!-- Main content -->
     <section class="content">

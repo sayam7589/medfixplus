@@ -12,25 +12,25 @@
 
 @section('content')
     <div class="content-wrapper">
-        <!-- Content Header (Page header) -->
-        <section class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6">
-                        <h1>หน่วยปฏิบัติงาน</h1>
-                    </div>
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
-                            <li class="breadcrumb-item active">หน่วยปฏิบัติงาน</li>
-                        </ol>
-                    </div>
-                </div>
-            </div><!-- /.container-fluid -->
-        </section>
+        <x-page-hero art="unit" subtitle="รายชื่อกองและแผนกที่ใช้ในระบบ ใช้กำหนดสิทธิ์ผู้ใช้และระบุหน่วยของสินทรัพย์">
+            <x-slot:title>หน่วยปฏิบัติงาน</x-slot:title>
+            <x-slot:crumbs>
+                <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                <li class="breadcrumb-item active">หน่วยปฏิบัติงาน</li>
+            </x-slot:crumbs>
+        </x-page-hero>
 
         <!-- Main content -->
         <section class="content">
+            {{-- 2.11.0: การ์ดสรุปจากข้อมูลจริง --}}
+            <div class="container-fluid">
+                <div class="row mf-kpi-row">
+                    <x-stat label="กอง" :value="$unitStats['gongs']" icon="sitemap" tone="primary" />
+                    <x-stat label="หน่วยทั้งหมด" :value="$unitStats['total']" sub="กอง/แผนกที่ลงทะเบียน" icon="building" tone="info" />
+                    <x-stat label="หน่วยที่มีสินทรัพย์" :value="$unitStats['with_assets']" icon="boxes" tone="success" />
+                    <x-stat label="หน่วยที่มีผู้ใช้" :value="$unitStats['with_users']" sub="มีผู้ใช้ได้รับสิทธิ์หน่วยนี้" icon="users" tone="warning" />
+                </div>
+            </div>
             <!-- Default box -->
             <div class="card">
                 <div class="card-body">
@@ -48,7 +48,7 @@
                                         <!-- Gong Dropdown -->
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="gong">กอง</label>
+                                                <label for="gong_select">กอง</label>
                                         
                                                 <!-- Select dropdown for predefined gong options -->
                                                 <select id="gong_select" name="gong" class="form-control" onchange="checkInputType()">
@@ -60,7 +60,7 @@
                                                 </select>
                                         
                                                 <!-- Input field for custom value -->
-                                                <input type="text" id="gong_input" class="form-control" name='gong' placeholder="โปรดระบุชื่อกอง" oninput="checkInputType()" style="display:none;">
+                                                <input type="text" id="gong_input" class="form-control" name='gong' placeholder="โปรดระบุชื่อกอง" aria-label="ชื่อกอง (ระบุเอง)" oninput="checkInputType()" style="display:none;">
                                         
                                             </div>
                                         </div>
@@ -146,7 +146,7 @@
                                                             </button>
                                                         </div>
                                                         <div class="modal-body">
-                                                            <label for="gong">กอง</label>
+                                                            <label for="gong_select">กอง</label>
                                                             <input type="text" name="gong" id="gong" class="form-control" value="{{ $department->gong }}">
                                                         </div>
                                                         <div class="modal-body">

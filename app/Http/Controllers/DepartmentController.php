@@ -46,7 +46,16 @@ class DepartmentController extends Controller
         $text = "คุณต้องการลบชื่อยี่ห้อนี้ใช่หรือไม่";
         confirmDelete($title, $text);
 
-        return view('department.create', compact('departments','gongs'));
+        // 2.11.0: การ์ดสรุป — กอง / หน่วยทั้งหมด / หน่วยที่มีสินทรัพย์ / หน่วยที่มีผู้ใช้
+        $withAssets = Inventory::whereNotNull('rec_organize')->distinct()->pluck('rec_organize');
+        $roleNames = \Spatie\Permission\Models\Role::whereHas('users')->pluck('name');
+        $unitStats = [
+            'gongs' => $departments->pluck('gong')->filter()->unique()->count(),
+            'total' => $departments->count(),
+            'with_assets' => $departments->whereIn('id', $withAssets)->count(),
+            'with_users' => $departments->whereIn('short_name', $roleNames)->count(),
+        ];
+        return view('department.create', compact('departments','gongs','unitStats'));
     }
 
     public function store(Request $request)

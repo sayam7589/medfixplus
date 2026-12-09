@@ -16,7 +16,17 @@ class SolvingController extends Controller
         $text = "คุณต้องการลบชื่อยี่ห้อนี้ใช่หรือไม่";
         confirmDelete($title, $text);
 
-        return view('problem.solving', compact('solvings'));
+        // 2.11.0: การ์ดสรุป — ถูกเลือกในงานซ่อมกี่ครั้ง และตัวที่ใช้บ่อยที่สุด
+        $used = DB::table('medfix')->whereNotNull('solving_id')->groupBy('solving_id')->pluck(DB::raw('count(*)'), 'solving_id');
+        $topId = $used->sortDesc()->keys()->first();
+        $optionStats = [
+            'total' => $solvings->count(),
+            'used' => $solvings->filter(fn ($x) => ($used[$x->id] ?? 0) > 0)->count(),
+            'times' => (int) $used->sum(),
+            'top_name' => $topId ? optional($solvings->firstWhere('id', $topId))->solving_title : null,
+            'top_count' => $topId ? (int) $used[$topId] : 0,
+        ];
+        return view('problem.solving', compact('solvings', 'optionStats'));
     }
 
     public function store(Request $request)

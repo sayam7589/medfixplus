@@ -4,19 +4,13 @@
 
 @section('content')
     <div class="content-wrapper">
-        <section class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6"><h1>{{ $diagram ? 'แก้ไขผังเครือข่าย' : 'เพิ่มผังเครือข่าย' }}</h1></div>
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="{{ route('network_diagrams.index') }}">ผังเครือข่าย</a></li>
-                            <li class="breadcrumb-item active">{{ $diagram ? 'แก้ไข' : 'เพิ่ม' }}</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-page-hero icon="project-diagram" :compact="true" subtitle="อัปโหลดผังเป็นรูปภาพ (JPG/PNG) หรือ PDF">
+            <x-slot:title>{{ $diagram ? 'แก้ไขผังเครือข่าย' : 'เพิ่มผังเครือข่าย' }}</x-slot:title>
+            <x-slot:crumbs>
+                <li class="breadcrumb-item"><a href="{{ route('network_diagrams.index') }}">ผังเครือข่าย</a></li>
+                <li class="breadcrumb-item active">{{ $diagram ? 'แก้ไข' : 'เพิ่ม' }}</li>
+            </x-slot:crumbs>
+        </x-page-hero>
 
         <section class="content">
             <div class="container-fluid">

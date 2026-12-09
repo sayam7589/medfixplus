@@ -13,22 +13,13 @@
         @csrf
         <!-- Content Wrapper. Contains page content -->
         <div class="content-wrapper">
-            <!-- Content Header (Page header) -->
-            <section class="content-header">
-                <div class="container-fluid">
-                    <div class="row mb-2">
-                        <div class="col-sm-6">
-                            <h1>เพิ่มบัญชีสินทรัพย์</h1>
-                        </div>
-                        <div class="col-sm-6">
-                            <ol class="breadcrumb float-sm-right">
-                                <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
-                                <li class="breadcrumb-item active">เพิ่มบัญชีสินทรัพย์</li>
-                            </ol>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <x-page-hero icon="plus" :compact="true" subtitle="กรอกข้อมูลเครื่องและผู้ถือครอง ช่องที่มีดอกจัน (*) ต้องกรอก">
+                <x-slot:title>เพิ่มบัญชีสินทรัพย์</x-slot:title>
+                <x-slot:crumbs>
+                    <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                    <li class="breadcrumb-item active">เพิ่มบัญชีสินทรัพย์</li>
+                </x-slot:crumbs>
+            </x-page-hero>
 
             <!-- Main content -->
             <section class="content">

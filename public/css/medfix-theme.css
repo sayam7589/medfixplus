@@ -1351,3 +1351,39 @@ button.mf-kpi-link:focus-visible { outline: 2px solid var(--mf-primary); outline
     .mf-page-hero-actions .btn { flex: 1 1 auto; justify-content: center; }
     .mf-kpi-value { font-size: 1.45rem; }
 }
+
+/* ---------- หัวหน้าแบบย่อ (หน้าฟอร์ม/หน้าย่อย) + ไอคอนหน้า — 2.11.0 ---------- */
+.mf-page-hero-icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: var(--mf-primary-50);
+    color: var(--mf-primary);
+    font-size: 1.25rem;
+}
+.mf-page-hero.is-compact { padding: .9rem 1.25rem; gap: 1rem; }
+.mf-page-hero.is-compact h1 { font-size: 1.3rem; }
+.mf-page-hero.is-compact .mf-page-hero-sub { margin-top: .4rem; font-size: .92rem; }
+.mf-page-hero.is-compact .mf-page-hero-actions { margin-top: .6rem; }
+.mf-page-hero-actions form { display: inline-flex; margin: 0; }
+@media (max-width: 767.98px) {
+    .mf-page-hero-icon { width: 42px; height: 42px; font-size: 1rem; border-radius: 12px; }
+}
+
+/* ---------- การ์ดสรุป (x-stat) — 2.11.0 ---------- */
+.mf-kpi.is-text .mf-kpi-value { font-size: 1.15rem; line-height: 1.5; padding-top: .35rem; overflow-wrap: anywhere; }
+.mf-kpi.is-active { border-color: var(--mf-primary); box-shadow: 0 0 0 3px var(--mf-primary-100), var(--mf-shadow); }
+.mf-kpi.is-active .mf-kpi-link { color: var(--mf-primary); }
+.mf-kpi-row > [class*="col-"] { display: flex; }
+.mf-kpi-row .mf-kpi { flex: 1 1 auto; }
+.mf-kpi-top > div { min-width: 0; }
+.mf-kpi-row .mf-kpi-top { flex: 1 1 auto; }
+@media (max-width: 575.98px) {
+    /* มือถือ: การ์ดสรุป 2 คอลัมน์แคบ → ซ่อนไอคอนให้ตัวหนังสือมีที่ */
+    .mf-kpi { padding: .85rem .9rem .5rem; }
+    .mf-kpi-top .mf-kpi-icon { display: none; }
+}

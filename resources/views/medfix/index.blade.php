@@ -12,25 +12,25 @@
 
 @section('content')
     <div class="content-wrapper">
-        <!-- Content Header (Page header) -->
-        <section class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6">
-                        <h1>รายการแจ้งซ่อม</h1>
-                    </div>
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
-                            <li class="breadcrumb-item active">รายการแจ้งซ่อม</li>
-                        </ol>
-                    </div>
-                </div>
-            </div><!-- /.container-fluid -->
-        </section>
+        <x-page-hero art="repair" subtitle="งานแจ้งซ่อมของหน่วยที่คุณดูแล ติดตามสถานะได้จากตารางด้านล่าง">
+            <x-slot:title>รายการแจ้งซ่อม</x-slot:title>
+            <x-slot:crumbs>
+                <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                <li class="breadcrumb-item active">รายการแจ้งซ่อม</li>
+            </x-slot:crumbs>
+        </x-page-hero>
 
         <!-- Main content -->
         <section class="content">
+            {{-- 2.11.0: การ์ดสรุปจากข้อมูลจริง --}}
+            <div class="container-fluid">
+                <div class="row mf-kpi-row">
+                    <x-stat label="งานแจ้งซ่อมทั้งหมด" :value="$repairStats['total']" sub="เดือนนี้ {{ number_format($repairStats['this_month']) }} งาน" icon="clipboard-list" tone="primary" search="" link="ดูทั้งหมด" />
+                    <x-stat label="อยู่ระหว่างดำเนินการ" :value="$repairStats['open']" sub="ยังซ่อมไม่เสร็จ" icon="hourglass-half" :tone="$repairStats['open'] ? 'warning' : 'success'" search="อยู่ระหว่างดำเนินการ" :search-col="5" link="ดูงานที่ค้าง" />
+                    <x-stat label="ซ่อมสำเร็จ" :value="$repairStats['done']" sub="{{ $repairStats['total'] ? round($repairStats['done'] * 100 / $repairStats['total']) : 0 }}% ของทั้งหมด" icon="check-circle" tone="success" search="ซ่อมสำเร็จ" :search-col="5" link="ดูงานที่ซ่อมสำเร็จ" />
+                    <x-stat label="ส่งกลับหน่วย / ชำรุด" :value="$repairStats['closed_other']" sub="ปิดงานโดยไม่ได้ซ่อม" icon="undo-alt" tone="muted" search="ส่งกลับหน่วย|ชำรุด" :search-col="5" :regex="true" link="ดูรายการ" />
+                </div>
+            </div>
 
 
             <!-- Default box -->

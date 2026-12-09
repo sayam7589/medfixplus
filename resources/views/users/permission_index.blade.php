@@ -12,25 +12,25 @@
 
 @section('content')
     <div class="content-wrapper">
-        <!-- Content Header (Page header) -->
-        <section class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6">
-                        <h1>สิทธิ์การใช้งาน</h1>
-                    </div>
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
-                            <li class="breadcrumb-item active">สิทธิ์การใช้งาน</li>
-                        </ol>
-                    </div>
-                </div>
-            </div><!-- /.container-fluid -->
-        </section>
+        <x-page-hero art="users" subtitle="กำหนดบทบาทและหน่วยที่ผู้ใช้แต่ละคนเข้าถึงได้">
+            <x-slot:title>สิทธิ์การใช้งาน</x-slot:title>
+            <x-slot:crumbs>
+                <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                <li class="breadcrumb-item active">สิทธิ์การใช้งาน</li>
+            </x-slot:crumbs>
+        </x-page-hero>
 
         <!-- Main content -->
         <section class="content">
+            {{-- 2.11.0: การ์ดสรุปจากข้อมูลจริง --}}
+            <div class="container-fluid">
+                <div class="row mf-kpi-row">
+                    <x-stat label="ผู้ใช้ทั้งหมด" :value="$userStats['total']" icon="users" tone="primary" />
+                    <x-stat label="superadmin" :value="$userStats['superadmin']" sub="จัดการได้ทุกหน่วย" icon="crown" tone="warning" />
+                    <x-stat label="admin" :value="$userStats['admin']" sub="จัดการเฉพาะหน่วยตัวเอง" icon="user-shield" tone="info" />
+                    <x-stat label="ยังไม่ได้ผูกหน่วย" :value="$userStats['no_unit']" sub="ยังไม่มีสิทธิ์หน่วยใด" icon="user-clock" :tone="$userStats['no_unit'] ? 'warning' : 'success'" />
+                </div>
+            </div>
 
             <!-- Default box -->
             <div class="card">

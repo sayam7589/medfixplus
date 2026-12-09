@@ -11,8 +11,17 @@ class ProjectController extends Controller
     public function index()
     {
         $projects = Project::all();
+        // 2.11.0: นับสินทรัพย์ต่อโครงการ เฉพาะหน่วยที่ผู้ใช้ดูแล (superadmin = ทุกหน่วย)
+        $perProject = \App\Support\UnitScope::apply(DB::table('inventory'), 'rec_organize', \App\Support\UnitScope::departmentIds())
+            ->whereNotNull('project_id')->groupBy('project_id')->pluck(DB::raw('count(*)'), 'project_id');
+        $projectStats = [
+            'total' => $projects->count(),
+            'with_assets' => $projects->filter(fn ($p) => ($perProject[$p->id] ?? 0) > 0)->count(),
+            'assets' => (int) $perProject->sum(),
+        ];
+        $projectStats['empty'] = $projectStats['total'] - $projectStats['with_assets'];
 
-        return view('projects.index', compact('projects'));
+        return view('projects.index', compact('projects', 'projectStats'));
     }
 
     public function show(Project $project)

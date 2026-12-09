@@ -27,7 +27,16 @@ class MedfixController extends Controller
                     ->select('medfix.*', 'vid.dep_short_name')
                     ->whereIn('vid.dep_short_name', $roles)
                     ->get();
-        return view('medfix.index', compact('medfixes'));
+        // 2.11.0: การ์ดสรุปบนหัวหน้า (นับจากรายการที่ผู้ใช้คนนี้เห็นเท่านั้น)
+        $monthStart = now()->startOfMonth();
+        $repairStats = [
+            'total' => $medfixes->count(),
+            'open' => $medfixes->where('medfix_status', 0)->count(),
+            'done' => $medfixes->where('medfix_status', 1)->count(),
+            'closed_other' => $medfixes->whereIn('medfix_status', [2, 3])->count(),
+            'this_month' => $medfixes->filter(fn ($m) => $m->created_at && $m->created_at->gte($monthStart))->count(),
+        ];
+        return view('medfix.index', compact('medfixes', 'repairStats'));
     }
 
     public function create()

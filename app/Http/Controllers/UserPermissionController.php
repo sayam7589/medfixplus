@@ -19,7 +19,15 @@ class UserPermissionController extends Controller
     {
         $roles = Role::all();
         $users = User::all();
-        return view('users.permission_index', compact('users', 'roles'));
+        // 2.11.0: การ์ดสรุปตามบทบาท
+        $users->load('roles');
+        $userStats = [
+            'total' => $users->count(),
+            'superadmin' => $users->filter(fn ($u) => $u->roles->contains('name', 'superadmin'))->count(),
+            'admin' => $users->filter(fn ($u) => $u->roles->contains('name', 'admin') && ! $u->roles->contains('name', 'superadmin'))->count(),
+            'no_unit' => $users->filter(fn ($u) => $u->roles->pluck('name')->diff(['user', 'admin', 'superadmin'])->isEmpty())->count(),
+        ];
+        return view('users.permission_index', compact('users', 'roles', 'userStats'));
     }
 
     public function edit(User $user)

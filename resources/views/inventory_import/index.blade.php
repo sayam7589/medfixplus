@@ -11,22 +11,14 @@
         $required = collect($columns)->filter(fn ($c) => $c[2])->pluck(0);
     @endphp
     <div class="content-wrapper">
-        <section class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-8">
-                        <h1>นำเข้าไฟล์</h1>
-                        <p class="imp-sub">นำข้อมูลจาก <strong>แบบฟอร์มสำรวจเครื่องคอมพิวเตอร์</strong> เข้าบัญชีสินทรัพย์ — ตรวจตัวอย่างได้ก่อนบันทึกจริงทุกครั้ง</p>
-                    </div>
-                    <div class="col-sm-4">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
-                            <li class="breadcrumb-item active">นำเข้าไฟล์</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-page-hero art="import">
+            <x-slot:title>นำเข้าไฟล์</x-slot:title>
+            <x-slot:crumbs>
+                <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                <li class="breadcrumb-item active">นำเข้าไฟล์</li>
+            </x-slot:crumbs>
+            <x-slot:sub>นำข้อมูลจาก <strong>แบบฟอร์มสำรวจเครื่องคอมพิวเตอร์</strong> เข้าบัญชีสินทรัพย์ — ตรวจตัวอย่างได้ก่อนบันทึกจริงทุกครั้ง</x-slot:sub>
+        </x-page-hero>
 
         <section class="content">
             <div class="container-fluid">

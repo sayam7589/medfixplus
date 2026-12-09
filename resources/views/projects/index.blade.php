@@ -26,24 +26,24 @@
         </button>
     </div>
  @endif
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1>รายการโครงการจัดซื้อ</h1>
-                </div>
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
-                        <li class="breadcrumb-item active">รายการโครงการจัดซื้อ</li>
-                    </ol>
+    <x-page-hero art="project" subtitle="โครงการจัดซื้อที่ใช้อ้างอิงในบัญชีสินทรัพย์">
+        <x-slot:title>รายการโครงการจัดซื้อ</x-slot:title>
+        <x-slot:crumbs>
+            <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+            <li class="breadcrumb-item active">รายการโครงการจัดซื้อ</li>
+        </x-slot:crumbs>
+    </x-page-hero>
+
+        <section class="content">
+            {{-- 2.11.0: การ์ดสรุปจากข้อมูลจริง --}}
+            <div class="container-fluid">
+                <div class="row mf-kpi-row">
+                    <x-stat label="โครงการทั้งหมด" :value="$projectStats['total']" icon="file-signature" tone="primary" />
+                    <x-stat label="โครงการที่มีสินทรัพย์" :value="$projectStats['with_assets']" sub="ของหน่วยที่คุณดูแล" icon="link" tone="success" />
+                    <x-stat label="สินทรัพย์ที่อ้างอิงโครงการ" :value="$projectStats['assets']" sub="รายการ" icon="boxes" tone="info" />
+                    <x-stat label="ยังไม่มีสินทรัพย์" :value="$projectStats['empty']" sub="โครงการที่ยังไม่ถูกอ้างอิง" icon="folder-open" tone="muted" />
                 </div>
             </div>
-        </div>
-    </section>
-
-    <section class="content">
         <div class="col-12">
             <div class="card-primary">
                 <div class="card-header">

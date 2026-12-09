@@ -12,22 +12,14 @@
         $unmapped = collect($unitMap)->filter(fn ($id) => !$id)->count();
     @endphp
     <div class="content-wrapper">
-        <section class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-8">
-                        <h1>ตรวจตัวอย่างก่อนนำเข้า</h1>
-                        <p class="imp-sub"><i class="fas fa-file-excel mr-1"></i>{{ $fileName }} · <strong>ยังไม่ได้บันทึกอะไรลงระบบ</strong></p>
-                    </div>
-                    <div class="col-sm-4">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="{{ route('inventory_import.index') }}">นำเข้าไฟล์</a></li>
-                            <li class="breadcrumb-item active">ตัวอย่าง</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-page-hero icon="file-import" :compact="true">
+            <x-slot:title>ตรวจตัวอย่างก่อนนำเข้า</x-slot:title>
+            <x-slot:crumbs>
+                <li class="breadcrumb-item"><a href="{{ route('inventory_import.index') }}">นำเข้าไฟล์</a></li>
+                <li class="breadcrumb-item active">ตัวอย่าง</li>
+            </x-slot:crumbs>
+            <x-slot:sub><i class="fas fa-file-excel mr-1"></i>{{ $fileName }} · <strong>ยังไม่ได้บันทึกอะไรลงระบบ</strong></x-slot:sub>
+        </x-page-hero>
 
         <section class="content">
             <div class="container-fluid">

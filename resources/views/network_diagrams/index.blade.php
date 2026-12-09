@@ -7,21 +7,24 @@
         $depLabel = fn ($d) => $d ? trim(collect([$d->gong, $d->fay, $d->panag])->filter()->implode(' / ') . ($d->short_name ? " ({$d->short_name})" : '')) : '(ไม่พบหน่วย)';
     @endphp
     <div class="content-wrapper">
-        <section class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6"><h1>ผังเครือข่าย</h1></div>
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
-                            <li class="breadcrumb-item active">ผังเครือข่าย</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-page-hero art="network" subtitle="ไฟล์ผังเครือข่ายของแต่ละหน่วย ทั้งรูปภาพและ PDF">
+            <x-slot:title>ผังเครือข่าย</x-slot:title>
+            <x-slot:crumbs>
+                <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                <li class="breadcrumb-item active">ผังเครือข่าย</li>
+            </x-slot:crumbs>
+        </x-page-hero>
 
         <section class="content">
+            {{-- 2.11.0: การ์ดสรุปจากข้อมูลจริง --}}
+            <div class="container-fluid">
+                <div class="row mf-kpi-row">
+                    <x-stat label="ผังทั้งหมด" :value="$diagramStats['total']" icon="project-diagram" tone="primary" />
+                    <x-stat label="หน่วยที่มีผัง" :value="$diagramStats['units']" icon="building" tone="success" />
+                    <x-stat label="ไฟล์ PDF / รูปภาพ" :value="number_format($diagramStats['pdf']) . ' / ' . number_format($diagramStats['images'])" icon="file-alt" tone="info" class="is-text" />
+                    <x-stat label="อัปเดตล่าสุด" :value="$diagramStats['latest'] ? thaiDateBE($diagramStats['latest']) : '-'" icon="clock" tone="muted" class="is-text" />
+                </div>
+            </div>
             <div class="container-fluid">
                 <div class="mb-3">
                     <a href="{{ route('network_diagrams.create') }}" class="btn btn-primary"><i class="fas fa-plus mr-1"></i> เพิ่มผังเครือข่าย</a>

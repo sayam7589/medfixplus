@@ -4,21 +4,13 @@
 
 @section('content')
     <div class="content-wrapper">
-        <section class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-8">
-                        <h1>จัดกลุ่มประเภทสินทรัพย์ (ประเภทเดิม → 3 กลุ่มใหม่)</h1>
-                    </div>
-                    <div class="col-sm-4">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
-                            <li class="breadcrumb-item active">จัดกลุ่มประเภทสินทรัพย์</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-page-hero icon="layer-group" :compact="true" subtitle="ย้ายสินทรัพย์ที่ยังใช้ประเภทเดิมเข้ากลุ่มใหม่ 3 กลุ่ม">
+            <x-slot:title>จัดกลุ่มประเภทสินทรัพย์ (ประเภทเดิม → 3 กลุ่มใหม่)</x-slot:title>
+            <x-slot:crumbs>
+                <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                <li class="breadcrumb-item active">จัดกลุ่มประเภทสินทรัพย์</li>
+            </x-slot:crumbs>
+        </x-page-hero>
 
         <section class="content">
             <div class="container-fluid">

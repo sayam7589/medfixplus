@@ -12,25 +12,25 @@
 
 @section('content')
     <div class="content-wrapper">
-        <!-- Content Header (Page header) -->
-        <section class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6">
-                        <h1>ยี่ห้อ</h1>
-                    </div>
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
-                            <li class="breadcrumb-item active">ยี่ห้อ</li>
-                        </ol>
-                    </div>
-                </div>
-            </div><!-- /.container-fluid -->
-        </section>
+        <x-page-hero art="brand" subtitle="ยี่ห้อที่เลือกได้ในหน้าเพิ่มและแก้ไขบัญชีสินทรัพย์">
+            <x-slot:title>ยี่ห้อ</x-slot:title>
+            <x-slot:crumbs>
+                <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                <li class="breadcrumb-item active">ยี่ห้อ</li>
+            </x-slot:crumbs>
+        </x-page-hero>
 
         <!-- Main content -->
         <section class="content">
+            {{-- 2.11.0: การ์ดสรุปจากข้อมูลจริง --}}
+            <div class="container-fluid">
+                <div class="row mf-kpi-row">
+                    <x-stat label="ยี่ห้อทั้งหมด" :value="$brandStats['total']" icon="tags" tone="primary" />
+                    <x-stat label="มีสินทรัพย์ใช้อยู่" :value="$brandStats['used']" icon="link" tone="success" />
+                    <x-stat label="ยังไม่ถูกใช้" :value="$brandStats['unused']" sub="ลบได้ถ้าไม่ต้องการ" icon="tag" tone="muted" />
+                    <x-stat label="ใช้มากที่สุด" :value="$brandStats['top_name'] ?? '-'" :sub="$brandStats['top_name'] ? number_format($brandStats['top_count']) . ' รายการ' : 'ยังไม่มีข้อมูล'" icon="trophy" tone="warning" class="is-text" />
+                </div>
+            </div>
             <!-- Default box -->
             <div class="card">
                 <div class="card-body">
@@ -99,7 +99,7 @@
                                                             </button>
                                                         </div>
                                                         <div class="modal-body">
-                                                            <input type="text" name="brand" id="" class="form-control" value="{{ $brand->brand_name }}">
+                                                            <input type="text" name="brand" class="form-control" aria-label="ชื่อยี่ห้อ" value="{{ $brand->brand_name }}">
                                                         </div>
                                                         <div class="modal-footer">
                                                             <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">ปิด</button>

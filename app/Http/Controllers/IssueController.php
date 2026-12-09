@@ -16,7 +16,17 @@ class IssueController extends Controller
         $text = "คุณต้องการลบชื่อยี่ห้อนี้ใช่หรือไม่";
         confirmDelete($title, $text);
 
-        return view('problem.issue', compact('issues'));
+        // 2.11.0: การ์ดสรุป — ถูกเลือกในงานซ่อมกี่ครั้ง และตัวที่ใช้บ่อยที่สุด
+        $used = DB::table('medfix')->whereNotNull('issue_id')->groupBy('issue_id')->pluck(DB::raw('count(*)'), 'issue_id');
+        $topId = $used->sortDesc()->keys()->first();
+        $optionStats = [
+            'total' => $issues->count(),
+            'used' => $issues->filter(fn ($x) => ($used[$x->id] ?? 0) > 0)->count(),
+            'times' => (int) $used->sum(),
+            'top_name' => $topId ? optional($issues->firstWhere('id', $topId))->issue_name : null,
+            'top_count' => $topId ? (int) $used[$topId] : 0,
+        ];
+        return view('problem.issue', compact('issues', 'optionStats'));
     }
 
     public function store(Request $request)

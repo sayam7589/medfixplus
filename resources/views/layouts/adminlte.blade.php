@@ -380,6 +380,23 @@
         }
     </script>
 
+    <script>
+        // 2.11.0: การ์ดสรุป (x-stat search=...) → ค้นในตาราง DataTables ตัวแรกของหน้า แล้วเลื่อนลงไปที่ตาราง
+        $(document).on('click', '[data-kpi-search]', function () {
+            if (!$.fn.dataTable) return;
+            var $t = $($.fn.dataTable.tables()).first();
+            if (!$t.length) return;
+            var dt = $t.DataTable(), v = $(this).attr('data-kpi-search') || '', col = $(this).attr('data-kpi-col'), re = $(this).is('[data-kpi-regex]');
+            dt.search('').columns().search('');
+            if (v !== '') { if (col !== undefined) dt.column(parseInt(col, 10)).search(v, re, !re); else dt.search(v); }
+            dt.draw();
+            $('.mf-kpi').removeClass('is-active');
+            if (v !== '') $(this).closest('.mf-kpi').addClass('is-active');
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            $('html, body').animate({ scrollTop: Math.max(0, $t.closest('.card').offset().top - 70) }, reduce ? 0 : 250);
+        });
+    </script>
+
     <!-- ===== Smooth Navigation (ไม่เปลี่ยน behavior — ลิงก์ยังทำงานแบบเดิม) ===== -->
     <div id="mf-pagebar"></div>
     <script>

@@ -16,7 +16,17 @@ class InventoryBrandController extends Controller
         $text = "คุณต้องการลบชื่อยี่ห้อนี้ใช่หรือไม่";
         confirmDelete($title, $text);
 
-        return view('inventory.brands', compact('brands'));
+        // 2.11.0: การ์ดสรุป — ยี่ห้อที่มีสินทรัพย์ใช้อยู่ / ยังไม่ถูกใช้ / ใช้มากที่สุด (หน้า superadmin เห็นทุกหน่วย)
+        $perBrand = DB::table('inventory')->whereNotNull('inv_brand')->groupBy('inv_brand')->pluck(DB::raw('count(*)'), 'inv_brand');
+        $topId = $perBrand->sortDesc()->keys()->first();
+        $brandStats = [
+            'total' => $brands->count(),
+            'used' => $brands->filter(fn ($b) => ($perBrand[$b->id] ?? 0) > 0)->count(),
+            'top_name' => $topId ? optional($brands->firstWhere('id', $topId))->brand_name : null,
+            'top_count' => $topId ? (int) $perBrand[$topId] : 0,
+        ];
+        $brandStats['unused'] = $brandStats['total'] - $brandStats['used'];
+        return view('inventory.brands', compact('brands', 'brandStats'));
     }
 
     public function store(Request $request)

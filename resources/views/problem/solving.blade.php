@@ -12,25 +12,24 @@
 
 @section('content')
     <div class="content-wrapper">
-        <!-- Content Header (Page header) -->
-        <section class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6">
-                        <h1>วิธีแก้ไข</h1>
-                    </div>
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
-                            <li class="breadcrumb-item active">วิธีแก้ไข</li>
-                        </ol>
-                    </div>
-                </div>
-            </div><!-- /.container-fluid -->
-        </section>
+        <x-page-hero art="problem" subtitle="ตัวเลือก “วิธีแก้ไข” ที่ใช้ตอนบันทึกผลการซ่อม">
+            <x-slot:title>วิธีแก้ไข</x-slot:title>
+            <x-slot:crumbs>
+                <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                <li class="breadcrumb-item active">วิธีแก้ไข</li>
+            </x-slot:crumbs>
+        </x-page-hero>
 
         <!-- Main content -->
         <section class="content">
+            {{-- 2.11.0: การ์ดสรุปจากข้อมูลจริง --}}
+            <div class="container-fluid">
+                <div class="row mf-kpi-row">
+                    <x-stat label="ตัวเลือกทั้งหมด" :value="$optionStats['total']" icon="list-ul" tone="primary" col="col-lg-4 col-6" />
+                    <x-stat label="ถูกเลือกในงานซ่อม" :value="$optionStats['times']" sub="ครั้ง · ใช้แล้ว {{ number_format($optionStats['used']) }} ตัวเลือก" icon="clipboard-check" tone="success" col="col-lg-4 col-6" />
+                    <x-stat label="ใช้บ่อยที่สุด" :value="$optionStats['top_name'] ?? '-'" :sub="$optionStats['top_name'] ? number_format($optionStats['top_count']) . ' ครั้ง' : 'ยังไม่มีข้อมูล'" icon="star" tone="warning" col="col-lg-4 col-12" class="is-text" />
+                </div>
+            </div>
             <!-- Default box -->
             <div class="card">
                 <div class="card-body">
@@ -99,7 +98,7 @@
                                                             </button>
                                                         </div>
                                                         <div class="modal-body">
-                                                            <input type="text" name="solving" id="" class="form-control" value="{{ $solving->solving_title }}">
+                                                            <input type="text" name="solving" class="form-control" aria-label="วิธีแก้ไข" value="{{ $solving->solving_title }}">
                                                         </div>
                                                         <div class="modal-footer">
                                                             <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">ปิด</button>

@@ -32,7 +32,16 @@ class NetworkDiagramController extends Controller
         $title = '! WARNING !';
         confirmDelete($title, 'คุณต้องการลบผังเครือข่ายนี้ใช่หรือไม่');
 
-        return view('network_diagrams.index', compact('diagrams'));
+        // 2.11.0: การ์ดสรุป
+        $diagramStats = [
+            'total' => $diagrams->count(),
+            'units' => $diagrams->pluck('department_id')->unique()->count(),
+            'pdf' => $diagrams->where('mime', 'application/pdf')->count(),
+            'latest' => optional($diagrams->first())->updated_at,
+        ];
+        $diagramStats['images'] = $diagramStats['total'] - $diagramStats['pdf'];
+
+        return view('network_diagrams.index', compact('diagrams', 'diagramStats'));
     }
 
     public function create()
