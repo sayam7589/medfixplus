@@ -26,11 +26,10 @@
         </button>
     </div>
  @endif
-    {{-- 2.10.0: หัวหน้าแบบมีภาพประกอบ + การ์ดสรุปที่กดแล้วกรองรายการได้ · 2.11.0: ใช้ x-page-hero ร่วมทั้งระบบ --}}
+    {{-- 2.10.0: หัวหน้าแบบมีภาพประกอบ · 2.11.0: ใช้ x-page-hero ร่วมทั้งระบบ · 2.12.1: เอาการ์ดสรุปออกจากหน้านี้ตามที่พี่สั่ง (แท็บกลุ่ม+ตัวกรองมีจำนวนอยู่แล้ว) --}}
     @php
         $units = $filterUnits->keys();
         $scopeText = $units->count() === 0 ? 'ในหน่วยของคุณ' : ($units->count() <= 2 ? 'ของ' . $units->implode(' และ ') : 'ของ ' . $units->count() . ' หน่วยที่คุณดูแล');
-        $pct = fn ($n) => $stats['total'] ? round($n * 100 / $stats['total']) : 0;
     @endphp
     <x-page-hero art="assets">
         <x-slot:title>รายการบัญชีสินทรัพย์</x-slot:title>
@@ -49,69 +48,6 @@
 
     <section class="content">
       <div class="container-fluid">
-        <div class="row mf-kpi-row" id="invKpis">
-            <div class="col-lg-3 col-6">
-                <div class="mf-kpi">
-                    <div class="mf-kpi-top">
-                        <div>
-                            <p class="mf-kpi-label">ใช้งานอยู่</p>
-                            <h3 class="mf-kpi-value">{{ number_format($stats['active']) }}</h3>
-                            <p class="mf-kpi-sub">{{ $pct($stats['active']) }}% ของทั้งหมด</p>
-                        </div>
-                        <span class="mf-kpi-icon is-success"><i class="fas fa-check-circle" aria-hidden="true"></i></span>
-                    </div>
-                    <button type="button" class="mf-kpi-link" data-kpi-filter="status" data-value="ใช้งาน">ดูเฉพาะที่ใช้งาน <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
-                </div>
-            </div>
-            <div class="col-lg-3 col-6">
-                <div class="mf-kpi">
-                    <div class="mf-kpi-top">
-                        <div>
-                            <p class="mf-kpi-label">ไม่ใช้งาน</p>
-                            <h3 class="mf-kpi-value">{{ number_format($stats['inactive']) }}</h3>
-                            <p class="mf-kpi-sub">{{ $pct($stats['inactive']) }}% ของทั้งหมด</p>
-                        </div>
-                        <span class="mf-kpi-icon is-muted"><i class="fas fa-power-off" aria-hidden="true"></i></span>
-                    </div>
-                    <button type="button" class="mf-kpi-link" data-kpi-filter="status" data-value="ไม่ใช้งาน">ดูเฉพาะที่ไม่ใช้งาน <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
-                </div>
-            </div>
-            <div class="col-lg-3 col-6">
-                <div class="mf-kpi">
-                    <div class="mf-kpi-top">
-                        <div>
-                            <p class="mf-kpi-label">รอจัดกลุ่มประเภท</p>
-                            <h3 class="mf-kpi-value">{{ number_format($stats['ungrouped']) }}</h3>
-                            <p class="mf-kpi-sub">{{ $stats['ungrouped'] ? 'ยังใช้ประเภทเดิม' : 'จัดกลุ่มครบแล้ว' }}</p>
-                        </div>
-                        <span class="mf-kpi-icon {{ $stats['ungrouped'] ? 'is-warning' : 'is-success' }}"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
-                    </div>
-                    @if ($stats['ungrouped'])
-                        @role('superadmin')
-                            <a href="{{ route('inventory_types.regroup') }}" class="mf-kpi-link">ไปจัดกลุ่มประเภท <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-                        @else
-                            <button type="button" class="mf-kpi-link" data-kpi-filter="group" data-value="0">ดูรายการที่รอจัดกลุ่ม <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
-                        @endrole
-                    @else
-                        <span class="mf-kpi-link">ไม่มีรายการค้าง</span>
-                    @endif
-                </div>
-            </div>
-            <div class="col-lg-3 col-6">
-                <div class="mf-kpi">
-                    <div class="mf-kpi-top">
-                        <div>
-                            <p class="mf-kpi-label">แจ้งซ่อมค้าง</p>
-                            <h3 class="mf-kpi-value">{{ number_format($stats['repairs']) }}</h3>
-                            <p class="mf-kpi-sub">เครื่องที่ยังซ่อมไม่เสร็จ</p>
-                        </div>
-                        <span class="mf-kpi-icon {{ $stats['repairs'] ? 'is-warning' : 'is-success' }}"><i class="fas fa-tools" aria-hidden="true"></i></span>
-                    </div>
-                    <a href="{{ route('medfix') }}" class="mf-kpi-link">ดูรายการแจ้งซ่อม <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-                </div>
-            </div>
-        </div>
-
         <div>
             {{-- 2.10.0: เดิมขาดคลาส card (ไม่มีพื้นการ์ด) --}}
             <div class="card card-primary">
@@ -621,14 +557,6 @@
     });
     function clearAll() { setGroup(''); $selects.val(''); $('#fSearch').val(''); table.search(''); apply(true); }
     $('#fClear').on('click', clearAll);
-    // การ์ดสรุปบนหัวหน้า → กรองรายการ แล้วเลื่อนลงไปที่ตาราง
-    $('#invKpis').on('click', '[data-kpi-filter]', function () {
-        var k = $(this).data('kpi-filter'), val = String($(this).data('value'));
-        if (k === 'group') setGroup(val); else $selects.filter('[data-filter="' + k + '"]').val(val);
-        apply(true);
-        var top = $('#invFilters').offset().top - 70;
-        $('html, body').animate({ scrollTop: top }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250);
-    });
     $('#example1').on('click', '.js-clear-all', clearAll);
     apply(false);
 
@@ -645,7 +573,15 @@
         var selected = $('.row-select:checked').map(function () { return this.value; }).get();
         if (!selected.length) return;
         // ไปหน้าพิมพ์ QR โดยตรง (หน้าปลายทางตรวจสิทธิ์ตามหน่วยเองอยู่แล้ว) · เดิมยิง AJAX ไปโดเมนตายตัว
-        window.open('{{ route('inventorys.mulqr') }}?ids=' + selected.join(','), '_blank');
+        // 2.12.1: เปิดแบบ noopener — หน้า QR สั่ง window.print() ทันที ถ้าแท็บใหม่ยังผูกกับหน้านี้ (window.opener)
+        // Chrome จะรันสองแท็บในโปรเซสเดียว หน้าต่างพิมพ์เลยทำให้หน้ารายการค้าง กดตัวกรอง/ติ๊กเลือกไม่ได้
+        var a = document.createElement('a');
+        a.href = '{{ route('inventorys.mulqr') }}?ids=' + selected.join(',');
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
     });
 
     // ล้างการเลือกเมื่อเปลี่ยนหน้า/เรียง/ค้นหา (กันพิมพ์ QR แถวที่มองไม่เห็น)

@@ -1277,7 +1277,7 @@ button:focus-visible,
 /* ============================================================
    หัวหน้าแบบมีภาพประกอบ (mf-page-hero) + การ์ดสรุปที่กดกรองได้ — 2.10.0
    ============================================================ */
-.mf-page-hero-wrap { padding-bottom: .25rem; }
+.mf-page-hero-wrap { padding-bottom: .75rem; } /* 2.12.1: ระยะเท่ากันทุกหน้า ทั้งหน้าที่มีและไม่มีการ์ดสรุป */
 .mf-page-hero {
     position: relative;
     display: flex;
@@ -1298,7 +1298,7 @@ button:focus-visible,
 .mf-page-hero-actions .btn { display: inline-flex; align-items: center; gap: .45rem; }
 .mf-page-hero-art { flex: 0 0 auto; width: 260px; height: auto; }
 
-.mf-kpi-row { margin-top: .25rem; }
+.mf-kpi-row { margin-top: 0; }
 .mf-kpi-sub { margin: .2rem 0 0; color: var(--mf-text-muted); font-size: .8rem; line-height: 1.5; }
 .mf-kpi-icon.is-muted { background: #eef2f6; color: var(--mf-text-2); }
 button.mf-kpi-link {

@@ -285,6 +285,9 @@
             const qrCodeHtml = document.getElementById('qrcode').innerHTML;
             printWindow.document.write('<html><head><title>Print QR Code</title></head><body>' + qrCodeHtml + '</body></html>');
             printWindow.document.close();
+            // 2.12.1: ปิดแท็บพิมพ์เองหลังพิมพ์/ยกเลิก ไม่ให้แท็บว่างค้างผูกกับหน้านี้
+            printWindow.onafterprint = function () { printWindow.close(); };
+            printWindow.focus();
             printWindow.print();
         }
 

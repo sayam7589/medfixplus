@@ -175,19 +175,20 @@ class InventoryListAndChartTest extends TestCase
         $this->assertStringNotContainsString('medfix.site', $html, 'ไม่ยิงโดเมนตายตัว');
         $this->assertStringNotContainsString('font-awesome/6.0.0-beta3', $html, 'ใช้ไอคอนชุดเดียวกับทั้งระบบ');
         $this->assertStringNotContainsString("alert(", $html, 'ไม่ใช้ alert ของเบราว์เซอร์');
+        // 2.12.1: หน้าพิมพ์ QR หลายรายการเปิดแบบ noopener (ไม่งั้นหน้าต่างพิมพ์ทำให้หน้ารายการค้าง)
+        $this->assertStringContainsString("a.rel = 'noopener noreferrer';", $html);
+        $this->assertStringNotContainsString("window.open('" . route('inventorys.mulqr'), $html);
         $this->assertStringContainsString('aria-label="ลบ เครื่องทดสอบ"', $html, 'ปุ่มไอคอนมีชื่อให้โปรแกรมอ่านจอ');
 
-        // หัวหน้า + การ์ดสรุป (นับจากข้อมูลของหน่วยตัวเอง) + ไอคอนประเภท + ป้ายสถานะใต้ชื่อเครื่อง
+        // หัวหน้า + ไอคอนประเภท + ป้ายสถานะใต้ชื่อเครื่อง · 2.12.1: พี่สั่งเอาการ์ดสรุปออกจากหน้านี้
         $this->assertStringContainsString('class="mf-page-hero"', $html);
         $this->assertStringContainsString('ของกองบริการ ทั้งหมด 6&nbsp;รายการ', $html);
-        preg_match_all('/<h3 class="mf-kpi-value">([\d,]+)<\/h3>/u', $html, $m);
-        $this->assertSame(['0', '0', '1', '0'], $m[1], 'ใช้งาน / ไม่ใช้งาน / รอจัดกลุ่ม (Desktop) / แจ้งซ่อมค้าง');
-        $this->assertStringContainsString('data-kpi-filter="group" data-value="0"', $html, 'admin กดดูรายการรอจัดกลุ่ม (ไปหน้าจัดกลุ่มไม่ได้)');
+        $this->assertStringNotContainsString('class="mf-kpi', $html, 'ไม่มีการ์ดสรุปในหน้ารายการสินทรัพย์');
+        $this->assertStringNotContainsString('invKpis', $html);
         $this->assertStringContainsString('fa-desktop', $html);
         $this->assertStringContainsString('data-export="เครื่องทดสอบ"', $html);
 
         $super = $this->makeUser(['user', 'admin', 'superadmin', 'SV']);
-        $this->actingAs($super)->get('/inventorys_index')->assertSee('นำเข้าไฟล์</a>', false)
-            ->assertSee(route('inventory_types.regroup'), false);
+        $this->actingAs($super)->get('/inventorys_index')->assertSee('นำเข้าไฟล์</a>', false);
     }
 }
