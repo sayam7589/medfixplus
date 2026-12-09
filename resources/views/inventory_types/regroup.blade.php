@@ -32,7 +32,7 @@
 
                 <div class="card">
                     <div class="card-header"><h3 class="card-title">ข้อเสนอของระบบ</h3></div>
-                    <form action="{{ route('inventory_types.regroup.apply') }}" method="POST">
+                    <form action="{{ route('inventory_types.regroup.apply') }}" method="POST" id="regroupForm">
                         @csrf
                         <div class="card-body table-responsive p-0">
                             <table class="table table-hover table-sm mb-0">
@@ -48,7 +48,7 @@
                                 <tbody>
                                     @forelse ($plan as $row)
                                         <tr>
-                                            <td><input type="checkbox" name="keys[]" value="{{ $row['key'] }}" class="row-key"></td>
+                                            <td><input type="checkbox" name="keys[]" value="{{ $row['key'] }}" class="row-key" data-count="{{ $row['count'] }}"></td>
                                             <td>{{ $row['from'] }}</td>
                                             <td>{{ $row['other'] ? 'อื่นๆ: ' . $row['other'] : $row['to'] }}</td>
                                             <td class="text-muted">{{ $row['reason'] }}</td>
@@ -63,7 +63,7 @@
                         @if ($plan->isNotEmpty())
                             <div class="card-footer">
                                 <button type="submit" class="btn btn-primary"
-                                    onclick="return confirm('ยืนยันย้ายประเภทของกลุ่มที่เลือก?')">ยืนยันย้าย</button>
+                                    id="regroupSubmit">ยืนยันย้าย</button>
                             </div>
                         @endif
                     </form>
@@ -75,9 +75,36 @@
 @endsection
 
 @section('scripts')
+{{-- 2.9.3: กล่องยืนยันแบบ SweetAlert แทน confirm() ของเบราว์เซอร์ --}}
+<script src="{{ asset('vendor/sweetalert/sweetalert.all.js') }}"></script>
 <script>
     document.getElementById('check-all')?.addEventListener('change', function () {
         document.querySelectorAll('.row-key').forEach(cb => cb.checked = this.checked);
     });
+    (function () {
+        var f = document.getElementById('regroupForm');
+        if (!f) return;
+        f.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var picked = [...document.querySelectorAll('.row-key:checked')];
+            var total = picked.reduce((a, cb) => a + Number(cb.dataset.count || 0), 0);
+            var swalOk = typeof Swal !== 'undefined';
+            if (!picked.length) {
+                swalOk ? Swal.fire({ icon: 'info', title: 'ยังไม่ได้เลือกกลุ่ม', text: 'ติ๊กกลุ่มที่เห็นด้วยก่อนกดยืนยันย้าย', confirmButtonColor: '#0c7187', confirmButtonText: 'ตกลง' })
+                       : alert('ติ๊กกลุ่มที่เห็นด้วยก่อนกดยืนยันย้าย');
+                return;
+            }
+            var msg = 'ย้ายประเภท ' + picked.length + ' กลุ่ม รวม ' + total.toLocaleString('th-TH') + ' รายการ';
+            if (!swalOk) { if (confirm(msg + '?')) f.submit(); return; }
+            Swal.fire({
+                icon: 'question', title: 'ยืนยันย้ายประเภท?',
+                html: '<b style="font-size:1.4rem;color:#0c5566">' + total.toLocaleString('th-TH') + '</b> รายการ จาก ' + picked.length + ' กลุ่มที่เลือก'
+                    + '<p style="font-size:.85rem;color:#64748b;margin:.6rem 0 0">ย้ายแล้วแก้รายตัวได้ในหน้าแก้ไขสินทรัพย์</p>',
+                showCancelButton: true, reverseButtons: true, focusCancel: true,
+                confirmButtonText: 'ย้ายเลย', cancelButtonText: 'ยกเลิก',
+                confirmButtonColor: '#0c7187', cancelButtonColor: '#94a3b8',
+            }).then(r => { if (r.isConfirmed) f.submit(); });
+        });
+    })();
 </script>
 @endsection

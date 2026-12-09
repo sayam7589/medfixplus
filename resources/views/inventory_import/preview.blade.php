@@ -160,7 +160,7 @@
                         <div class="small text-muted">แนะนำให้สำรองฐานข้อมูลก่อน · ระบบคำนวณใหม่อีกครั้งตอนกดยืนยัน</div>
                     </div>
                     <form action="{{ route('inventory_import.apply', $token) }}" method="POST" id="impApply" class="my-1"
-                          data-confirm="ยืนยันนำเข้า: อัปเดต {{ count($plan['update']) }} · เพิ่มใหม่ {{ count($plan['create']) }} รายการ?">
+                          data-update="{{ count($plan['update']) }}" data-create="{{ count($plan['create']) }}" data-skip="{{ count($plan['skip']) }}">
                         @csrf
                         <a href="{{ route('inventory_import.index') }}" class="btn btn-default mr-2">ยกเลิก</a>
                         <button type="submit" class="btn btn-primary" @disabled(!$plan['update'] && !$plan['create'])>
@@ -174,15 +174,53 @@
 @endsection
 
 @section('scripts')
+{{-- 2.9.3: กล่องยืนยันแบบ SweetAlert แทน confirm() ของเบราว์เซอร์ --}}
+<script src="{{ asset('vendor/sweetalert/sweetalert.all.js') }}"></script>
 <script>
 (function () {
     var f = document.getElementById('impApply');
-    if (f) f.addEventListener('submit', function (e) {
-        if (!confirm(f.dataset.confirm)) { e.preventDefault(); return; }
+    if (!f) return;
+    var n = function (k) { return Number(f.dataset[k] || 0).toLocaleString('th-TH'); };
+    var go = function () {
         var b = f.querySelector('button[type=submit]');
         b.disabled = true;
         b.innerHTML = '<span class="spinner-border mr-1" role="status" aria-hidden="true"></span> กำลังนำเข้า…';
+        f.submit();
+    };
+    f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (typeof Swal === 'undefined') { if (confirm('ยืนยันนำเข้า: อัปเดต ' + n('update') + ' · เพิ่มใหม่ ' + n('create') + ' รายการ?')) go(); return; }
+        Swal.fire({
+            title: 'ยืนยันนำเข้าไฟล์?',
+            html:
+                '<div class="imp-swal">' +
+                  '<div class="imp-swal-box is-update"><i class="fas fa-sync-alt"></i><b>' + n('update') + '</b><span>อัปเดตเครื่องเดิม</span></div>' +
+                  '<div class="imp-swal-box is-create"><i class="fas fa-plus-circle"></i><b>' + n('create') + '</b><span>เพิ่มเครื่องใหม่</span></div>' +
+                  '<div class="imp-swal-box is-skip"><i class="fas fa-forward"></i><b>' + n('skip') + '</b><span>แถวที่ข้าม</span></div>' +
+                '</div>' +
+                '<p class="imp-swal-note"><i class="fas fa-shield-alt"></i> ระบบไม่ลบเครื่องที่ไม่มีในไฟล์ · ช่องว่างในไฟล์ไม่ล้างข้อมูลเดิม<br>ควรสำรองฐานข้อมูลก่อนนำเข้าทุกครั้ง</p>',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-file-import mr-1"></i> นำเข้าเลย',
+            cancelButtonText: 'ยกเลิก',
+            reverseButtons: true,
+            focusCancel: true,
+            confirmButtonColor: '#0c7187',
+            cancelButtonColor: '#94a3b8',
+            width: 560,
+        }).then(function (r) { if (r.isConfirmed) go(); });
     });
 })();
 </script>
+<style>
+.imp-swal { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin: .25rem 0 .9rem; }
+.imp-swal-box { flex: 1 1 120px; border-radius: 12px; padding: .75rem .5rem; display: flex; flex-direction: column; align-items: center; gap: .15rem; }
+.imp-swal-box i { font-size: 1.1rem; opacity: .8; }
+.imp-swal-box b { font-size: 1.6rem; line-height: 1.2; }
+.imp-swal-box span { font-size: .85rem; }
+.imp-swal-box.is-update { background: #e6f4f6; color: #0c5566; }
+.imp-swal-box.is-create { background: #e7f8f3; color: #0f766e; }
+.imp-swal-box.is-skip { background: #f1f5f9; color: #475569; }
+.imp-swal-note { font-size: .85rem; color: #64748b; margin: 0; }
+</style>
 @endsection

@@ -77,13 +77,13 @@ ws.cell(1, 1, 'แม่แบบนำเข้าสินทรัพย์ �
 ws.cell(1, 1).alignment = Alignment(vertical='center')
 ws.row_dimensions[1].height = 30
 ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=N)
-ws.cell(2, 1, '① กรอก 1 แถวต่อ 1 เครื่อง เริ่มแถวที่ 6   ② หัวสีส้ม = ใช้จับคู่เครื่องเดิม ต้องมีอย่างน้อย 1 ช่อง   '
-              '③ หัวขีดแดง = ต้องกรอก   ④ ห้ามแก้ชื่อหัวตาราง   ⑤ แถวสีเทาคือตัวอย่าง ระบบข้ามให้เอง   '
-              'อ่านคำอธิบายทุกช่องที่แผ่น "วิธีกรอก"')
+ws.cell(2, 1, '1) กรอก 1 แถวต่อ 1 เครื่อง เริ่มแถวที่ 6     2) หัวสีส้ม = ใช้จับคู่เครื่องเดิม ต้องมีอย่างน้อย 1 ช่อง     '
+              '3) หัวขีดแดง = ต้องกรอก     4) ห้ามแก้ชื่อหัวตาราง     5) แถวสีเทาคือตัวอย่าง ระบบข้ามให้เอง     '
+              '6) อ่านคำอธิบายทุกช่องที่แผ่น "วิธีกรอก"')
 ws.cell(2, 1).font = Font(name=FONT, size=10, color='334155')
-ws.cell(2, 1).alignment = Alignment(vertical='center', wrap_text=True)
+ws.cell(2, 1).alignment = Alignment(vertical='center', wrap_text=False)
 ws.cell(2, 1).fill = PatternFill('solid', fgColor='E6F4F6')
-ws.row_dimensions[2].height = 34
+ws.row_dimensions[2].height = 24
 
 # แถว 3: หัวกลุ่ม
 for c1, c2, label, color in GROUPS:
