@@ -41,7 +41,11 @@ class SurveyNormalizer
         'usage'       => ['ประเภทการใช้งาน'],
         'status'      => ['สถานภาพ'],
         'note'        => ['หมายเหตุ'],
+        'seq'         => ['ลำดับ'],
     ];
+
+    /** แถวตัวอย่างในแม่แบบ (คอลัมน์ลำดับเขียนว่า "ตัวอย่าง") — ข้ามเสมอ (2.9.2) */
+    public const EXAMPLE_MARK = 'ตัวอย่าง';
 
     private const REQUIRED = ['unit', 'name', 'serial', 'mac', 'type'];
 
@@ -64,6 +68,9 @@ class SurveyNormalizer
                 continue;
             }
             $get = fn (string $f) => isset($cols[$f]) ? self::clean($cells[$cols[$f]] ?? null) : null;
+            if (isset($cols['seq']) && trim((string) ($cells[$cols['seq']] ?? '')) === self::EXAMPLE_MARK) {
+                continue;
+            }
             // แถวที่ไม่มีข้อมูลหลักเลย (แถวว่าง/แถวสรุปท้ายตาราง) ข้าม
             if ($get('name') === null && $get('serial') === null && $get('mac') === null && $get('type') === null) {
                 continue;

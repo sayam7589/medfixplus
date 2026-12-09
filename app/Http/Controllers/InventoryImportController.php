@@ -65,20 +65,18 @@ class InventoryImportController extends Controller
         ['หมายเหตุ', 'เครื่องราชการ', false, 'รายละเอียดเพิ่มเติม (เฉพาะรายการใหม่)'],
     ];
 
-    /** แม่แบบ CSV (UTF-8 มี BOM ให้ Excel เปิดภาษาไทยถูก) — หัวตาราง + แถวตัวอย่างสมมติ 1 แถว */
+    /** ที่เก็บแม่แบบ Excel (สร้างด้วย resources/templates/build_import_template.py) */
+    public const TEMPLATE_FILE = 'templates/medfix-import-template.xlsx';
+
+    /**
+     * แม่แบบ Excel (2.9.2 — เดิมเป็น CSV เปิดใน Excel แล้วคอลัมน์แคบ เลขยาวกลายเป็น E+12 เลข 0 หน้าเบอร์โทรหาย)
+     * แผ่น COMPUTER: หัวกลุ่ม · หัวตาราง (สีส้ม = ใช้จับคู่) · แถวตัวอย่างที่ระบบข้ามเอง · ช่องเลขยาวตั้งเป็นข้อความ · dropdown
+     * แผ่น วิธีกรอก: คำอธิบายทุกคอลัมน์
+     */
     public function template()
     {
-        $fh = fopen('php://temp', 'r+');
-        fwrite($fh, "\xEF\xBB\xBF");
-        fputcsv($fh, array_column(self::TEMPLATE_COLUMNS, 0));
-        fputcsv($fh, array_column(self::TEMPLATE_COLUMNS, 1));
-        rewind($fh);
-        $csv = stream_get_contents($fh);
-        fclose($fh);
-
-        return response($csv, 200, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="medfix-import-template.csv"',
+        return response()->download(resource_path(self::TEMPLATE_FILE), 'medfix-import-template.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ]);
     }
 

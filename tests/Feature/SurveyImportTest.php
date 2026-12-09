@@ -253,21 +253,59 @@ class SurveyImportTest extends TestCase
             ->assertSee('"inv_storage_type":"HDD+SSD"', false)->assertSee('"inv_os_version":"Windows 7"', false);
     }
 
+    /** 2.9.2: แม่แบบเป็น Excel · แถวตัวอย่างถูกข้าม · แก้แถวตัวอย่างเป็นข้อมูลจริงแล้วนำเข้าได้ */
     public function test_template_downloads_and_round_trips_through_import(): void
     {
         $res = $this->actingAs($this->sa)->get('/inventory_import/template')->assertOk();
-        $this->assertStringContainsString('text/csv', $res->headers->get('Content-Type'));
-        $csv = $res->getContent();
-        $this->assertStringStartsWith("\xEF\xBB\xBF", $csv, 'มี BOM ให้ Excel เปิดภาษาไทยถูก');
+        $this->assertStringContainsString('spreadsheetml', $res->headers->get('Content-Type'));
+        $this->assertStringContainsString('medfix-import-template.xlsx', $res->headers->get('Content-Disposition'));
+        $src = resource_path(\App\Http\Controllers\InventoryImportController::TEMPLATE_FILE);
 
-        $path = tempnam(sys_get_temp_dir(), 'tpl');
-        file_put_contents($path, $csv);
-        $token = $this->upload(new UploadedFile($path, 'medfix-import-template.csv', null, null, true));
+        // ไฟล์ตามที่ดาวน์โหลด: มีแต่แถวตัวอย่าง → ระบบข้าม ไม่มีอะไรให้นำเข้า
+        $this->actingAs($this->sa)->post('/inventory_import', ['file' => new UploadedFile($src, 'medfix-import-template.xlsx', null, null, true)])
+            ->assertSessionHasErrors('file');
+        $this->assertSame(0, Inventory::where('inv_name', 'MED-SV-001-D')->count());
+
+        // ผู้ใช้แก้ "ตัวอย่าง" เป็นลำดับ 1 → นำเข้าได้ 1 เครื่อง ค่าเลขยาว/เบอร์โทรไม่เพี้ยน
+        $path = tempnam(sys_get_temp_dir(), 'tpl') . '.xlsx';
+        copy($src, $path);
+        $zip = new ZipArchive();
+        $zip->open($path);
+        $this->assertSame(SurveyNormalizer::EXAMPLE_MARK, \App\Support\Import\SpreadsheetReader::read($src, 'xlsx', 'COMPUTER')[5][0] ?? null);
+        $xml = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $xml = preg_replace('/(<c r="A5"[^>]*>)<is><t>[^<]*<\/t><\/is>/', '<c r="A5" t="inlineStr"><is><t>1</t></is>', $xml, 1, $n);
+        $this->assertSame(1, $n);
+        $zip->addFromString('xl/worksheets/sheet1.xml', $xml);
+        $zip->close();
+
+        $token = $this->upload(new UploadedFile($path, 'medfix-import-template.xlsx', null, null, true));
         $this->actingAs($this->sa)->get("/inventory_import/{$token}")->assertOk()->assertSee('ตรวจตัวอย่างก่อนนำเข้า');
         $this->actingAs($this->sa)->post("/inventory_import/{$token}/apply");
         $inv = Inventory::where('inv_name', 'MED-SV-001-D')->firstOrFail();
         $this->assertSame('เครื่องคอมพิวเตอร์ สำหรับงานสำนักงาน', $inv->type->type_name);
         $this->assertSame('AA-BB-CC-DD-EE-FF', $inv->inv_mac_address);
+        $this->assertSame('7021358450000', $inv->inv_rtaf_serial);
+    }
+
+    /** แม่แบบต้องตรงกับระบบ: หัวตาราง = TEMPLATE_COLUMNS · dropdown ประเภท = ประเภทที่เปิดใช้ทั้งหมด */
+    public function test_template_matches_system_columns_and_types(): void
+    {
+        $src = resource_path(\App\Http\Controllers\InventoryImportController::TEMPLATE_FILE);
+        $sheet = \App\Support\Import\SpreadsheetReader::read($src, 'xlsx', 'COMPUTER');
+        $header = array_values(array_filter($sheet[4] ?? [], fn ($v) => $v !== null && $v !== ''));
+        $this->assertSame(array_column(\App\Http\Controllers\InventoryImportController::TEMPLATE_COLUMNS, 0), $header);
+
+        $lists = \App\Support\Import\SpreadsheetReader::read($src, 'xlsx', 'รายการ');
+        $types = [];
+        foreach ($lists as $row => $cells) {
+            if ($row > 1 && !empty($cells[0])) {
+                $types[] = $cells[0];
+            }
+        }
+        $active = DB::table('inventory_type')->where('is_active', true)->pluck('type_name')->all();
+        sort($types);
+        sort($active);
+        $this->assertSame($active, $types, 'รายการประเภทในแม่แบบต้องตรงกับประเภทที่เปิดใช้ (สร้างแม่แบบใหม่ด้วย build_import_template.py)');
     }
 
     public function test_upload_page_explains_format_and_menu_sits_at_bottom(): void
