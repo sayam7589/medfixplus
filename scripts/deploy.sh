@@ -121,8 +121,18 @@ EXPECT="$(php artisan medfix:version --field=version)"
 URL="$(php artisan medfix:version --field=url)"
 # จากนี้ deploy ทำครบแล้ว — ถ้าตรวจไม่ผ่านให้บอกชัดว่าเป็นผลตรวจ ไม่ใช่ deploy พัง
 checkfail() { printf '\033[31m  ✗ %s\033[0m\n  (deploy ทำครบทุกขั้นแล้ว แต่ตรวจหน้าเว็บจริงไม่ผ่าน — แจ้งทีมพร้อมข้อความนี้)\n' "$1"; trap - ERR; exit 2; }
-HTML="$(curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "${URL}/login?deploycheck=$(date +%s)" || true)"
+PAGE="$(mktemp)"
+FINAL="$(curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' -o "$PAGE" -w '%{url_effective}' "${URL}/login?deploycheck=$(date +%s)" || true)"
+HTML="$(cat "$PAGE")"; rm -f "$PAGE"
 [ -n "$HTML" ] || checkfail "เปิด ${URL}/login ไม่ได้"
+# 2.12.4: ถ้าเว็บเปิดผ่าน https ลิงก์/ฟอร์มในหน้าต้องไม่เป็น http:// (เคยทำให้ปุ่มทดลองนำเข้าขึ้น 419)
+case "$FINAL" in
+    https://*)
+        if printf '%s' "$HTML" | grep -qE '(href|action|formaction|src)="http://'; then
+            checkfail "หน้า login (https) ยังมีลิงก์/ฟอร์มเป็น http:// — ฟอร์มจะส่งไม่ผ่าน (419)"
+        fi
+        ok "ลิงก์และฟอร์มในหน้าเป็น https" ;;
+esac
 LIVE="$(printf '%s' "$HTML" | grep -o 'name="medfix-version" content="[^"]*"' | head -1 | sed 's/.*content="//; s/"$//' || true)"
 [ "$LIVE" = "$EXPECT" ] || checkfail "หน้าเว็บจริงแสดงเวอร์ชัน '${LIVE:-ไม่พบ}' แต่โค้ดคือ '$EXPECT'"
 ok "หน้า login แสดงเวอร์ชัน $LIVE"
