@@ -50,6 +50,18 @@ class InventoryTypeCatalog
 
     public const UNGROUPED_LABEL = 'ยังไม่จัดกลุ่ม';
 
+    /**
+     * จำนวนสินทรัพย์ที่ยังใช้ "ประเภทเดิม" (ประเภทที่ปิดใช้แล้ว) ทั้งระบบ — 2.9.1
+     * ใช้ซ่อนเมนู "จัดกลุ่มประเภทสินทรัพย์" เมื่อเคลียร์ครบ (เป็น 0) และให้เมนูกลับมาเองถ้ามีของเก่าโผล่อีก
+     */
+    public static function legacyInventoryCount(): int
+    {
+        return \Illuminate\Support\Facades\DB::table('inventory as i')
+            ->join('inventory_type as t', 'i.inv_type', '=', 't.id')
+            ->where('t.is_active', false)
+            ->count();
+    }
+
     public static function shortName(?string $name): string
     {
         return self::SHORT_NAMES[$name] ?? (string) $name;

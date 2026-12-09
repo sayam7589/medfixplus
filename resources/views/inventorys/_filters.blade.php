@@ -11,7 +11,10 @@
                 @foreach (Cat::GROUP_LABELS as $g => $label)
                     <option value="{{ $g }}">{{ $g }}. {{ $label }}</option>
                 @endforeach
-                <option value="0">{{ Cat::UNGROUPED_LABEL }} (ประเภทเดิม)</option>
+                {{-- 2.9.1: แสดงเฉพาะเมื่อยังมีสินทรัพย์ประเภทเดิมที่ผู้ใช้คนนี้เห็น --}}
+                @if ($filterTypes->contains(fn ($t) => (int) $t['group'] === 0))
+                    <option value="0">{{ Cat::UNGROUPED_LABEL }} (ประเภทเดิม)</option>
+                @endif
             </select>
         </div>
         <div class="col-6 col-md-3 mb-2">

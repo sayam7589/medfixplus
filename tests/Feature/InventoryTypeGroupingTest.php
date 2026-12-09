@@ -198,6 +198,8 @@ class InventoryTypeGroupingTest extends TestCase
 
     public function test_regroup_menu_only_for_superadmin(): void
     {
+        // 2.9.1: เมนูแสดงเมื่อยังมีสินทรัพย์ประเภทเดิม — ใส่ไว้ 1 เครื่องให้เทสต์เรื่องสิทธิ์ได้
+        $this->makeInventory($this->dep, ['inv_type' => $this->legacyType('Desktop', true)]);
         $admin = $this->makeUser(['user', 'admin', 'AAA']);
         $sa = $this->makeUser(['user', 'admin', 'superadmin']);
         $this->actingAs($admin)->get('/dashboard')->assertDontSee('จัดกลุ่มประเภทสินทรัพย์');

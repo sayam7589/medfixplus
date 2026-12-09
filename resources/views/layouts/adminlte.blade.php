@@ -237,14 +237,19 @@
                                 </li>
                             </ul>
                         </li>
-                        <li class="nav-item">
+                        {{-- 2.9.1: ซ่อนเมนูเมื่อไม่มีสินทรัพย์ประเภทเดิมเหลือแล้ว (หน้า /inventory_types/regroup ยังเปิดได้) --}}
+                        @php($legacyLeft = \App\Support\InventoryTypeCatalog::legacyInventoryCount())
+                        @if ($legacyLeft > 0)
+                        <li class="nav-item" id="menuRegroup">
                             <a href="{{ route('inventory_types.regroup') }}" class="nav-link">
                                 <i class="nav-icon fas fa-layer-group"></i>
                                 <p>
                                     จัดกลุ่มประเภทสินทรัพย์
+                                    <span class="right badge badge-warning">{{ number_format($legacyLeft) }}</span>
                                 </p>
                             </a>
                         </li>
+                        @endif
                         <li class="nav-item">
                             <a href="{{ route('inventory_brands.create') }}" class="nav-link">
                                 <i class="nav-icon fas fa-box"></i>
