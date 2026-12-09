@@ -162,6 +162,11 @@ class InventoryListAndChartTest extends TestCase
 
         $this->assertStringContainsString('<div class="card card-primary">', $html, 'มีพื้นการ์ด');
         $this->assertStringContainsString('6 รายการในหน่วยของคุณ', $html);
+        $this->assertSame('laptop', InventoryTypeCatalog::icon('เครื่องคอมพิวเตอร์โน้ตบุ๊ก สำหรับงานสำนักงาน'));
+        $this->assertSame('print', InventoryTypeCatalog::icon('เครื่องพิมพ์ Multifunction ชนิดเลเซอร์ หรือชนิด LED ขาวดำ'));
+        $this->assertSame('chalkboard', InventoryTypeCatalog::icon('จอรับภาพ ชนิดมอเตอร์ไฟฟ้า'));
+        $this->assertSame('tv', InventoryTypeCatalog::icon('อื่นๆ: Monitor'));
+        $this->assertSame('cube', InventoryTypeCatalog::icon('อื่นๆ: เก้าอี้'));
         $this->assertStringContainsString('id="fSearch"', $html);
         $this->assertSame(5, substr_count($this->between($html, 'id="fGroup"', 'mf-filterbar'), 'class="mf-seg-item'), 'ทั้งหมด + 3 กลุ่ม + ยังไม่จัดกลุ่ม');
         $this->assertStringContainsString('>ทุกประเภท</option>', $html);
@@ -172,7 +177,17 @@ class InventoryListAndChartTest extends TestCase
         $this->assertStringNotContainsString("alert(", $html, 'ไม่ใช้ alert ของเบราว์เซอร์');
         $this->assertStringContainsString('aria-label="ลบ เครื่องทดสอบ"', $html, 'ปุ่มไอคอนมีชื่อให้โปรแกรมอ่านจอ');
 
+        // หัวหน้า + การ์ดสรุป (นับจากข้อมูลของหน่วยตัวเอง) + ไอคอนประเภท + ป้ายสถานะใต้ชื่อเครื่อง
+        $this->assertStringContainsString('class="mf-page-hero"', $html);
+        $this->assertStringContainsString('ของกองบริการ ทั้งหมด 6&nbsp;รายการ', $html);
+        preg_match_all('/<h3 class="mf-kpi-value">([\d,]+)<\/h3>/u', $html, $m);
+        $this->assertSame(['0', '0', '1', '0'], $m[1], 'ใช้งาน / ไม่ใช้งาน / รอจัดกลุ่ม (Desktop) / แจ้งซ่อมค้าง');
+        $this->assertStringContainsString('data-kpi-filter="group" data-value="0"', $html, 'admin กดดูรายการรอจัดกลุ่ม (ไปหน้าจัดกลุ่มไม่ได้)');
+        $this->assertStringContainsString('fa-desktop', $html);
+        $this->assertStringContainsString('data-export="เครื่องทดสอบ"', $html);
+
         $super = $this->makeUser(['user', 'admin', 'superadmin', 'SV']);
-        $this->actingAs($super)->get('/inventorys_index')->assertSee('นำเข้าไฟล์</a>', false);
+        $this->actingAs($super)->get('/inventorys_index')->assertSee('นำเข้าไฟล์</a>', false)
+            ->assertSee(route('inventory_types.regroup'), false);
     }
 }

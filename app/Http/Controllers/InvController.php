@@ -54,7 +54,17 @@ class InvController extends Controller
             ->map(fn ($rows) => $rows->pluck('panag')->filter()->unique()->sort()->values())->sortKeys();
         $filterUsages = $extras->pluck('inv_usage_type')->filter()->unique()->sort()->values();
 
-        return view('inventorys.index', compact('inventory', 'extras', 'filterTypes', 'filterUnits', 'filterUsages'));
+        // 2.10.0: การ์ดสรุปบนหัวหน้า — นับจากรายการที่ผู้ใช้คนนี้เห็นจริงเท่านั้น
+        $statusOf = fn ($r) => $r->inv_status === null || $r->inv_status === '' ? null : (int) $r->inv_status;
+        $stats = [
+            'total' => $inventory->count(),
+            'active' => $inventory->filter(fn ($r) => $statusOf($r) === 1)->count(),
+            'inactive' => $inventory->filter(fn ($r) => $statusOf($r) === 0)->count(),
+            'ungrouped' => $extras->filter(fn ($e) => ! (int) ($e->type?->type_group))->count(),
+            'repairs' => Medfix::whereIn('inv_id', $inventory->pluck('id'))->where('medfix_status', 0)->distinct()->count('inv_id'),
+        ];
+
+        return view('inventorys.index', compact('inventory', 'extras', 'filterTypes', 'filterUnits', 'filterUsages', 'stats'));
         // $inventory = Inventory::all();
 
 

@@ -1273,3 +1273,81 @@ button:focus-visible,
 }
 /* ชื่อประเภทยาว ไม่บีบจนเหลือคำละบรรทัด */
 .table td.mf-type { min-width: 11rem; }
+
+/* ============================================================
+   หัวหน้าแบบมีภาพประกอบ (mf-page-hero) + การ์ดสรุปที่กดกรองได้ — 2.10.0
+   ============================================================ */
+.mf-page-hero-wrap { padding-bottom: .25rem; }
+.mf-page-hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.1rem 1.5rem 1.2rem;
+    background: var(--mf-surface);
+    border: 1px solid var(--mf-border);
+    border-radius: var(--mf-radius);
+    box-shadow: var(--mf-shadow);
+    overflow: hidden;
+}
+.mf-page-hero-text { flex: 1 1 auto; min-width: 0; }
+.mf-page-hero .breadcrumb { margin: 0 0 .35rem; padding: 0; font-size: .85rem; }
+.mf-page-hero h1 { margin: 0; }
+.mf-page-hero-sub { margin: .55rem 0 0; color: var(--mf-text-2); line-height: 1.6; }
+.mf-page-hero-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+.mf-page-hero-actions .btn { display: inline-flex; align-items: center; gap: .45rem; }
+.mf-page-hero-art { flex: 0 0 auto; width: 260px; height: auto; }
+
+.mf-kpi-row { margin-top: .25rem; }
+.mf-kpi-sub { margin: .2rem 0 0; color: var(--mf-text-muted); font-size: .8rem; line-height: 1.5; }
+.mf-kpi-icon.is-muted { background: #eef2f6; color: var(--mf-text-2); }
+button.mf-kpi-link {
+    width: 100%;
+    border: 0;
+    border-top: 1px solid var(--mf-border-2);
+    background: transparent;
+    padding-left: 0;
+    padding-right: 0;
+    text-align: left;
+    cursor: pointer;
+}
+button.mf-kpi-link:focus-visible { outline: 2px solid var(--mf-primary); outline-offset: 2px; border-radius: 4px; }
+
+/* ไอคอนประเภท + ป้ายสถานะในตาราง */
+.mf-type-cell { display: inline-flex; align-items: center; gap: .65rem; }
+.mf-type-ic {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--mf-primary-50);
+    color: var(--mf-primary);
+    font-size: .85rem;
+}
+.mf-name { font-weight: 500; }
+.mf-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    margin-top: .15rem;
+    font-size: .76rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--mf-text-muted);
+}
+.mf-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #b6c2cd; }
+.mf-status.is-on { color: var(--mf-success); }
+.mf-status.is-on::before { background: var(--mf-success); }
+
+@media (max-width: 991.98px) {
+    .mf-page-hero-art { width: 200px; }
+}
+@media (max-width: 767.98px) {
+    .mf-page-hero { padding: 1rem; }
+    .mf-page-hero-art { display: none; }
+    .mf-page-hero-actions .btn { flex: 1 1 auto; justify-content: center; }
+    .mf-kpi-value { font-size: 1.45rem; }
+}

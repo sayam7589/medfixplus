@@ -26,36 +26,135 @@
         </button>
     </div>
  @endif
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
+    {{-- 2.10.0: หัวหน้าแบบมีภาพประกอบ (ชีสะวาดใหม่ โทนธีม) + การ์ดสรุปที่กดแล้วกรองรายการได้ --}}
+    @php
+        $units = $filterUnits->keys();
+        $scopeText = $units->count() === 0 ? 'ในหน่วยของคุณ' : ($units->count() <= 2 ? 'ของ' . $units->implode(' และ ') : 'ของ ' . $units->count() . ' หน่วยที่คุณดูแล');
+        $pct = fn ($n) => $stats['total'] ? round($n * 100 / $stats['total']) : 0;
+    @endphp
+    <section class="content-header mf-page-hero-wrap">
         <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1>รายการบัญชีสินทรัพย์</h1>
-                </div>
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
+            <div class="mf-page-hero">
+                <div class="mf-page-hero-text">
+                    <ol class="breadcrumb">
                         <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
                         <li class="breadcrumb-item active">รายการบัญชีสินทรัพย์</li>
                     </ol>
+                    <h1>รายการบัญชีสินทรัพย์</h1>
+                    <p class="mf-page-hero-sub">ครุภัณฑ์คอมพิวเตอร์และอุปกรณ์{{ $scopeText }} ทั้งหมด {{ number_format($stats['total']) }}&nbsp;รายการ</p>
+                    <div class="mf-page-hero-actions">
+                        <a href="{{ route('inventorys.create') }}" class="btn btn-primary"><i class="fas fa-plus" aria-hidden="true"></i> เพิ่มบัญชีสินทรัพย์</a>
+                        @role('superadmin')
+                            <a href="{{ route('inventory_import.index') }}" class="btn btn-default"><i class="fas fa-file-import" aria-hidden="true"></i> นำเข้าไฟล์</a>
+                        @endrole
+                    </div>
                 </div>
+                <svg class="mf-page-hero-art" viewBox="0 0 280 160" aria-hidden="true" focusable="false">
+                    <ellipse cx="166" cy="96" rx="112" ry="60" fill="#e6f3f7"/>
+                    <circle cx="238" cy="34" r="22" fill="#d9f3ef"/>
+                    <circle cx="40" cy="58" r="5" fill="#14b8a6" opacity=".35"/>
+                    <circle cx="258" cy="128" r="4" fill="#0c7187" opacity=".3"/>
+                    <rect x="92" y="26" width="120" height="82" rx="10" fill="#fff" stroke="#0c7187" stroke-width="3"/>
+                    <rect x="102" y="36" width="100" height="58" rx="5" fill="#e6f3f7"/>
+                    <rect x="114" y="70" width="12" height="16" rx="3" fill="#14b8a6"/>
+                    <rect x="132" y="58" width="12" height="28" rx="3" fill="#0c7187"/>
+                    <rect x="150" y="64" width="12" height="22" rx="3" fill="#14b8a6"/>
+                    <rect x="168" y="48" width="12" height="38" rx="3" fill="#0a637b"/>
+                    <path d="M142 108h20l4 16h-28z" fill="#0a637b"/>
+                    <rect x="128" y="123" width="48" height="7" rx="3.5" fill="#085468"/>
+                    <rect x="38" y="80" width="66" height="44" rx="6" fill="#fff" stroke="#0c7187" stroke-width="3"/>
+                    <rect x="45" y="87" width="52" height="30" rx="3" fill="#d9f3ef"/>
+                    <path d="M54 104l8-8 7 6 12-12" fill="none" stroke="#0c7187" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="28" y="123" width="86" height="7" rx="3.5" fill="#0c7187"/>
+                    <g transform="rotate(8 230 100)">
+                        <rect x="206" y="70" width="48" height="60" rx="8" fill="#fff" stroke="#14b8a6" stroke-width="3"/>
+                        <circle cx="230" cy="80" r="3" fill="#14b8a6"/>
+                        <rect x="214" y="90" width="12" height="12" rx="2" fill="#085468"/>
+                        <rect x="234" y="90" width="12" height="12" rx="2" fill="#085468"/>
+                        <rect x="214" y="110" width="12" height="12" rx="2" fill="#085468"/>
+                        <rect x="236" y="112" width="4" height="4" fill="#085468"/>
+                        <rect x="242" y="118" width="4" height="4" fill="#085468"/>
+                        <rect x="236" y="120" width="4" height="4" fill="#085468"/>
+                        <rect x="242" y="110" width="4" height="4" fill="#085468"/>
+                    </g>
+                    <circle cx="212" cy="30" r="13" fill="#14b8a6"/>
+                    <path d="M206 30l4.5 4.5 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
             </div>
         </div>
     </section>
 
     <section class="content">
-        <div class="col-12">
-            {{-- 2.10.0: เดิมขาดคลาส card (ไม่มีพื้นการ์ด) · หัวการ์ดมีจำนวนรายการ + ปุ่มหลักของหน้า --}}
+      <div class="container-fluid">
+        <div class="row mf-kpi-row" id="invKpis">
+            <div class="col-lg-3 col-6">
+                <div class="mf-kpi">
+                    <div class="mf-kpi-top">
+                        <div>
+                            <p class="mf-kpi-label">ใช้งานอยู่</p>
+                            <h3 class="mf-kpi-value">{{ number_format($stats['active']) }}</h3>
+                            <p class="mf-kpi-sub">{{ $pct($stats['active']) }}% ของทั้งหมด</p>
+                        </div>
+                        <span class="mf-kpi-icon is-success"><i class="fas fa-check-circle" aria-hidden="true"></i></span>
+                    </div>
+                    <button type="button" class="mf-kpi-link" data-kpi-filter="status" data-value="ใช้งาน">ดูเฉพาะที่ใช้งาน <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="mf-kpi">
+                    <div class="mf-kpi-top">
+                        <div>
+                            <p class="mf-kpi-label">ไม่ใช้งาน</p>
+                            <h3 class="mf-kpi-value">{{ number_format($stats['inactive']) }}</h3>
+                            <p class="mf-kpi-sub">{{ $pct($stats['inactive']) }}% ของทั้งหมด</p>
+                        </div>
+                        <span class="mf-kpi-icon is-muted"><i class="fas fa-power-off" aria-hidden="true"></i></span>
+                    </div>
+                    <button type="button" class="mf-kpi-link" data-kpi-filter="status" data-value="ไม่ใช้งาน">ดูเฉพาะที่ไม่ใช้งาน <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="mf-kpi">
+                    <div class="mf-kpi-top">
+                        <div>
+                            <p class="mf-kpi-label">รอจัดกลุ่มประเภท</p>
+                            <h3 class="mf-kpi-value">{{ number_format($stats['ungrouped']) }}</h3>
+                            <p class="mf-kpi-sub">{{ $stats['ungrouped'] ? 'ยังใช้ประเภทเดิม' : 'จัดกลุ่มครบแล้ว' }}</p>
+                        </div>
+                        <span class="mf-kpi-icon {{ $stats['ungrouped'] ? 'is-warning' : 'is-success' }}"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
+                    </div>
+                    @if ($stats['ungrouped'])
+                        @role('superadmin')
+                            <a href="{{ route('inventory_types.regroup') }}" class="mf-kpi-link">ไปจัดกลุ่มประเภท <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                        @else
+                            <button type="button" class="mf-kpi-link" data-kpi-filter="group" data-value="0">ดูรายการที่รอจัดกลุ่ม <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                        @endrole
+                    @else
+                        <span class="mf-kpi-link">ไม่มีรายการค้าง</span>
+                    @endif
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="mf-kpi">
+                    <div class="mf-kpi-top">
+                        <div>
+                            <p class="mf-kpi-label">แจ้งซ่อมค้าง</p>
+                            <h3 class="mf-kpi-value">{{ number_format($stats['repairs']) }}</h3>
+                            <p class="mf-kpi-sub">เครื่องที่ยังซ่อมไม่เสร็จ</p>
+                        </div>
+                        <span class="mf-kpi-icon {{ $stats['repairs'] ? 'is-warning' : 'is-success' }}"><i class="fas fa-tools" aria-hidden="true"></i></span>
+                    </div>
+                    <a href="{{ route('medfix') }}" class="mf-kpi-link">ดูรายการแจ้งซ่อม <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            {{-- 2.10.0: เดิมขาดคลาส card (ไม่มีพื้นการ์ด) --}}
             <div class="card card-primary">
                 <div class="card-header mf-card-head">
                     <h3 class="card-title">ข้อมูลสินทรัพย์</h3>
                     <span class="mf-total">{{ number_format($inventory->count()) }} รายการในหน่วยของคุณ</span>
-                    <div class="mf-head-actions">
-                        @role('superadmin')
-                            <a href="{{ route('inventory_import.index') }}" class="btn btn-default btn-sm"><i class="fas fa-file-import" aria-hidden="true"></i> นำเข้าไฟล์</a>
-                        @endrole
-                        <a href="{{ route('inventorys.create') }}" class="btn btn-primary btn-sm"><i class="fas fa-plus" aria-hidden="true"></i> เพิ่มบัญชีสินทรัพย์</a>
-                    </div>
                 </div>
                 <!-- /.card-header -->
                 <div class="card-body">
@@ -112,8 +211,15 @@
                                     data-status="{{ $statusText }}" data-network="{{ $ext?->inv_network }}" data-usage="{{ $ext?->inv_usage_type }}">
                                     <td><input type="checkbox" class="row-select" value="{{ $invs->id }}" aria-label="เลือก {{ $invs->inv_name }}"></td>
                                     <td>{{ $loop->iteration }}</td>
-                                    <td class="mf-type">{{ $ext ? $ext->type_label : $invs->type_name }}</td>
-                                    <td class="mf-nowrap">{{ $invs->inv_name }}</td>
+                                    @php $typeLabel = $ext ? $ext->type_label : $invs->type_name; @endphp
+                                    <td class="mf-type"><span class="mf-type-cell"><span class="mf-type-ic"><i class="fas fa-{{ \App\Support\InventoryTypeCatalog::icon($typeLabel) }}" aria-hidden="true"></i></span><span>{{ $typeLabel }}</span></span></td>
+                                    {{-- ชื่อเครื่อง + ป้ายสถานะ (ส่งออก Excel/PDF เฉพาะชื่อ ผ่าน data-export) --}}
+                                    <td class="mf-nowrap" data-export="{{ $invs->inv_name }}">
+                                        <div class="mf-name">{{ $invs->inv_name }}</div>
+                                        @if ($statusText !== '')
+                                            <span class="mf-status {{ $statusText === 'ใช้งาน' ? 'is-on' : 'is-off' }}">{{ $statusText }}</span>
+                                        @endif
+                                    </td>
                                     {{-- MAC หลายค่าคั่นด้วย / → ตัดบรรทัดที่ / เท่านั้น ไม่ตัดกลางค่า --}}
                                     <td class="mf-code">{!! collect(explode('/', (string) $invs->inv_mac_address))->map(fn ($m) => '<span class="text-nowrap">' . e($m) . '</span>')->implode('/<wbr>') !!}</td>
                                     <td class="mf-code text-nowrap">{{ $invs->inv_rtaf_serial }}</td>
@@ -162,6 +268,7 @@
             </div>
             <!-- /.card -->
         </div>
+      </div>
     </section>
 </div>
 
@@ -205,6 +312,12 @@
     $('#example1').on('change', '.row-select', function() {
         selectedRows[$(this).val()] = this.checked;
     });
+
+    // ส่งออก: ช่องที่มี data-export ใช้ค่านั้น (เช่น ชื่อเครื่องไม่เอาป้ายสถานะ) · ช่องอื่นตัด HTML ออก
+    function exportBody(data, row, col, node) {
+        var v = node && node.getAttribute ? node.getAttribute('data-export') : null;
+        return v !== null ? v : $('<div>').html(data).text().replace(/\s+/g, ' ').trim();
+    }
 
     var table = $('#example1').DataTable({
         "paging": true,
@@ -275,6 +388,7 @@
         text: '<i class="far fa-file-excel" aria-hidden="true"></i> ส่งออก Excel',
         className: 'btn-sm',
         exportOptions: {
+            format: { body: exportBody },
             columns: ':not(:first-child):not(:last-child)' // Exclude the last column (actions)
         }
     },
@@ -287,6 +401,7 @@
         title: '',
         filename: 'รายงานบัญชีสินทรัพย์', // ✅ ชื่อไฟล์ PDF ที่จะดาวน์โหลด
         exportOptions: {
+            format: { body: exportBody },
             // ✅ เลือกเฉพาะคอลัมน์สำคัญให้พอดีกระดาษ A4 แนวนอน
             // 1=ลำดับ, 2=ประเภทสินทรัพย์, 3=ชื่อเครื่อง, 4=macaddress, 5=เลขครุภัณฑ์,
             // 6=หน่วยผู้ใช้, 7=แผนก, 8=ผู้ถือครอง, 9=สถานะ, 10=วันที่ติดตั้ง
@@ -543,6 +658,14 @@
     });
     function clearAll() { setGroup(''); $selects.val(''); $('#fSearch').val(''); table.search(''); apply(true); }
     $('#fClear').on('click', clearAll);
+    // การ์ดสรุปบนหัวหน้า → กรองรายการ แล้วเลื่อนลงไปที่ตาราง
+    $('#invKpis').on('click', '[data-kpi-filter]', function () {
+        var k = $(this).data('kpi-filter'), val = String($(this).data('value'));
+        if (k === 'group') setGroup(val); else $selects.filter('[data-filter="' + k + '"]').val(val);
+        apply(true);
+        var top = $('#invFilters').offset().top - 70;
+        $('html, body').animate({ scrollTop: top }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250);
+    });
     $('#example1').on('click', '.js-clear-all', clearAll);
     apply(false);
 

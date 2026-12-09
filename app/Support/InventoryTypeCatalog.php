@@ -71,6 +71,38 @@ class InventoryTypeCatalog
 
     public const USAGE_TYPES = ['ธุรการ(ทั่วไป)', 'ห้องตรวจ', 'ห้องตรวจ + ระบบคิว', 'หอผู้ป่วย', 'หอผู้ป่วยใน', 'ห้องผ่าตัด'];
 
+    /**
+     * ไอคอน Font Awesome 5 (solid) ตามชื่อประเภท — ใช้ในตารางรายการ (2.10.0)
+     * ลำดับสำคัญ: โน้ตบุ๊ก/แท็บเล็ต/แม่ข่าย ต้องเช็กก่อนคำว่า "คอมพิวเตอร์", จอรับภาพก่อนจอ
+     */
+    public static function icon(?string $label): string
+    {
+        $t = mb_strtolower((string) $label);
+        $map = [
+            'laptop' => ['โน้ตบุ๊ก', 'labtop', 'laptop', 'notebook'],
+            'tablet-alt' => ['แท็บเล็ต', 'tablet', 'ipad'],
+            'server' => ['แม่ข่าย', 'server'],
+            'print' => ['เครื่องพิมพ์', 'printer', 'ink tank', 'multifunction'],
+            'file-image' => ['สแกน', 'scanner'],
+            'chalkboard' => ['จอรับภาพ', 'screen'],
+            'photo-video' => ['โปรเจค', 'projector'],
+            'tv' => ['โทรทัศน์', 'tv', 'monitor', 'จอ'],
+            'video' => ['กล้อง', 'camera'],
+            'volume-up' => ['ขยายเสียง', 'speaker', 'ลำโพง'],
+            'network-wired' => ['switch', 'router', 'เครือข่าย'],
+            'desktop' => ['คอมพิวเตอร์', 'desktop', 'all in one', 'pc'],
+        ];
+        foreach ($map as $icon => $words) {
+            foreach ($words as $w) {
+                if (str_contains($t, $w)) {
+                    return $icon;
+                }
+            }
+        }
+
+        return 'cube';
+    }
+
     public static function groupLabel(?int $group): string
     {
         return self::GROUP_LABELS[$group] ?? self::UNGROUPED_LABEL;
