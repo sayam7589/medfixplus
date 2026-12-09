@@ -13,7 +13,7 @@
     <!-- หน้านี้อยู่ใต้ /login/otp จึงต้องใช้ asset() แทน path แบบ relative -->
     <link rel="stylesheet" href="{{ asset('adminlte/plugins/fontawesome-free/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ asset('adminlte/dist/css/adminlte.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/medfix-theme.css') }}">
+    <link rel="stylesheet" href="{{ asset_v('css/medfix-theme.css') }}">
     <style>
         body { font-family: 'Kanit', sans-serif; }
 

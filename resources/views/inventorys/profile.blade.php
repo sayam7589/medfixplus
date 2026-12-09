@@ -15,7 +15,7 @@
     <!-- Theme style -->
     <link rel="stylesheet" href="{{ asset('adminlte/dist/css/adminlte.min.css') }}">
     <!-- MEDFIX+ Theme (โหลดหลัง adminlte.min.css) -->
-    <link rel="stylesheet" href="{{ asset('css/medfix-theme.css') }}">
+    <link rel="stylesheet" href="{{ asset_v('css/medfix-theme.css') }}">
 
     <style>
         body { font-family: 'Kanit', sans-serif; background: #f6f8fa; }

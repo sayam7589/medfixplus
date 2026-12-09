@@ -17,7 +17,7 @@
     <!-- Theme style -->
     <link rel="stylesheet" href="adminlte/dist/css/adminlte.min.css">
     <!-- MEDFIX+ Modern Theme -->
-    <link rel="stylesheet" href="css/medfix-theme.css">
+    <link rel="stylesheet" href="{{ asset_v('css/medfix-theme.css') }}">
     <style>
         body { font-family: 'Kanit', sans-serif; }
         /* โหลดระหว่างรอระบบ ทอ. ตรวจรหัสผ่าน (กันเข้าใจว่าค้าง/กดซ้ำ) */

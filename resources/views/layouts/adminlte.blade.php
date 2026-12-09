@@ -31,7 +31,7 @@
 
     </style>
     <!-- MEDFIX+ Modern Theme (ต้องโหลดหลัง adminlte.min.css) -->
-    <link rel="stylesheet" href="{{ asset('css/medfix-theme.css') }}">
+    <link rel="stylesheet" href="{{ asset_v('css/medfix-theme.css') }}">
 
     <!-- Page style -->
     @yield('style')

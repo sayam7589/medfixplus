@@ -49,7 +49,8 @@
                         @endrole
                     </div>
                 </div>
-                <svg class="mf-page-hero-art" viewBox="0 0 280 160" aria-hidden="true" focusable="false">
+                {{-- width/height กันภาพขยายเต็มจอถ้า CSS ยังไม่โหลด --}}
+                <svg class="mf-page-hero-art" width="260" height="149" viewBox="0 0 280 160" aria-hidden="true" focusable="false">
                     <ellipse cx="166" cy="96" rx="112" ry="60" fill="#e6f3f7"/>
                     <circle cx="238" cy="34" r="22" fill="#d9f3ef"/>
                     <circle cx="40" cy="58" r="5" fill="#14b8a6" opacity=".35"/>

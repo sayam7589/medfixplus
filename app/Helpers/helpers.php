@@ -286,3 +286,17 @@ if (!function_exists('beInputToDate')) {
         return checkdate($mo, $d, $y) ? sprintf('%04d-%02d-%02d', $y, $mo, $d) : false;
     }
 }
+
+if (!function_exists('asset_v')) {
+    /**
+     * asset() + ?v=<เวลาแก้ไขไฟล์> — 2.10.1
+     * ไฟล์ CSS/JS ของเราถูก cache ไว้ทั้งที่เบราว์เซอร์และ Cloudflare (max-age 4 ชม.)
+     * พอ deploy แล้วหน้า HTML ใหม่ได้ CSS เก่า → หน้าพัง · ใส่เลขเวอร์ชันให้ URL เปลี่ยนทุกครั้งที่ไฟล์เปลี่ยน
+     */
+    function asset_v(string $path): string
+    {
+        $file = public_path($path);
+
+        return asset($path) . (is_file($file) ? '?v=' . filemtime($file) : '');
+    }
+}

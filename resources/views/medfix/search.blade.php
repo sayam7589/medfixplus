@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="{{ asset('adminlte/plugins/datatables-responsive/css/responsive.bootstrap4.min.css') }}">
     <link rel="stylesheet" href="{{ asset('adminlte/plugins/datatables-buttons/css/buttons.bootstrap4.min.css') }}">
     <!-- MEDFIX+ Theme (โหลดหลัง adminlte.min.css) -->
-    <link rel="stylesheet" href="{{ asset('css/medfix-theme.css') }}">
+    <link rel="stylesheet" href="{{ asset_v('css/medfix-theme.css') }}">
 
     <style>
         body { font-family: 'Kanit', sans-serif; background: #f6f8fa; }
