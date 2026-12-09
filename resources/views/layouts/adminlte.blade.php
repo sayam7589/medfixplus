@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="utf-8">
+    @include('partials.version-meta')
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@hasSection('title')@yield('title') — MEDFIX+ @else MEDFIX+ @endif</title>
 
@@ -323,6 +324,7 @@
 
         <footer class="main-footer">
             <strong>Developed by Medical RTAF</strong>
+            <span class="float-right text-muted small mf-version">MEDFIX+ v{{ \App\Support\AppVersion::version() }}</span>
         </footer>
 
         <!-- Control Sidebar -->

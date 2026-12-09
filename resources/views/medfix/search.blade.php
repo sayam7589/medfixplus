@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="utf-8">
+    @include('partials.version-meta')
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ค้นหาสินทรัพย์ — MEDFIX+</title>
 
