@@ -440,6 +440,10 @@ class InvController extends Controller
 
             if($check){
                 toast('ลบข้อมูลเรียบร้อยแล้ว', 'success');
+                // 2.14.0: ลบจากหน้าตรวจข้อมูลซ้ำ → กลับหน้าเดิม (ค่าคงที่ ไม่รับ URL จากผู้ใช้)
+                if (request('back') === 'duplicates' && Auth::user()->hasRole('superadmin')) {
+                    return redirect()->route('inventory_duplicates.index');
+                }
                 return redirect()->route('inventorys.index');
             } else {
                 toast('เกิดข้อผิดพลาด', 'error');

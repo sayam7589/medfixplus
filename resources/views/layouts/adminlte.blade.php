@@ -176,6 +176,14 @@
                                         <p>เพิ่มบัญชีสินทรัพย์</p>
                                     </a>
                                 </li>
+                                @if (auth()->user()?->hasRole('superadmin'))
+                                    <li class="nav-item">
+                                        <a href="{{ route('inventory_duplicates.index', [], false) }}" class="nav-link">
+                                            <i class="far fa-circle nav-icon"></i>
+                                            <p>ตรวจข้อมูลซ้ำ</p>
+                                        </a>
+                                    </li>
+                                @endif
                             </ul>
                         </li>
                         <li class="nav-item">

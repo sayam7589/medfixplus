@@ -489,4 +489,23 @@ class SurveyImportTest extends TestCase
             ->assertSee('<option value="id:' . $long . '" selected>', false);
         $this->assertArrayHasKey('project_map', json_decode(Storage::disk('local')->get($path), true));
     }
+
+    // ---------- 2.14.0 คีย์ซ้ำกันในไฟล์ที่ตรงกับของเดิม ต้องไม่สร้างใหม่ ----------
+    public function test_rows_sharing_a_key_that_matches_existing_are_skipped_not_created(): void
+    {
+        $old = $this->makeInventory($this->dep, ['inv_serial_number' => 'SN-DUP-OLD', 'inv_mac_address' => null]);
+        $before = Inventory::count();
+        $token = $this->csvUpload([
+            $this->row([2 => 'PC-DUP-1', 4 => 'SN-DUP-OLD', 10 => 'AA-BB-CC-DD-EE-31']),
+            $this->row([2 => 'PC-DUP-2', 4 => 'SN-DUP-OLD', 10 => 'AA-BB-CC-DD-EE-32']),
+            $this->row([2 => 'PC-VM', 4 => 'SN-VM-1', 10 => '02-50-41-00-00-01']),
+            $this->row([2 => 'PC-VM2', 4 => 'SN-VM-2', 10 => '02-50-41-00-00-01']),
+        ]);
+        $this->actingAs($this->sa)->get("/inventory_import/{$token}")->assertOk()
+            ->assertSee('Serial/MAC ซ้ำกับแถวอื่นในไฟล์ และตรงกับรายการเดิม #' . $old->id);
+        $this->actingAs($this->sa)->post("/inventory_import/{$token}/apply");
+
+        $this->assertSame($before + 2, Inventory::count(), 'สร้างแค่ 2 เครื่องที่ MAC กลางเหมือนกัน (ไม่ถือว่าซ้ำ) · 2 แถวที่ Serial ตรงของเดิมถูกข้าม');
+        $this->assertSame(0, Inventory::whereIn('inv_name', ['PC-DUP-1', 'PC-DUP-2'])->count());
+    }
 }

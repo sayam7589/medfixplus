@@ -96,6 +96,7 @@ Route::group(['middleware' => ['auth']], function () {
 
 
     ///////////////////// จัดกลุ่มประเภทสินทรัพย์ (ประเภทเดิม → 3 กลุ่มใหม่) — superadmin เท่านั้น (2026-12-04)
+    Route::get('/inventory_duplicates', [\App\Http\Controllers\InventoryDuplicateController::class, 'index'])->name('inventory_duplicates.index')->middleware(['role:superadmin']); // 2.14.0
     Route::get('/inventory_types/regroup', [InventoryTypeRegroupController::class, 'index'])->name('inventory_types.regroup')->middleware(['role:superadmin']);
     Route::post('/inventory_types/regroup', [InventoryTypeRegroupController::class, 'apply'])->name('inventory_types.regroup.apply')->middleware(['role:superadmin']);
 

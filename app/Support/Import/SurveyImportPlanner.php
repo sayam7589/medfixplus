@@ -32,7 +32,7 @@ class SurveyImportPlanner
             if ($k = SurveyNormalizer::serialKey($inv->inv_serial_number)) {
                 $idx['serial'][$k][] = $inv->id;
             }
-            foreach (SurveyNormalizer::macs($inv->inv_mac_address) as $m) {
+            foreach (\App\Support\InventoryDuplicates::macs($inv->inv_mac_address) as $m) {
                 $idx['mac'][$m][] = $inv->id;
             }
             if ($k = SurveyNormalizer::nameKey($inv->inv_name)) {
@@ -178,6 +178,21 @@ class SurveyImportPlanner
      */
     private function match(array $keys, array $idx, array $dup, array $claimed): array
     {
+        // 2.14.0: MAC กลางของอะแดปเตอร์เสมือนใช้จับคู่ไม่ได้
+        $keys['macs'] = array_values(array_filter($keys['macs'], fn ($m) => !\App\Support\InventoryDuplicates::isGenericMac($m)));
+        // 2.14.0: คีย์ที่ซ้ำกันเองในไฟล์ แต่ตรงกับรายการเดิม → ห้ามสร้างใหม่ (เดิมสร้างเพิ่ม ทำให้ซ้ำกับของเดิม)
+        $dupHit = [];
+        if ($keys['serial'] && ($dup['serial'][$keys['serial']] ?? 0) > 1) {
+            $dupHit = array_merge($dupHit, $idx['serial'][$keys['serial']] ?? []);
+        }
+        foreach ($keys['macs'] as $m) {
+            if (($dup['mac'][$m] ?? 0) > 1) {
+                $dupHit = array_merge($dupHit, $idx['mac'][$m] ?? []);
+            }
+        }
+        $dupHit = array_values(array_unique($dupHit));
+        $dupReason = $dupHit ? 'Serial/MAC ซ้ำกับแถวอื่นในไฟล์ และตรงกับรายการเดิม #' . implode(', #', array_slice($dupHit, 0, 5)) . ' — ตรวจในไฟล์ว่าแถวไหนถูก' : null;
+
         $tries = [];
         if ($keys['serial'] && ($dup['serial'][$keys['serial']] ?? 0) === 1) {
             $tries['Serial'] = $idx['serial'][$keys['serial']] ?? [];
@@ -195,6 +210,9 @@ class SurveyImportPlanner
         }
 
         if (!$tries) {
+            if ($dupReason) {
+                return [null, null, $dupReason];
+            }
             // ไม่มีคีย์ที่ใช้ได้เลย ถ้าเพิ่มใหม่ จะนำเข้าซ้ำทุกครั้งที่อัปโหลดไฟล์
             return [null, null, ($keys['serial'] || $keys['macs'] || $keys['name'])
                 ? 'Serial / MAC / ชื่อเครื่อง ซ้ำกับแถวอื่นในไฟล์ทั้งหมด จับคู่ไม่ได้'
@@ -213,6 +231,10 @@ class SurveyImportPlanner
             if (count($ids) > 1) {
                 return [null, null, "{$by} ตรงกับรายการเดิมมากกว่า 1 รายการ (#" . implode(', #', array_slice($ids, 0, 5)) . ')'];
             }
+        }
+
+        if ($dupReason) {
+            return [null, null, $dupReason];
         }
 
         return [null, null, null]; // ไม่พบในระบบ → เพิ่มใหม่
