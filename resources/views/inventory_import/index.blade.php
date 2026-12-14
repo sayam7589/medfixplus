@@ -94,7 +94,7 @@
                                     <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>1 แถว = เครื่อง 1 เครื่อง · ควรมี Serial หรือ MAC หรือชื่อเครื่องอย่างน้อย 1 ช่อง</span></li>
                                     <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>ถ้าบันทึกเป็น CSV ให้เลือก <strong>CSV UTF-8</strong> ภาษาไทยจะไม่เพี้ยน</span></li>
                                 </ul>
-                                <a href="{{ route('inventory_import.template') }}" class="btn btn-outline-primary btn-block mt-3">
+                                <a href="{{ route('inventory_import.template') }}" class="btn btn-primary btn-lg btn-block mt-3">
                                     <i class="fas fa-file-excel mr-1"></i> ดาวน์โหลดแม่แบบ (Excel)
                                 </a>
                                 <small class="text-muted d-block mt-2" id="templateHint">มีแถวตัวอย่างสีเทา (ระบบข้ามให้เอง) · หัวสีส้ม = ใช้จับคู่เครื่องเดิม · คำอธิบายทุกช่องอยู่ที่แผ่น "วิธีกรอก"</small>

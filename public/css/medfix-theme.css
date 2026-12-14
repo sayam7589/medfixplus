@@ -374,6 +374,26 @@ a:hover { color: var(--mf-primary-600); }
     box-shadow: 0 4px 12px rgba(12, 113, 135, .25);
 }
 
+/* 2.12.7: ปุ่มหลักตอนกดไม่ได้ / ปุ่มเส้นขอบ เดิมหลุดเป็นสีน้ำเงินของ AdminLTE → ใช้สีธีม */
+.btn-primary:disabled,
+.btn-primary.disabled {
+    background: var(--mf-primary);
+    border-color: var(--mf-primary);
+    color: #fff;
+    opacity: .5;
+    box-shadow: none;
+}
+
+.btn-outline-primary { color: var(--mf-primary); border-color: var(--mf-primary); }
+.btn-outline-primary:hover,
+.btn-outline-primary:focus,
+.btn-outline-primary:not(:disabled):not(.disabled):active {
+    color: #fff;
+    background: var(--mf-primary);
+    border-color: var(--mf-primary);
+    box-shadow: 0 4px 12px rgba(12, 113, 135, .25);
+}
+
 .btn-success { background: var(--mf-success); border-color: var(--mf-success); }
 .btn-danger  { background: var(--mf-danger);  border-color: var(--mf-danger); }
 .btn-warning { background: var(--mf-warning); border-color: var(--mf-warning); color: #fff; }
