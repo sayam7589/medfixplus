@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Department;
+use App\Models\Inventory_brand;
+use App\Models\Project;
 use App\Models\Prefix;
 use App\Support\Import\SpreadsheetReader;
 use App\Support\Import\SurveyImportPlanner;
@@ -119,7 +121,7 @@ class InventoryImportController extends Controller
             'created_at' => now()->toIso8601String(),
             'rows' => $rows,
             'unit_map' => SurveyImportPlanner::guessUnits(array_values($units)),
-        ]);
+        ] + $this->guessMaps($rows));
 
         Log::info('inventory.survey_import.uploaded', ['user_id' => Auth::id(), 'rows' => count($rows), 'token' => $token]);
 
@@ -129,7 +131,7 @@ class InventoryImportController extends Controller
     public function preview(string $token, SurveyImportPlanner $planner)
     {
         $data = $this->load($token);
-        $plan = $planner->plan($data['rows'], $data['unit_map']);
+        $plan = $this->plan($planner, $data);
         $departments = Department::orderBy('gong')->orderBy('fay')->orderBy('panag')->get(['id', 'gong', 'fay', 'panag', 'short_name']);
 
         return view('inventory_import.preview', [
@@ -138,6 +140,10 @@ class InventoryImportController extends Controller
             'plan' => $plan,
             'unitMap' => $data['unit_map'],
             'departments' => $departments,
+            'projectMap' => $data['project_map'],
+            'brandMap' => $data['brand_map'],
+            'projects' => Project::orderBy('project_name')->get(['id', 'project_name']),
+            'brands' => Inventory_brand::orderBy('brand_name')->get(['id', 'brand_name']),
         ]);
     }
 
@@ -156,11 +162,33 @@ class InventoryImportController extends Controller
         return redirect()->route('inventory_import.preview', $token);
     }
 
+    /** บันทึกการจับคู่ยี่ห้อ/โครงการในไฟล์ กับของในระบบ (2.13.0) */
+    public function mapping(Request $request, string $token)
+    {
+        $data = $this->load($token);
+        foreach ([['project_map', 'projects', Project::pluck('id')], ['brand_map', 'brands', Inventory_brand::pluck('id')]] as [$key, $field, $ids]) {
+            $valid = $ids->map(fn ($id) => (int) $id)->flip();
+            $input = (array) $request->input($field, []);
+            $keys = array_keys($data[$key]);
+            foreach ($keys as $i => $k) {
+                $v = (string) ($input[$i] ?? 'new');
+                $ok = $v === 'new'
+                    || (str_starts_with($v, 'id:') && isset($valid[(int) substr($v, 3)]))
+                    || (str_starts_with($v, 'as:') && substr($v, 3) !== $k && in_array(substr($v, 3), $keys, true));
+                $data[$key][$k] = $ok ? $v : 'new';
+            }
+        }
+        $this->save($token, $data);
+        toast('บันทึกการจับคู่ยี่ห้อและโครงการแล้ว', 'success');
+
+        return redirect()->route('inventory_import.preview', $token);
+    }
+
     public function apply(string $token, SurveyImportPlanner $planner)
     {
         $data = $this->load($token);
         // คำนวณแผนใหม่จากข้อมูลปัจจุบันตอนกดยืนยัน (เผื่อมีคนแก้บัญชีสินทรัพย์ระหว่างดูตัวอย่าง)
-        $plan = $planner->plan($data['rows'], $data['unit_map']);
+        $plan = $this->plan($planner, $data);
         try {
             $result = $planner->apply($plan);
         } catch (QueryException $e) {
@@ -182,7 +210,7 @@ class InventoryImportController extends Controller
     public function check(string $token, SurveyImportPlanner $planner)
     {
         $data = $this->load($token);
-        $plan = $planner->plan($data['rows'], $data['unit_map']);
+        $plan = $this->plan($planner, $data);
         try {
             $result = $planner->apply($plan, true);
         } catch (QueryException $e) {
@@ -209,6 +237,20 @@ class InventoryImportController extends Controller
         return redirect()->route('inventory_import.preview', $token)->with('importError', $title . ': ' . $reason);
     }
 
+    private function plan(SurveyImportPlanner $planner, array $data): array
+    {
+        return $planner->plan($data['rows'], $data['unit_map'], $data['project_map'], $data['brand_map']);
+    }
+
+    /** เดาการจับคู่ยี่ห้อ/โครงการจากชื่อในไฟล์ (2.13.0) */
+    private function guessMaps(array $rows): array
+    {
+        return [
+            'project_map' => SurveyImportPlanner::guessProjects(array_values(array_filter(array_map(fn ($r) => $r['project'] ?? null, $rows)))),
+            'brand_map' => SurveyImportPlanner::guessBrands(array_values(array_map(fn ($r) => $r['brand'], $rows))),
+        ];
+    }
+
     private function path(string $token): string
     {
         return self::DIR . '/' . $token . '.json';
@@ -225,7 +267,14 @@ class InventoryImportController extends Controller
         $raw = Storage::disk('local')->get($this->path($token));
         abort_if($raw === null, 404, 'ไม่พบไฟล์ที่อัปโหลด (อาจนำเข้าไปแล้วหรือหมดอายุ) กรุณาอัปโหลดใหม่');
 
-        return json_decode($raw, true);
+        $data = json_decode($raw, true);
+        if (!isset($data['project_map'], $data['brand_map'])) {
+            // ไฟล์ที่อัปโหลดก่อน 2.13.0 → เดาการจับคู่ให้ครั้งแรกแล้วเก็บไว้
+            $data += $this->guessMaps($data['rows']);
+            $this->save($token, $data);
+        }
+
+        return $data;
     }
 
     private function purgeOld(): void

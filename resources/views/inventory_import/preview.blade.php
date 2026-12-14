@@ -97,21 +97,64 @@
                     </form>
                 </div>
 
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="card">
-                            <div class="card-header"><h3 class="card-title">2. ยี่ห้อที่จะสร้างใหม่ ({{ count($plan['new_brands']) }})</h3></div>
-                            <div class="card-body">{{ $plan['new_brands'] ? implode(', ', $plan['new_brands']) : '-' }}</div>
-                        </div>
+                {{-- 2.13.0: จับคู่ยี่ห้อ/โครงการในไฟล์ กับของในระบบ (เดิมสร้างใหม่ทุกชื่อที่ไม่ตรงตัว → โครงการซ้ำ) --}}
+                <div class="card" id="impMapping">
+                    <div class="card-header">
+                        <h3 class="card-title">2–3. จับคู่ยี่ห้อและโครงการในไฟล์ กับ ของในระบบ</h3>
+                        <span class="badge badge-light ml-2">จะสร้างยี่ห้อใหม่ {{ count($plan['new_brands']) }} · โครงการใหม่ {{ count($plan['new_projects']) }}</span>
                     </div>
-                    <div class="col-md-6">
-                        <div class="card">
-                            <div class="card-header"><h3 class="card-title">3. โครงการที่จะสร้างใหม่ ({{ count($plan['new_projects']) }})</h3></div>
-                            <div class="card-body">
-                                @forelse ($plan['new_projects'] as $p)<div>{{ $p }}</div>@empty - @endforelse
-                            </div>
+                    <form action="{{ route('inventory_import.mapping', $token) }}" method="POST">
+                        @csrf
+                        <div class="card-body pb-0">
+                            <p class="text-muted small mb-2"><i class="fas fa-info-circle mr-1"></i>เฉพาะชื่อที่ไม่ตรงกับในระบบทุกตัวอักษร · ระบบเดาให้แล้ว (ชื่อย่อ/ปีเดียวกัน) ตรวจแล้วเปลี่ยนได้
+                                · <strong>โครงการที่เลือกจะใช้กับทั้งเครื่องที่อัปเดตและเครื่องใหม่</strong></p>
                         </div>
-                    </div>
+                        <div class="row no-gutters">
+                            @foreach ([
+                                ['2. ยี่ห้อ', 'brands', $brandMap, $plan['brand_files'], $brands->map(fn ($b) => ['id' => $b->id, 'name' => $b->brand_name]), 'สร้างยี่ห้อใหม่ชื่อนี้'],
+                                ['3. โครงการ', 'projects', $projectMap, $plan['project_files'], $projects->map(fn ($p) => ['id' => $p->id, 'name' => $p->project_name]), 'สร้างโครงการใหม่ชื่อนี้'],
+                            ] as [$title, $field, $map, $files, $options, $newLabel])
+                                <div class="col-lg-6">
+                                    <div class="table-responsive" style="max-height:420px">
+                                        <table class="table table-sm table-head-fixed mb-0" data-map="{{ $field }}">
+                                            <thead><tr><th>{{ $title }}ในไฟล์</th><th class="text-right">แถว</th><th style="min-width:260px">ใช้ในระบบเป็น</th></tr></thead>
+                                            <tbody>
+                                                @forelse (array_keys($map) as $i => $key)
+                                                    @php($name = $files[$key]['name'] ?? $key)
+                                                    <tr>
+                                                        <td>{{ $name }}</td>
+                                                        <td class="text-right">{{ number_format($files[$key]['rows'] ?? 0) }}</td>
+                                                        <td>
+                                                            <select name="{{ $field }}[{{ $i }}]" class="form-control form-control-sm" aria-label="ใช้ในระบบเป็น สำหรับ {{ $name }}">
+                                                                <option value="new" @selected($map[$key] === 'new')>+ {{ $newLabel }}</option>
+                                                                @foreach (array_keys($map) as $other)
+                                                                    @continue($other === $key)
+                                                                    <option value="as:{{ $other }}" @selected($map[$key] === 'as:' . $other)>รวมกับชื่อใหม่: {{ $files[$other]['name'] ?? $other }}</option>
+                                                                @endforeach
+                                                                <optgroup label="มีอยู่แล้วในระบบ">
+                                                                    @foreach ($options as $o)
+                                                                        <option value="id:{{ $o['id'] }}" @selected($map[$key] === 'id:' . $o['id'])>{{ $o['name'] }}</option>
+                                                                    @endforeach
+                                                                </optgroup>
+                                                            </select>
+                                                        </td>
+                                                    </tr>
+                                                @empty
+                                                    <tr><td colspan="3" class="text-muted">ทุกชื่อตรงกับในระบบ</td></tr>
+                                                @endforelse
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-outline-primary btn-sm">บันทึกการจับคู่ยี่ห้อและโครงการ แล้วคำนวณใหม่</button>
+                            @if ($plan['new_projects'])
+                                <small class="text-muted ml-2">จะสร้างโครงการใหม่: {{ implode(' · ', $plan['new_projects']) }}</small>
+                            @endif
+                        </div>
+                    </form>
                 </div>
 
                 @if ($plan['warnings'])

@@ -374,4 +374,119 @@ class SurveyImportTest extends TestCase
         $this->assertSame(0, substr_count($html, 'href="' . route('inventory_import.index') . '"'), 'ไม่มีลิงก์เมนูนำเข้าในแถบข้าง');
         $this->assertStringContainsString('<a href="/inventorys_index">รายการบัญชีสินทรัพย์</a>', $html);
     }
+
+    // ---------- 2.13.0 จับคู่ยี่ห้อ/โครงการในไฟล์ กับของในระบบ ----------
+    private function csvUpload(array $rows): string
+    {
+        $fh = fopen($path = tempnam(sys_get_temp_dir(), 'csv'), 'w');
+        fputcsv($fh, self::HEADER);
+        foreach ($rows as $r) {
+            fputcsv($fh, $r);
+        }
+        fclose($fh);
+
+        return $this->upload(new UploadedFile($path, 'survey.csv', null, null, true));
+    }
+
+    private function longProject(string $name): int
+    {
+        return $this->makeProject($name);
+    }
+
+    public function test_guess_projects_matches_short_names_by_year_and_keywords(): void
+    {
+        $p63 = $this->longProject('โครงการจัดหาคอมพิวเตอร์และอุปกรณ์ต่อพ่วงเพื่อเพิ่มประสิทธิภาพการทำงาน พอ.ปี  63');
+        $this->longProject('พัฒนาศักยภาพ พอ.63');
+        $p62 = $this->longProject('โครงการคอมพิวเตอร์และอุปกรณ์ต่อพ่วงเพื่อเพิ่มประสิทธิภาพการทำงาน พอ.2562');
+
+        $map = \App\Support\Import\SurveyImportPlanner::guessProjects([
+            'โครงการจัดหาคอมพิวเตอร์ปี 63',
+            'คอมพิวเตอร์และอุปกรณ์ต่อพ่วงเพื่อเพิ่มประสิทธิภาพการทำงาน พอ.2562',
+            'พัฒนาศักยภาพด้านเทคโนโลยีสารสนเทศ ปี 66 และ 67',
+            'โครงการใหม่จริง ๆ',
+            'พัฒนาศักยภาพ พอ.63',
+        ]);
+
+        $this->assertSame('id:' . $p63, $map['โครงการจัดหาคอมพิวเตอร์ปี 63']);
+        $this->assertSame('id:' . $p62, $map['คอมพิวเตอร์และอุปกรณ์ต่อพ่วงเพื่อเพิ่มประสิทธิภาพการทำงาน พอ.2562']);
+        $this->assertSame('new', $map['พัฒนาศักยภาพด้านเทคโนโลยีสารสนเทศ ปี 66 และ 67'], 'หลายปี → ไม่เดา');
+        $this->assertSame('new', $map['โครงการใหม่จริง ๆ']);
+        $this->assertArrayNotHasKey('พัฒนาศักยภาพ พอ.63', $map, 'ชื่อตรงตัวไม่ต้องจับคู่');
+    }
+
+    public function test_guess_brands_merges_company_suffixes(): void
+    {
+        $hp = DB::table('inventory_brand')->insertGetId(['brand_name' => 'HP']);
+        $map = \App\Support\Import\SurveyImportPlanner::guessBrands(['Gigabyte Technology', 'Gigabyte', 'HP Inc.', 'hp', 'Venuz']);
+
+        $this->assertSame('id:' . $hp, $map['hp inc.']);
+        $this->assertSame('new', $map['gigabyte']);
+        $this->assertSame('as:gigabyte', $map['gigabyte technology']);
+        $this->assertSame('new', $map['venuz']);
+        $this->assertArrayNotHasKey('hp', $map);
+    }
+
+    public function test_import_uses_mapped_project_and_brand_instead_of_creating_duplicates(): void
+    {
+        $long = $this->longProject('โครงการจัดหาคอมพิวเตอร์และอุปกรณ์ต่อพ่วงเพื่อเพิ่มประสิทธิภาพการทำงาน พอ.ปี  63');
+        $inv = $this->makeInventory($this->dep, ['inv_serial_number' => 'SN-OLD-63', 'project_id' => $long]);
+        $projects = DB::table('project')->count();
+
+        $token = $this->csvUpload([
+            $this->row([2 => 'PC-OLD', 4 => 'SN-OLD-63', 10 => 'AA-BB-CC-DD-EE-10', 5 => 'Gigabyte Technology', 22 => 'โครงการจัดหาคอมพิวเตอร์ปี 63']),
+            $this->row([2 => 'PC-NEW-A', 4 => 'SN-NEW-A', 10 => 'AA-BB-CC-DD-EE-11', 5 => 'Gigabyte', 22 => 'โครงการจัดหาคอมพิวเตอร์ปี 63']),
+        ]);
+
+        $html = $this->actingAs($this->sa)->get("/inventory_import/{$token}")->assertOk()->getContent();
+        $this->assertStringContainsString('id="impMapping"', $html);
+        $this->assertMatchesRegularExpression('/<option value="id:' . $long . '" selected>/', $html);
+        $this->assertStringContainsString('จะสร้างยี่ห้อใหม่ 1 · โครงการใหม่ 0', $html);
+
+        $this->actingAs($this->sa)->post("/inventory_import/{$token}/apply")->assertRedirect(route('inventory_import.index'));
+
+        $this->assertSame($projects, DB::table('project')->count(), 'ไม่สร้างโครงการซ้ำ');
+        $this->assertSame($long, (int) $inv->fresh()->project_id, 'เครื่องเดิมยังอยู่โครงการเดิม');
+        $this->assertSame($long, (int) Inventory::where('inv_serial_number', 'SN-NEW-A')->value('project_id'));
+        $this->assertSame(1, DB::table('inventory_brand')->whereIn('brand_name', ['Gigabyte', 'Gigabyte Technology'])->count(), 'ยี่ห้อซ้ำรวมเป็นตัวเดียว');
+        $this->assertSame('Gigabyte', DB::table('inventory_brand')->where('id', $inv->fresh()->inv_brand)->value('brand_name'));
+    }
+
+    public function test_user_can_change_mapping_to_create_new_and_invalid_values_fall_back(): void
+    {
+        $long = $this->longProject('โครงการจัดหาคอมพิวเตอร์และอุปกรณ์ต่อพ่วงเพื่อเพิ่มประสิทธิภาพการทำงาน พอ.ปี  63');
+        $token = $this->csvUpload([$this->row([2 => 'PC-X', 4 => 'SN-X', 10 => 'AA-BB-CC-DD-EE-12', 5 => 'Venuz', 22 => 'โครงการจัดหาคอมพิวเตอร์ปี 63'])]);
+
+        // ลำดับใน map: projects[0] = โครงการในไฟล์, brands[0] = venuz · ค่าแปลกต้องกลายเป็น new
+        $this->actingAs($this->sa)->post("/inventory_import/{$token}/mapping", ['projects' => ['new'], 'brands' => ['id:999999']])
+            ->assertRedirect(route('inventory_import.preview', $token));
+        $this->actingAs($this->sa)->post("/inventory_import/{$token}/mapping", ['projects' => ['as:โครงการจัดหาคอมพิวเตอร์ปี 63'], 'brands' => ['as:venuz']]);
+        $this->actingAs($this->sa)->get("/inventory_import/{$token}")->assertSee('จะสร้างยี่ห้อใหม่ 1 · โครงการใหม่ 1');
+
+        $this->actingAs($this->sa)->post("/inventory_import/{$token}/apply");
+        $new = Inventory::where('inv_serial_number', 'SN-X')->firstOrFail();
+        $this->assertNotSame($long, (int) $new->project_id);
+        $this->assertSame('โครงการจัดหาคอมพิวเตอร์ปี 63', DB::table('project')->where('id', $new->project_id)->value('project_name'));
+    }
+
+    public function test_mapping_is_superadmin_only(): void
+    {
+        $token = $this->csvUpload([$this->row([2 => 'PC-Y', 4 => 'SN-Y', 10 => 'AA-BB-CC-DD-EE-13'])]);
+        $admin = $this->makeUser(['user', 'admin', 'SV']);
+        $this->actingAs($admin)->post("/inventory_import/{$token}/mapping", ['projects' => ['new']])
+            ->assertRedirect(route('users.notpermission'));
+    }
+
+    public function test_upload_from_before_mapping_still_works(): void
+    {
+        $long = $this->longProject('โครงการจัดหาคอมพิวเตอร์และอุปกรณ์ต่อพ่วงเพื่อเพิ่มประสิทธิภาพการทำงาน พอ.ปี  63');
+        $token = $this->csvUpload([$this->row([2 => 'PC-Z', 4 => 'SN-Z', 10 => 'AA-BB-CC-DD-EE-14', 22 => 'โครงการจัดหาคอมพิวเตอร์ปี 63'])]);
+        $path = "survey-imports/{$token}.json";
+        $data = json_decode(Storage::disk('local')->get($path), true);
+        unset($data['project_map'], $data['brand_map']);   // แบบไฟล์ที่อัปโหลดบน 2.12.x
+        Storage::disk('local')->put($path, json_encode($data, JSON_UNESCAPED_UNICODE));
+
+        $this->actingAs($this->sa)->get("/inventory_import/{$token}")->assertOk()
+            ->assertSee('<option value="id:' . $long . '" selected>', false);
+        $this->assertArrayHasKey('project_map', json_decode(Storage::disk('local')->get($path), true));
+    }
 }

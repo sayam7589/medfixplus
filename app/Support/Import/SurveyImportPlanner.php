@@ -21,8 +21,10 @@ class SurveyImportPlanner
     /**
      * @param  array<int, array>  $rows     จาก SurveyNormalizer (คีย์ = เลขแถว Excel)
      * @param  array<string, ?int>  $unitMap  ชื่อหน่วยในไฟล์ => department.id (null = ยังไม่จับคู่)
+     * @param  array<string, string>  $projectMap  คีย์โครงการในไฟล์ => 'new' | 'id:<project.id>' | 'as:<คีย์โครงการใหม่อื่น>' (2.13.0)
+     * @param  array<string, string>  $brandMap    คีย์ยี่ห้อในไฟล์ => แบบเดียวกัน
      */
-    public function plan(array $rows, array $unitMap): array
+    public function plan(array $rows, array $unitMap, array $projectMap = [], array $brandMap = []): array
     {
         $existing = Inventory::get(['id', 'inv_type', 'inv_serial_number', 'inv_mac_address', 'inv_name', 'rec_organize']);
         $idx = ['serial' => [], 'mac' => [], 'name' => []];
@@ -58,13 +60,28 @@ class SurveyImportPlanner
         $existingTypes = $existing->pluck('inv_type', 'id');
         $activeNonOther = Inventory_type::where('is_active', true)->where('id', '!=', $otherTypeId)->pluck('id')->flip();
 
-        $brands = Inventory_brand::get(['id', 'brand_name'])->mapWithKeys(fn ($b) => [mb_strtolower(trim($b->brand_name)) => $b->id])->all();
+        $brands = Inventory_brand::get(['id', 'brand_name'])->mapWithKeys(fn ($b) => [self::brandKey($b->brand_name) => $b->id])->all();
+        // ชื่อตามที่เขียนในไฟล์ (แถวแรก) ของทุกยี่ห้อ/โครงการ — ใช้เป็นชื่อตอนสร้างใหม่
+        $brandNames = [];
+        $projectNames = [];
+        foreach ($rows as $r) {
+            $brandNames[self::brandKey($r['brand'])] ??= $r['brand'];
+            $projectNames[self::projectKey($r['project'] ?? self::NO_PROJECT)] ??= $r['project'] ?? self::NO_PROJECT;
+        }
         $projects = Project::get(['id', 'project_name'])->mapWithKeys(fn ($p) => [self::projectKey($p->project_name) => $p->id])->all();
+
+        $brandIdSet = array_flip(array_values($brands));
+        $projectIdSet = array_flip(array_values($projects));
+        $noProjectKey = self::projectKey(self::NO_PROJECT);
 
         $claimed = [];
         $plan = ['update' => [], 'create' => [], 'skip' => []];
         $newBrands = [];
         $newProjects = [];
+        $brandAlias = [];
+        $projectAlias = [];
+        $brandFiles = [];   // ยี่ห้อในไฟล์ที่ไม่ตรงกับของในระบบ → ให้จับคู่ในหน้าตัวอย่าง
+        $projectFiles = [];
         $warnings = [];
         $unitCounts = [];
 
@@ -82,20 +99,38 @@ class SurveyImportPlanner
             }
 
             $type = InventoryTypeCatalog::resolve($r['type_raw'], $r['fields']['inv_cpu'] ?? null, $r['fields']['inv_model'] ?? null, $typeIds);
-            $brandKey = mb_strtolower($r['brand']);
-            if (!isset($brands[$brandKey])) {
-                $newBrands[$brandKey] = $r['brand'];
+            $fileBrandKey = self::brandKey($r['brand']);
+            if (!isset($brands[$fileBrandKey])) {
+                $brandFiles[$fileBrandKey] ??= ['name' => $r['brand'], 'rows' => 0];
+                $brandFiles[$fileBrandKey]['rows']++;
             }
+            [$brandKey, $brandId] = self::resolveKey($fileBrandKey, $brands, $brandMap, $brandIdSet);
+            if ($brandId !== null) {
+                $brandAlias[$brandKey] = $brandId;
+            } elseif (!isset($brands[$brandKey])) {
+                $newBrands[$brandKey] = $brandKey;
+            }
+
             $projectName = $r['project'] ?? self::NO_PROJECT;
-            if (!isset($projects[self::projectKey($projectName)])) {
-                $newProjects[self::projectKey($projectName)] = $projectName;
+            $fileProjectKey = self::projectKey($projectName);
+            if (!isset($projects[$fileProjectKey]) && $fileProjectKey !== $noProjectKey) {
+                $projectFiles[$fileProjectKey] ??= ['name' => $projectName, 'rows' => 0];
+                $projectFiles[$fileProjectKey]['rows']++;
+            }
+            [$projectKey, $projectId] = $fileProjectKey === $noProjectKey
+                ? [$noProjectKey, null]
+                : self::resolveKey($fileProjectKey, $projects, $projectMap, $projectIdSet);
+            if ($projectId !== null) {
+                $projectAlias[$projectKey] = $projectId;
+            } elseif (!isset($projects[$projectKey])) {
+                $newProjects[$projectKey] = $projectKey;
             }
 
             $item = [
                 'row' => $rowNo,
                 'fields' => $r['fields'] + ['inv_type' => $type['id'], 'inv_type_other' => $type['other']],
                 'brand' => $brandKey,
-                'project' => self::projectKey($projectName),
+                'project' => $projectKey,
                 'type_reason' => $type['reason'],
             ];
 
@@ -126,8 +161,13 @@ class SurveyImportPlanner
             'create' => $plan['create'],
             'skip' => $plan['skip'],
             'not_in_file' => $notInFile,
-            'new_brands' => array_values($newBrands),
-            'new_projects' => array_values($newProjects),
+            // ชื่อที่ใช้สร้างใหม่ = ชื่อตามที่เขียนในไฟล์ (แถวแรกที่เจอ)
+            'new_brands' => array_values(array_map(fn ($k) => $brandNames[$k] ?? $k, $newBrands)),
+            'new_projects' => array_values(array_map(fn ($k) => $projectNames[$k] ?? $k, $newProjects)),
+            'brand_alias' => $brandAlias,
+            'project_alias' => $projectAlias,
+            'brand_files' => $brandFiles,
+            'project_files' => $projectFiles,
             'warnings' => array_map(fn ($rowsOf) => ['count' => count($rowsOf), 'rows' => array_slice($rowsOf, 0, 15)], $warnings),
             'units' => $unitCounts,
         ];
@@ -181,6 +221,146 @@ class SurveyImportPlanner
     public static function projectKey(?string $name): string
     {
         return mb_strtolower(trim(preg_replace('/\s+/u', ' ', (string) $name)));
+    }
+
+    public static function brandKey(?string $name): string
+    {
+        return mb_strtolower(trim(preg_replace('/\s+/u', ' ', (string) $name)));
+    }
+
+    /**
+     * ปลายทางของคีย์ในไฟล์ตามที่ผู้ใช้จับคู่ (2.13.0)
+     * @return array{0:string, 1:?int} [คีย์ที่ใช้, id ของในระบบที่เลือก (null = ใช้ของที่ชื่อตรง/สร้างใหม่)]
+     */
+    private static function resolveKey(string $key, array $existing, array $map, array $validIds): array
+    {
+        $target = (string) ($map[$key] ?? 'new');
+        if (str_starts_with($target, 'id:') && isset($validIds[(int) substr($target, 3)])) {
+            return [$key, (int) substr($target, 3)];
+        }
+        if (str_starts_with($target, 'as:')) {
+            $to = substr($target, 3);
+            $next = (string) ($map[$to] ?? 'new');
+            if ($to !== '' && $to !== $key && !str_starts_with($next, 'as:')) {   // รวมได้ชั้นเดียว กันวน
+                if (str_starts_with($next, 'id:') && isset($validIds[(int) substr($next, 3)])) {
+                    return [$to, (int) substr($next, 3)];
+                }
+
+                return [$to, null];
+            }
+        }
+
+        return [$key, null];
+    }
+
+    /** ตัดคำที่ไม่ช่วยแยกโครงการ เพื่อเทียบชื่อสั้น/ยาว */
+    private static function projectNorm(string $name): string
+    {
+        return mb_strtolower(str_replace(['โครงการ', ' ', '.', '(', ')'], '', $name));
+    }
+
+    /** ปี (2 หลัก) ที่อยู่ในชื่อ เช่น "ปี 63", "พอ.2562" → [63, 62] */
+    private static function projectYears(string $name): array
+    {
+        preg_match_all('/(?<!\d)(25\d\d|\d{2})(?!\d)/u', $name, $m);
+
+        return array_values(array_unique(array_map(fn ($y) => (int) (strlen($y) === 4 ? substr($y, 2) : $y), $m[1])));
+    }
+
+    /**
+     * เดาโครงการในระบบให้ชื่อโครงการในไฟล์ที่ไม่ตรงตัว (2.13.0) — ผู้ใช้ตรวจ/เปลี่ยนได้ในหน้าตัวอย่าง
+     * 1) ตรงกันเมื่อตัดคำว่า "โครงการ" ช่องว่าง จุด  2) ปีเดียวกัน + คำสำคัญตรงกันมากที่สุด (ต้องมีตัวเดียว)
+     * @return array<string, string> คีย์โครงการในไฟล์ => 'id:<id>' | 'new'
+     */
+    public static function guessProjects(array $names): array
+    {
+        $existing = Project::get(['id', 'project_name']);
+        $byKey = $existing->mapWithKeys(fn ($p) => [self::projectKey($p->project_name) => $p->id])->all();
+        $words = ['จัดหาคอมพิวเตอร์' => 2, 'คอมพิวเตอร์' => 1, 'ประสิทธิภาพ' => 1, 'อุปกรณ์ต่อพ่วง' => 1];
+        $map = [];
+        foreach (array_unique($names) as $name) {
+            $key = self::projectKey($name);
+            if ($key === '' || $key === self::projectKey(self::NO_PROJECT) || isset($byKey[$key])) {
+                continue;
+            }
+            $map[$key] = 'new';
+            $norm = self::projectNorm($name);
+            $exact = $existing->first(fn ($p) => self::projectNorm($p->project_name) === $norm);
+            if ($exact) {
+                $map[$key] = 'id:' . $exact->id;
+                continue;
+            }
+            $years = self::projectYears($name);
+            if (count($years) !== 1) {
+                continue;
+            }
+            $scored = $existing->filter(fn ($p) => in_array($years[0], self::projectYears($p->project_name), true))
+                ->map(function ($p) use ($name, $words) {
+                    $score = 0;
+                    foreach ($words as $w => $pt) {
+                        if (str_contains($name, $w) && str_contains($p->project_name, $w)) {
+                            $score += $pt;
+                        }
+                    }
+
+                    return ['id' => $p->id, 'score' => $score];
+                })->filter(fn ($c) => $c['score'] > 0)->sortByDesc('score')->values();
+            if ($scored->isNotEmpty() && ($scored->count() === 1 || $scored[0]['score'] > $scored[1]['score'])) {
+                $map[$key] = 'id:' . $scored[0]['id'];
+            }
+        }
+
+        return $map;
+    }
+
+    /** ตัดคำต่อท้ายชื่อบริษัท เพื่อเทียบยี่ห้อ เช่น "Gigabyte Technology" = "Gigabyte" */
+    private static function brandNorm(string $name): string
+    {
+        $n = mb_strtolower($name);
+        $n = preg_replace('/\b(technology|technologies|computer|computers|corporation|corp|inc|co\.?,?\s*ltd\.?|ltd\.?)\b/u', '', $n);
+
+        return str_replace([' ', '.', ',', '-'], '', (string) $n);
+    }
+
+    /**
+     * เดายี่ห้อในระบบให้ยี่ห้อในไฟล์ที่ไม่ตรงตัว (2.13.0): ชื่อตรงกันเมื่อตัดคำต่อท้ายบริษัท → ยี่ห้อเดิม
+     * ถ้าไม่มีในระบบแต่ซ้ำกับยี่ห้อใหม่อีกชื่อในไฟล์ → รวมเข้าชื่อที่สั้นกว่า
+     * @return array<string, string> คีย์ยี่ห้อในไฟล์ => 'id:<id>' | 'as:<คีย์>' | 'new'
+     */
+    public static function guessBrands(array $names): array
+    {
+        $existing = Inventory_brand::get(['id', 'brand_name']);
+        $byKey = $existing->mapWithKeys(fn ($b) => [self::brandKey($b->brand_name) => $b->id])->all();
+        $byNorm = [];
+        foreach ($existing as $b) {
+            $byNorm[self::brandNorm($b->brand_name)] ??= $b->id;
+        }
+        $news = [];
+        foreach (array_unique($names) as $name) {
+            $key = self::brandKey($name);
+            if ($key !== '' && !isset($byKey[$key])) {
+                $news[$key] = $name;
+            }
+        }
+        // ชื่อสั้นก่อน → ชื่อยาวที่ตัดคำแล้วซ้ำจะรวมเข้าชื่อสั้น
+        uasort($news, fn ($a, $b) => mb_strlen($a) <=> mb_strlen($b));
+        $map = [];
+        $newByNorm = [];
+        foreach ($news as $key => $name) {
+            $norm = self::brandNorm($name);
+            if ($norm !== '' && isset($byNorm[$norm])) {
+                $map[$key] = 'id:' . $byNorm[$norm];
+            } elseif ($norm !== '' && isset($newByNorm[$norm])) {
+                $map[$key] = 'as:' . $newByNorm[$norm];
+            } else {
+                $map[$key] = 'new';
+                if ($norm !== '') {
+                    $newByNorm[$norm] = $key;
+                }
+            }
+        }
+
+        return $map;
     }
 
     /** เดาหน่วยในระบบจากชื่อหน่วยในไฟล์ — ให้ superadmin ตรวจ/เปลี่ยนในหน้าตัวอย่าง */
@@ -304,11 +484,14 @@ class SurveyImportPlanner
     private function applyRows(array $plan, bool $dryRun = false): array
     {
         return DB::transaction(function () use ($plan, $dryRun) {
-            $brandIds = Inventory_brand::get(['id', 'brand_name'])->mapWithKeys(fn ($b) => [mb_strtolower(trim($b->brand_name)) => $b->id])->all();
+            $brandIds = Inventory_brand::get(['id', 'brand_name'])->mapWithKeys(fn ($b) => [self::brandKey($b->brand_name) => $b->id])->all();
             foreach ($plan['new_brands'] as $name) {
-                $brandIds[mb_strtolower($name)] ??= tap((new Inventory_brand())->forceFill($this->fillRequired('inventory_brand', ['brand_name' => $name])))->save()->id;
+                $brandIds[self::brandKey($name)] ??= tap((new Inventory_brand())->forceFill($this->fillRequired('inventory_brand', ['brand_name' => $name])))->save()->id;
             }
+            // 2.13.0: ยี่ห้อ/โครงการในไฟล์ที่ผู้ใช้จับคู่กับของเดิมในระบบ
+            $brandIds = array_replace($brandIds, $plan['brand_alias'] ?? []);
             $projectIds = Project::get(['id', 'project_name'])->mapWithKeys(fn ($p) => [self::projectKey($p->project_name) => $p->id])->all();
+            $projectIds = array_replace($projectIds, $plan['project_alias'] ?? []);
             foreach ($plan['new_projects'] as $name) {
                 $projectIds[self::projectKey($name)] ??= tap((new Project())->forceFill($this->fillRequired('project', [
                     'project_name' => $name, 'project_detail' => 'สร้างอัตโนมัติจากการนำเข้าไฟล์สำรวจคอมพิวเตอร์',

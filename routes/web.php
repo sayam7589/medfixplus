@@ -117,6 +117,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::get('/inventory_import/template', [InventoryImportController::class, 'template'])->name('inventory_import.template');
         Route::get('/inventory_import/{token}', [InventoryImportController::class, 'preview'])->name('inventory_import.preview')->whereUuid('token');
         Route::post('/inventory_import/{token}/units', [InventoryImportController::class, 'units'])->name('inventory_import.units')->whereUuid('token');
+        Route::post('/inventory_import/{token}/mapping', [InventoryImportController::class, 'mapping'])->name('inventory_import.mapping')->whereUuid('token'); // 2.13.0
         Route::post('/inventory_import/{token}/apply', [InventoryImportController::class, 'apply'])->name('inventory_import.apply')->whereUuid('token');
         Route::post('/inventory_import/{token}/check', [InventoryImportController::class, 'check'])->name('inventory_import.check')->whereUuid('token');
     });
