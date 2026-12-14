@@ -185,4 +185,64 @@ class NetworkDiagramTest extends TestCase
         $this->actingAs($this->sa)->delete('/department_destroy/' . $this->depA->id);
         $this->assertNotNull($this->depA->fresh());
     }
+
+    // ---------------------------------------------------------------- 2.14.1: admin ไม่ต้องเลือกหน่วย
+
+    public function test_admin_form_shows_own_unit_without_select_and_superadmin_gets_select(): void
+    {
+        $html = $this->actingAs($this->adminA)->get('/network_diagrams/create')->assertOk()->getContent();
+        $this->assertStringNotContainsString('name="department_id"', $html, 'admin ผูกหน่วยเดียวต้องไม่มีช่องเลือกหน่วย');
+        $this->assertStringContainsString('กองAAA', $html);
+        $this->assertStringContainsString('ตามบัญชีที่เข้าสู่ระบบ', $html);
+        $this->assertStringNotContainsString('กองBBB', $html);
+
+        $html = $this->actingAs($this->sa)->get('/network_diagrams/create')->assertOk()->getContent();
+        $this->assertStringContainsString('name="department_id"', $html);
+        $this->assertStringContainsString('-- เลือกหน่วยงาน --', $html);
+        $this->assertStringContainsString('กองAAA', $html);
+        $this->assertStringContainsString('กองBBB', $html);
+    }
+
+    public function test_admin_upload_without_department_goes_to_own_unit(): void
+    {
+        $this->actingAs($this->adminA)->post('/network_diagrams', ['file' => $this->png(), 'note' => 'ไม่ได้เลือกหน่วย'])
+            ->assertSessionHasNoErrors()->assertRedirect(route('network_diagrams.index'));
+        $d = NetworkDiagram::firstOrFail();
+        $this->assertSame($this->depA->id, (int) $d->department_id);
+
+        // แก้ไขโดยไม่ส่งหน่วย → คงหน่วยเดิม
+        $this->actingAs($this->adminA)->put("/network_diagrams/{$d->id}", ['note' => 'แก้หมายเหตุ'])->assertSessionHasNoErrors();
+        $this->assertSame($this->depA->id, (int) $d->fresh()->department_id);
+        $this->assertSame('แก้หมายเหตุ', $d->fresh()->note);
+        $this->actingAs($this->adminA)->get("/network_diagrams/{$d->id}/edit")->assertOk()->assertDontSee('name="department_id"', false);
+    }
+
+    public function test_superadmin_must_choose_department(): void
+    {
+        $this->actingAs($this->sa)->post('/network_diagrams', ['file' => $this->png()])->assertSessionHasErrors('department_id');
+        $this->assertSame(0, NetworkDiagram::count());
+    }
+
+    public function test_admin_with_two_units_chooses_only_among_own(): void
+    {
+        $depC = $this->makeDepartment('CCC');
+        $multi = $this->makeUser(['user', 'admin', 'AAA', 'CCC']);
+        $html = $this->actingAs($multi)->get('/network_diagrams/create')->assertOk()->getContent();
+        $this->assertStringContainsString('name="department_id"', $html);
+        $this->assertStringContainsString('กองCCC', $html);
+        $this->assertStringNotContainsString('กองBBB', $html);
+
+        $this->actingAs($multi)->post('/network_diagrams', ['file' => $this->png()])->assertSessionHasErrors('department_id');
+        $this->upload($multi, $this->depB, $this->png())->assertSessionHasErrors('department_id');
+        $this->upload($multi, $depC, $this->png())->assertSessionHasNoErrors();
+        $this->assertSame([$depC->id], NetworkDiagram::pluck('department_id')->map(fn ($v) => (int) $v)->all());
+    }
+
+    public function test_admin_without_unit_cannot_upload(): void
+    {
+        $orphan = $this->makeUser(['user', 'admin']);
+        $this->actingAs($orphan)->get('/network_diagrams/create')->assertOk()->assertSee('ยังไม่ได้ผูกกับหน่วยงาน');
+        $this->actingAs($orphan)->post('/network_diagrams', ['file' => $this->png()])->assertSessionHasErrors('department_id');
+        $this->assertSame(0, NetworkDiagram::count());
+    }
 }

@@ -18,6 +18,7 @@ use Illuminate\Validation\ValidationException;
  * ผังเครือข่ายของหน่วย
  *  - superadmin: เห็น/เพิ่ม/แก้/ลบ ได้ทุกหน่วย
  *  - admin: เห็น/เพิ่ม/แก้/ลบ ได้เฉพาะหน่วยของตัวเอง (role ที่ตรงกับ department.short_name แบบเดียวกับบัญชีสินทรัพย์)
+ *  - 2.14.1: admin ไม่ต้องเลือกหน่วย — ระบบใช้หน่วยของบัญชีที่ login (ถ้าผูกหลายหน่วยจึงให้เลือกเฉพาะหน่วยของตัวเอง)
  * ผังเครือข่ายเป็นข้อมูลอ่อนไหว: ไฟล์อยู่ใน storage/app (ไม่มี URL สาธารณะ) เปิดได้ผ่าน file() ที่ตรวจสิทธิ์เท่านั้น
  */
 class NetworkDiagramController extends Controller
@@ -46,16 +47,17 @@ class NetworkDiagramController extends Controller
 
     public function create()
     {
-        return view('network_diagrams.form', ['diagram' => null, 'departments' => $this->allowedDepartments()]);
+        return $this->form(null);
     }
 
     public function store(Request $request)
     {
         $data = $this->validated($request, true);
+        $departmentId = $this->resolveDepartment($data, null);
         $file = $this->checkFile($request->file('file'));
 
         $diagram = NetworkDiagram::create([
-            'department_id' => $data['department_id'],
+            'department_id' => $departmentId,
             'note' => $data['note'] ?? null,
             'uploaded_by' => Auth::id(),
             'updated_by' => Auth::id(),
@@ -74,7 +76,7 @@ class NetworkDiagramController extends Controller
             return redirect()->route('network_diagrams.index');
         }
 
-        return view('network_diagrams.form', ['diagram' => $diagram, 'departments' => $this->allowedDepartments()]);
+        return $this->form($diagram);
     }
 
     public function update(Request $request, int $id)
@@ -84,6 +86,7 @@ class NetworkDiagramController extends Controller
             return redirect()->route('network_diagrams.index');
         }
         $data = $this->validated($request, false);
+        $departmentId = $this->resolveDepartment($data, $diagram);
 
         $old = null;
         if ($request->hasFile('file')) {
@@ -91,7 +94,7 @@ class NetworkDiagramController extends Controller
             $diagram->fill($this->storeFile($this->checkFile($request->file('file'))));
         }
         $diagram->fill([
-            'department_id' => $data['department_id'],
+            'department_id' => $departmentId,
             'note' => $data['note'] ?? null,
             'updated_by' => Auth::id(),
         ])->save();
@@ -183,10 +186,44 @@ class NetworkDiagramController extends Controller
         return $diagram;
     }
 
+    private function form(?NetworkDiagram $diagram)
+    {
+        $departments = $this->allowedDepartments();
+
+        return view('network_diagrams.form', [
+            'diagram' => $diagram,
+            'departments' => $departments,
+            // superadmin เลือกได้ทุกหน่วย · admin ที่ผูกหลายหน่วยเลือกได้เฉพาะของตัวเอง · ผูกหน่วยเดียวไม่ต้องเลือก
+            'chooseDepartment' => $this->isSuperadmin() || $departments->count() > 1,
+        ]);
+    }
+
+    /**
+     * หน่วยของผัง: superadmin ใช้ค่าที่เลือก · admin ใช้หน่วยของบัญชีที่ login (ไม่เชื่อค่าจากฟอร์ม)
+     * ถ้า admin ส่ง department_id มาเอง ต้องเป็นหน่วยของตัวเอง (ตรวจไว้แล้วใน validated())
+     */
+    private function resolveDepartment(array $data, ?NetworkDiagram $diagram): int
+    {
+        if (!empty($data['department_id'])) {
+            return (int) $data['department_id'];
+        }
+        if ($diagram) {
+            return (int) $diagram->department_id; // แก้ไข: คงหน่วยเดิม (อยู่ในขอบเขตแล้วจาก scoped())
+        }
+        $ids = $this->allowedDepartments()->pluck('id');
+        if ($ids->count() === 1) {
+            return (int) $ids->first();
+        }
+
+        throw ValidationException::withMessages(['department_id' => $ids->isEmpty()
+            ? 'บัญชีของคุณยังไม่ได้ผูกกับหน่วยงาน ติดต่อ superadmin'
+            : 'กรุณาเลือกหน่วยงาน']);
+    }
+
     private function validated(Request $request, bool $fileRequired): array
     {
         return $request->validate([
-            'department_id' => ['required', 'integer', Rule::in($this->allowedDepartments()->pluck('id')->all())],
+            'department_id' => [$this->isSuperadmin() ? 'required' : 'nullable', 'integer', Rule::in($this->allowedDepartments()->pluck('id')->all())],
             'note' => 'nullable|string|max:500',
             'file' => [$fileRequired ? 'required' : 'nullable', 'file', 'max:' . self::MAX_KB],
         ], [
