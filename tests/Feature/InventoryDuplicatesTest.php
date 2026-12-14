@@ -28,21 +28,64 @@ class InventoryDuplicatesTest extends TestCase
         return $this->makeInventory($this->dep, $a + ['inv_mac_address' => null, 'inv_rtaf_serial' => 'X' . uniqid()]);
     }
 
-    public function test_groups_by_serial_mac_and_rtaf_transitively(): void
+    public function test_groups_by_serial_and_mac_transitively_but_not_rtaf(): void
     {
         $a = $this->inv(['inv_name' => 'PC-A', 'inv_serial_number' => 'SN-111', 'inv_mac_address' => 'AA-BB-CC-00-00-01']);
         $b = $this->inv(['inv_name' => 'PC-B', 'inv_serial_number' => 'sn 111', 'inv_mac_address' => 'AA-BB-CC-00-00-02']);
         $c = $this->inv(['inv_name' => 'PC-C', 'inv_serial_number' => 'SN-333', 'inv_mac_address' => 'aabbcc000002']);   // MAC ตรงกับ B → กลุ่มเดียวกัน
-        $d = $this->inv(['inv_name' => 'PC-D', 'inv_serial_number' => 'SN-444', 'inv_rtaf_serial' => '7021358455494']);
-        $e = $this->inv(['inv_name' => 'PC-E', 'inv_serial_number' => 'SN-555', 'inv_rtaf_serial' => '7021-358-455494']);
+        // 2.14.2: เลขครุภัณฑ์ตรงกันไม่ถือว่าซ้ำ (บนข้อมูลจริงเป็นเลขชุดจัดซื้อที่หลายร้อยเครื่องใช้ร่วมกัน)
+        $this->inv(['inv_name' => 'PC-D', 'inv_serial_number' => 'SN-444', 'inv_rtaf_serial' => '7021358455494']);
+        $this->inv(['inv_name' => 'PC-E', 'inv_serial_number' => 'SN-555', 'inv_rtaf_serial' => '7021-358-455494']);
         $this->inv(['inv_name' => 'PC-F', 'inv_serial_number' => 'SN-666']);
 
         $groups = InventoryDuplicates::groups();
         $ids = array_map(fn ($g) => array_map(fn ($m) => $m->id, $g['members']), $groups);
 
-        $this->assertSame([[$a->id, $b->id, $c->id], [$d->id, $e->id]], $ids);
+        $this->assertSame([[$a->id, $b->id, $c->id]], $ids);
         $this->assertEqualsCanonicalizing([['Serial', 'SN111'], ['MAC', 'AA-BB-CC-00-00-02']], $groups[0]['shared']);
-        $this->assertSame([['เลขครุภัณฑ์', '7021358455494']], $groups[1]['shared']);
+    }
+
+    /** หลักตัดสินที่ตกลงกับพี่ (14 ธ.ค. 69) — ตรงกับชีตหลักฐานประชุม */
+    public function test_verdict_rules(): void
+    {
+        $spec = ['inv_model' => 'Veriton M2640G', 'inv_cpu' => 'Intel Core i5', 'inv_cpu_clock' => '3.0', 'inv_ram' => 'DDR4',
+            'inv_ram_speed' => '8', 'inv_storage_type' => 'HDD', 'inv_storage_size' => 1024, 'inv_os_version' => 'Windows 10 64 bit'];
+        $verdictOf = function (array $x, array $y) use ($spec) {
+            $m1 = $this->inv($x + $spec);
+            $m2 = $this->inv($y + $spec);
+            $g = collect(InventoryDuplicates::groups())->first(fn ($g) => collect($g['members'])->pluck('id')->contains($m1->id));
+            $m1->delete();
+            $m2->delete();
+
+            return $g['verdict'] ?? null;
+        };
+
+        // 1) Serial ตรงกัน + สเปกต่าง ≤ 1 ช่อง → ซ้ำจริง (ตัวพิมพ์/ช่องว่าง/3.0 กับ 3 ถือว่าเท่ากัน)
+        $this->assertSame('same', $verdictOf(['inv_serial_number' => 'UDV-0001'], ['inv_serial_number' => 'udv 0001', 'inv_model' => 'veriton  m2640g', 'inv_cpu_clock' => '3', 'inv_ram' => 'DDR3']));
+        // 1b) Serial ตรงกัน แต่สเปกต่าง 2 ช่อง → ต้องตรวจ
+        $this->assertSame('check', $verdictOf(['inv_serial_number' => 'UDV0002'], ['inv_serial_number' => 'UDV0002', 'inv_ram' => 'DDR3', 'inv_ram_speed' => '4']));
+        // 2) MAC ตรงกัน แต่ Serial คนละค่า → คนละเครื่อง
+        $this->assertSame('diff', $verdictOf(['inv_serial_number' => 'SER-AAAA', 'inv_mac_address' => 'AA-00-00-00-00-01'], ['inv_serial_number' => 'SER-BBBB', 'inv_mac_address' => 'AA-00-00-00-00-01']));
+        // 3) MAC ตรงกัน ไม่มี Serial สเปกต่าง ≥ 2 → คนละเครื่อง
+        $this->assertSame('diff', $verdictOf(['inv_serial_number' => '-', 'inv_mac_address' => 'AA-00-00-00-00-02'],
+            ['inv_serial_number' => '', 'inv_mac_address' => 'AA-00-00-00-00-02', 'inv_cpu' => 'AMD Ryzen 3', 'inv_ram' => 'DDR3']));
+        // 4) MAC ตรงกัน ไม่มี Serial สเปกตรงกันทุกช่อง (≥ 5 ช่อง) → ซ้ำจริง · "-" ไม่นับ
+        $this->assertSame('same', $verdictOf(['inv_serial_number' => '-', 'inv_mac_address' => 'AA-00-00-00-00-03', 'inv_os_version' => '-'],
+            ['inv_serial_number' => '-', 'inv_mac_address' => 'AA-00-00-00-00-03']));
+        // 4b) MAC ตรงกัน สเปกเทียบได้น้อยกว่า 5 ช่อง → ต้องตรวจ
+        $few = ['inv_model' => '-', 'inv_cpu' => null, 'inv_cpu_clock' => null, 'inv_ram' => null, 'inv_ram_speed' => null, 'inv_storage_type' => null];
+        $this->assertSame('check', $verdictOf(['inv_serial_number' => '-', 'inv_mac_address' => 'AA-00-00-00-00-04'] + $few,
+            ['inv_serial_number' => '-', 'inv_mac_address' => 'AA-00-00-00-00-04'] + $few));
+    }
+
+    public function test_groups_sorted_same_then_check_then_diff(): void
+    {
+        $this->inv(['inv_name' => 'D1', 'inv_serial_number' => 'SER-1111', 'inv_mac_address' => 'AA-00-00-00-00-11']);
+        $this->inv(['inv_name' => 'D2', 'inv_serial_number' => 'SER-2222', 'inv_mac_address' => 'AA-00-00-00-00-11']);
+        $this->inv(['inv_name' => 'S1', 'inv_serial_number' => 'SAME-1']);
+        $this->inv(['inv_name' => 'S2', 'inv_serial_number' => 'SAME-1']);
+
+        $this->assertSame(['same', 'diff'], array_column(InventoryDuplicates::groups(), 'verdict'));
     }
 
     public function test_generic_values_do_not_make_duplicates(): void
@@ -54,23 +97,33 @@ class InventoryDuplicatesTest extends TestCase
         $this->assertSame([], InventoryDuplicates::groups());
     }
 
-    public function test_page_lists_groups_with_highlight_and_filter(): void
+    public function test_page_lists_groups_with_verdict_compare_and_filter(): void
     {
         $a = $this->inv(['inv_name' => 'PC-A', 'inv_serial_number' => 'SN-111']);
         $this->inv(['inv_name' => 'PC-B', 'inv_serial_number' => 'SN-111']);
-        $this->inv(['inv_name' => 'PC-C', 'inv_serial_number' => 'SN-C', 'inv_mac_address' => 'AA-BB-CC-00-00-09']);
-        $this->inv(['inv_name' => 'PC-D', 'inv_serial_number' => 'SN-D', 'inv_mac_address' => 'AA-BB-CC-00-00-09']);
+        $this->inv(['inv_name' => 'PC-C', 'inv_serial_number' => 'SN-CCCC', 'inv_mac_address' => 'AA-BB-CC-00-00-09']);
+        $this->inv(['inv_name' => 'PC-D', 'inv_serial_number' => 'SN-DDDD', 'inv_mac_address' => 'AA-BB-CC-00-00-09']);
 
         $html = $this->actingAs($this->super)->get('/inventory_duplicates')->assertOk()->getContent();
         $this->assertSame(2, substr_count($html, 'data-dup-group='));
         $this->assertStringContainsString('<span class="hit">SN-111</span>', $html);
         $this->assertStringContainsString('class="mf-page-hero', $html);
         $this->assertStringContainsString('href="/inventorys/' . $a->id . '/edit"', $html);
+        $this->assertStringContainsString('<details class="mf-dup-group is-same"', $html, 'กลุ่มย่อไว้ ให้กดดูทีละกลุ่ม');
+        $this->assertStringContainsString('ซ้ำจริง (เครื่องเดียวกัน) (1)', $html);
+        $this->assertStringContainsString('คนละเครื่อง (ข้อมูลกรอกผิด) (1)', $html);
+        $this->assertLessThan(strpos($html, 'PC-C'), strpos($html, 'PC-A'), 'กลุ่มซ้ำจริงต้องขึ้นก่อน');
 
-        $mac = $this->actingAs($this->super)->get('/inventory_duplicates?by=MAC')->assertOk()->getContent();
-        $this->assertSame(1, substr_count($mac, 'data-dup-group='));
-        $this->assertStringContainsString('PC-C', $mac);
-        $this->assertStringNotContainsString('PC-A', $mac);
+        $diff = $this->actingAs($this->super)->get('/inventory_duplicates?v=diff')->assertOk()->getContent();
+        $this->assertSame(1, substr_count($diff, 'data-dup-group='));
+        $this->assertStringContainsString('PC-C', $diff);
+        $this->assertStringNotContainsString('PC-A', $diff);
+        $this->assertStringContainsString('Serial ไม่ตรงกัน', $diff);
+
+        // ค่า v แปลก ๆ = ทั้งหมด
+        $odd = $this->actingAs($this->super)->get('/inventory_duplicates?v=%3Cscript%3Ex')->assertOk()->getContent();
+        $this->assertSame(2, substr_count($odd, 'data-dup-group='));
+        $this->assertStringNotContainsString('<script>x', $odd);
     }
 
     public function test_delete_from_page_returns_to_page_and_group_disappears(): void

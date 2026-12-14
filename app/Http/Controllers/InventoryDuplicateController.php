@@ -6,22 +6,27 @@ use App\Support\InventoryDuplicates;
 use App\Support\UnitScope;
 use Illuminate\Http\Request;
 
-/** หน้าตรวจข้อมูลซ้ำ (2.14.0) — superadmin ดูกลุ่มสินทรัพย์ที่ Serial/MAC/เลขครุภัณฑ์ตรงกัน แล้วแก้หรือลบทีละเครื่อง */
+/**
+ * หน้าตรวจข้อมูลซ้ำ (2.14.0) — superadmin ดูกลุ่มสินทรัพย์ที่ Serial/MAC ตรงกัน แล้วแก้หรือลบทีละเครื่อง
+ * 2.14.2: แยกตามผลการตรวจ (ซ้ำจริง / ต้องตรวจ / คนละเครื่อง) + เทียบสเปกแบบคอลัมน์ต่อเครื่อง
+ */
 class InventoryDuplicateController extends Controller
 {
-    public const KINDS = ['Serial', 'MAC', 'เลขครุภัณฑ์'];
+    public const KINDS = ['Serial', 'MAC'];
 
     public function index(Request $request)
     {
         $all = InventoryDuplicates::groups(UnitScope::departmentIds());
-        $by = in_array($request->query('by'), self::KINDS, true) ? $request->query('by') : null;
-        $groups = $by ? array_values(array_filter($all, fn ($g) => in_array($by, array_column($g['shared'], 0), true))) : $all;
+        $v = array_key_exists((string) $request->query('v'), InventoryDuplicates::VERDICTS) ? $request->query('v') : null;
+        $groups = $v ? array_values(array_filter($all, fn ($g) => $g['verdict'] === $v)) : $all;
 
         $stats = ['groups' => count($all), 'machines' => array_sum(array_map(fn ($g) => count($g['members']), $all))];
-        foreach (self::KINDS as $k) {
-            $stats[$k] = count(array_filter($all, fn ($g) => in_array($k, array_column($g['shared'], 0), true)));
+        foreach (array_keys(InventoryDuplicates::VERDICTS) as $k) {
+            $in = array_filter($all, fn ($g) => $g['verdict'] === $k);
+            $stats[$k] = count($in);
+            $stats[$k . '_machines'] = array_sum(array_map(fn ($g) => count($g['members']), $in));
         }
 
-        return view('inventorys.duplicates', compact('groups', 'stats', 'by'));
+        return view('inventorys.duplicates', compact('groups', 'stats', 'v'));
     }
 }
