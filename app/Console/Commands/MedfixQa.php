@@ -84,6 +84,9 @@ class MedfixQa extends Command
         $left = $this->leftovers();
         $this->table(['ข้อมูลทดสอบที่ยังค้าง', 'จำนวน'], collect($left)->map(fn ($n, $k) => [$k, $n])->values()->all());
         $total = array_sum($left);
+        if (($orphans = $this->qaOrphanUsers()->count()) > 0) {
+            $this->line("  (ในนี้มีผู้ใช้เครื่องของสินทรัพย์ที่ลบแล้ว {$orphans} รายการ — teardown จะลบให้เอง)");
+        }
         $total === 0 ? $this->info('ไม่มีข้อมูลทดสอบค้าง') : $this->warn("ยังมีข้อมูลทดสอบค้าง {$total} รายการ");
 
         return self::SUCCESS;
@@ -91,6 +94,12 @@ class MedfixQa extends Command
 
     private function teardown(): int
     {
+        // 2.12.6: ผู้ใช้เครื่องที่ค้างจากสินทรัพย์ทดสอบที่ลบไปแล้ว (ก่อน 2.12.6 การลบสินทรัพย์ไม่ลบตาม) — ลบเฉพาะในหน่วย QA
+        $orphans = $this->qaOrphanUsers()->delete();
+        if ($orphans > 0) {
+            $this->line("ลบผู้ใช้เครื่องที่ค้างจากสินทรัพย์ทดสอบที่ลบแล้ว {$orphans} รายการ");
+        }
+
         $left = array_filter($this->leftovers());
         if ($left !== []) {
             $this->error('ยังลบไม่ได้: มีข้อมูลทดสอบค้างอยู่ — ลบผ่านหน้าเว็บให้หมดก่อน');
@@ -140,6 +149,14 @@ class MedfixQa extends Command
                 ->whereNotIn('short_name', array_keys(QaAccounts::UNITS))->count()
                 + Department::whereNull('short_name')->where('gong', 'like', $like)->count(),
         ];
+    }
+
+    private function qaOrphanUsers()
+    {
+        $unitIds = Department::whereIn('short_name', array_keys(QaAccounts::UNITS))->pluck('id')->map(fn ($id) => (string) $id)->all();
+
+        return DB::table('personal_has_inv')->whereIn('org', $unitIds)
+            ->whereNotIn('inv_id', DB::table('inventory')->select('id'));
     }
 
     private function invalid(): int

@@ -1,5 +1,8 @@
 @extends('layouts.adminlte')
 
+{{-- 2.12.6: หน้านี้แสดงข้อผิดพลาดในฟอร์มเอง ไม่ต้องขึ้นป๊อปอัปซ้ำ --}}
+@section('inline-errors', '1')
+
 @section('title', 'นำเข้าไฟล์')
 
 @section('style')

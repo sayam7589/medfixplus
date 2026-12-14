@@ -51,16 +51,22 @@
                                         <input type="text" name="project_company_contact" class="form-control" id="project_company_contact" value="{{ $project->project_company_contact }}" required>
                                     </div>
                                     <div class="form-group">
-                                        <label for="project_file">อัปโหลดไฟล์</label>
+                                        <label for="project_file">อัปโหลดไฟล์ <small class="text-muted">(PDF, รูปภาพ, Word, Excel ไม่เกิน 10 MB)</small></label>
                                         <div class="input-group">
                                             <div class="custom-file">
-                                                <input type="file" class="custom-file-input" id="project_file" name="project_file">
-                                                <label class="custom-file-label" for="project_file">{{ $project->project_file ?? 'เลือกไฟล์' }}</label>
+                                                <input type="file" class="custom-file-input" id="project_file" name="project_file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx">
+                                                <label class="custom-file-label" for="project_file">เลือกไฟล์ใหม่ (ถ้าต้องการเปลี่ยน)</label>
                                             </div>
                                         </div>
                                         @if ($project->project_file)
                                             <div class="mt-2">
-                                                <small class="form-text text-muted"><i class="fas fa-paperclip mr-1"></i>ไฟล์ปัจจุบัน: <a href="{{ asset('storage/' . $project->project_file) }}" target="_blank" rel="noopener">{{ $project->project_file }}</a></small>
+                                                <small class="form-text text-muted"><i class="fas fa-paperclip mr-1"></i>ไฟล์ปัจจุบัน:
+                                                    @if (\App\Http\Controllers\ProjectController::isStoredFile($project->project_file))
+                                                        <a href="{{ route('projects.file', $project, false) }}">{{ \App\Http\Controllers\ProjectController::displayName($project->project_file) }}</a>
+                                                    @else
+                                                        {{ $project->project_file }} <span class="text-muted">(บันทึกไว้แค่ชื่อ ไม่มีไฟล์ในระบบ — อัปโหลดใหม่ได้)</span>
+                                                    @endif
+                                                </small>
                                             </div>
                                         @endif
                                     </div>

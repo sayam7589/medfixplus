@@ -76,6 +76,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::delete('/projects_destroy', [ProjectController::class, 'destroy'])->name('projects.destroy')->middleware(['role:superadmin']);
     // route resource ต้องกันสิทธิ์เหมือน route อื่น — เดิมไม่มี ทำให้ role user สร้าง/แก้/ลบโครงการได้
     // ลำดับสำคัญ: ต้องลงทะเบียน /projects/create ก่อน /projects/{project} ไม่งั้น "create" จะถูกมองเป็น id
+    Route::get('/projects/{project}/file', [ProjectController::class, 'file'])->name('projects.file')->whereNumber('project')->middleware(['role:admin']); // 2.12.6
     Route::resource('projects', ProjectController::class)->except(['index', 'show'])->middleware(['role:superadmin']);
     Route::resource('projects', ProjectController::class)->only(['index', 'show'])->middleware(['role:admin']);
 

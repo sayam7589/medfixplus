@@ -2,6 +2,7 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
+    @include('partials.version-meta')
     <title>{{ $inventory->inv_name  ?? 'ไม่พบข้อมูล' }}</title>
     <style>
         @page {

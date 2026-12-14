@@ -33,7 +33,7 @@ class InventoryBrandController extends Controller
     {
         //dd($request->brand);
         $request->validate([
-            'brand' => 'required|string',
+            'brand' => 'required|string|max:255',
         ]);
 
         $inventory_brand = Inventory_brand::create([
@@ -54,7 +54,7 @@ class InventoryBrandController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'brand' => 'required|string',
+            'brand' => 'required|string|max:255',
         ]);
 
         $brand = Inventory_brand::findOrFail($id);

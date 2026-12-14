@@ -106,7 +106,8 @@ class InvController extends Controller
         $types = $this->typeOptions();
         $brands = Inventory_brand::all();
         $prefixs = Prefix::all();
-        $formData = $request->session()->get('formData', []);
+        // ค่าจากเครื่องที่บันทึกล่าสุด (ช่วยกรอกเครื่องรุ่นเดียวกันต่อ) — แต่ถ้าเพิ่งบันทึกไม่ผ่าน ใช้ค่าที่ผู้ใช้พิมพ์ไว้ก่อน (2.12.6)
+        $formData = array_merge($request->session()->get('formData', []), (array) $request->old());
 
         // ดึงเฉพาะหน่วยที่ user มีสิทธิ์ (อิงตาม role ที่ตรงกับ short_name)
         $roles = Auth::user()->getRoleNames();
@@ -217,6 +218,12 @@ class InvController extends Controller
             return redirect()->route('inventorys.index');
         }
         $inventory = Inventory::findOrFail($id);
+        // 2.12.6: บันทึกไม่ผ่าน → แสดงค่าที่ผู้ใช้แก้ไว้ ไม่ใช่ค่าเดิมในฐานข้อมูล (ไม่บันทึกลงฐานข้อมูล แค่แสดงในฟอร์ม)
+        foreach ((array) request()->old() as $field => $value) {
+            if ($field !== 'inv_setup_year' && in_array($field, $inventory->getFillable(), true) && !is_array($value)) {
+                $inventory->setAttribute($field, $value);
+            }
+        }
         $project = Project::all();
         $types = $this->typeOptions((int) $inventory->inv_type);
         $brands = Inventory_brand::all();
@@ -246,6 +253,12 @@ class InvController extends Controller
 
     public function showqr($id)
     {
+        // 2.12.6: ตรวจหน่วยแบบเดียวกับหน้าดู/แก้ไข (เดิมเปิดหน้าพิมพ์ QR ของหน่วยอื่นได้)
+        if (!InventoryDepartmentView::whereIn('dep_short_name', Auth::user()->getRoleNames())->where('id', $id)->exists()) {
+            logAccessDenied('department', ['action' => 'inventory.showqr', 'inventory_id' => $id]);
+            toast('คุณไม่มีสิทธิ์ดูข้อมูลนี้', 'error');
+            return redirect()->route('inventorys.index');
+        }
         $inventory = Inventory::findOrFail($id);
         $qrcode = QrCode::size(400)
                         ->generate('https://medfix.site/inventory/'.$id);  //edit qrcode here
@@ -254,6 +267,12 @@ class InvController extends Controller
     }
     public function showqr2($id)
     {
+        // 2.12.6: ตรวจหน่วยแบบเดียวกับหน้าดู/แก้ไข (เดิมเปิดหน้าพิมพ์ QR ของหน่วยอื่นได้)
+        if (!InventoryDepartmentView::whereIn('dep_short_name', Auth::user()->getRoleNames())->where('id', $id)->exists()) {
+            logAccessDenied('department', ['action' => 'inventory.showqr2', 'inventory_id' => $id]);
+            toast('คุณไม่มีสิทธิ์ดูข้อมูลนี้', 'error');
+            return redirect()->route('inventorys.index');
+        }
         $inventory = Inventory::findOrFail($id);
         $qrcode = QrCode::size(400)
                         ->generate('https://medfix.site/inventory/'.$id);  //edit qrcode here
@@ -412,7 +431,12 @@ class InvController extends Controller
         }
 
         try {
-            $check = $inventory->delete();
+            // 2.12.6: ลบผู้ใช้เครื่องของสินทรัพย์นี้ด้วย (ตารางไม่มี foreign key จึงค้างเมื่อลบสินทรัพย์) — งานซ่อมลบตาม FK cascade อยู่แล้ว
+            $check = DB::transaction(function () use ($inventory) {
+                PersonalHasInv::where('inv_id', $inventory->id)->delete();
+
+                return $inventory->delete();
+            });
 
             if($check){
                 toast('ลบข้อมูลเรียบร้อยแล้ว', 'success');

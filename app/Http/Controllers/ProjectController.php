@@ -5,9 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ProjectController extends Controller
 {
+    /** 2.12.6: ไฟล์โครงการเก็บแบบ private (storage/app/project_files) ดาวน์โหลดผ่าน route ที่ต้องล็อกอิน */
+    private const FILE_DIR = 'project_files';
+    private const FILE_RULE = 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx,xls,xlsx|max:10240';
+
     public function index()
     {
         $projects = Project::all();
@@ -56,9 +62,11 @@ class ProjectController extends Controller
             'project_detail' => 'nullable|string|max:255',
             'project_company' => 'required|string|max:255',
             'project_company_contact' => 'required|string|max:255',
-            'project_file' => 'nullable|string|max:255',
+            'project_file' => self::FILE_RULE,
             'project_date' => 'required|date',
         ]);
+
+        $validated = $this->withUploadedFile($request, $validated);
 
         if (Project::create($validated)) {
             toast('เพิ่มโครงการเรียบร้อยแล้ว', 'success');
@@ -88,11 +96,17 @@ class ProjectController extends Controller
             'project_detail' => 'nullable|string',
             'project_company' => 'required|string|max:255',
             'project_company_contact' => 'required|string|max:255',
-            'project_file' => 'nullable|string|max:255',
+            'project_file' => self::FILE_RULE,
             'project_date' => 'nullable|date',
         ]);
 
+        $oldFile = $project->project_file;
+        $validated = $this->withUploadedFile($request, $validated);
+
         if ($project->update($validated)) {
+            if (isset($validated['project_file']) && $oldFile !== $validated['project_file']) {
+                $this->deleteStoredFile($oldFile);
+            }
             toast('บันทึกข้อมูลเรียบร้อยแล้ว', 'success');
             return redirect()->route('projects.index');
         }
@@ -119,7 +133,9 @@ class ProjectController extends Controller
             return redirect()->route('projects.index');
         }
 
+        $file = $project->project_file;
         if ($project->delete()) {
+            $this->deleteStoredFile($file);
             toast('ลบโครงการเรียบร้อยแล้ว', 'success');
         } else {
             toast('ลบโครงการไม่สำเร็จ', 'error');
@@ -131,5 +147,52 @@ class ProjectController extends Controller
     private function inventoryCount(int $projectId): int
     {
         return DB::table('inventory')->where('project_id', $projectId)->count();
+    }
+
+    /** ดาวน์โหลดไฟล์โครงการ (2.12.6) — ค่าเก่าที่บันทึกไว้แค่ชื่อไฟล์จะไม่มีไฟล์จริง */
+    public function file(Project $project)
+    {
+        $path = (string) $project->project_file;
+        if (!self::isStoredFile($path) || !Storage::disk('local')->exists($path)) {
+            toast('ไม่พบไฟล์ของโครงการนี้ในระบบ', 'info');
+            return redirect()->route('projects.edit', $project);
+        }
+
+        return Storage::disk('local')->download($path, self::displayName($path));
+    }
+
+    /** ชื่อไฟล์ที่ผู้ใช้เห็น (ตัดเลขนำหน้าที่ระบบเติมออก) */
+    public static function displayName(?string $path): string
+    {
+        $base = basename((string) $path);
+
+        return self::isStoredFile($path) ? (preg_replace('/^\d+_[a-z0-9]{6}_/i', '', $base) ?: $base) : $base;
+    }
+
+    public static function isStoredFile(?string $path): bool
+    {
+        return str_starts_with((string) $path, self::FILE_DIR . '/') && !str_contains((string) $path, '..');
+    }
+
+    private function withUploadedFile(Request $request, array $validated): array
+    {
+        unset($validated['project_file']);
+        if ($request->hasFile('project_file')) {
+            $file = $request->file('project_file');
+            // เก็บชื่อเดิมไว้ให้อ่านออก (รวมภาษาไทย) ตัดอักขระอื่นทิ้ง กันชื่อแปลก/path traversal
+            $name = trim((string) preg_replace('/[^\p{L}\p{M}\p{N}._-]+/u', '-', pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)), '-.');
+            $name = mb_substr($name !== '' ? $name : 'file', 0, 80);
+            $stored = $file->storeAs(self::FILE_DIR, time() . '_' . Str::lower(Str::random(6)) . '_' . $name . '.' . strtolower($file->getClientOriginalExtension()), 'local');
+            $validated['project_file'] = $stored;
+        }
+
+        return $validated;
+    }
+
+    private function deleteStoredFile(?string $path): void
+    {
+        if (self::isStoredFile($path)) {
+            Storage::disk('local')->delete($path);
+        }
     }
 }

@@ -33,7 +33,7 @@ class SolvingController extends Controller
     {
         //dd($request->Solving);
         $request->validate([
-            'solving_title' => 'required|string',
+            'solving_title' => 'required|string|max:255',
         ]);
 
         $solving = Solving::create([
@@ -54,7 +54,7 @@ class SolvingController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'solving' => 'required|string',
+            'solving' => 'required|string|max:255',
         ]);
 
         $solving = Solving::findOrFail($id);

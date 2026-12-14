@@ -65,8 +65,8 @@ class DepartmentController extends Controller
     {
 
         $request->validate([
-            'gong' => 'required|string',
-            'panag' => 'nullable|string',
+            'gong' => 'required|string|max:255',
+            'panag' => 'nullable|string|max:255',
         ]);
 
         $department = Department::create([
@@ -90,8 +90,8 @@ class DepartmentController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'gong' => 'required|string',
-            'panag' => 'nullable|string', // เดิมสะกดผิดเป็น 'panang' ทำให้ field นี้ไม่ถูก validate
+            'gong' => 'required|string|max:255',
+            'panag' => 'nullable|string|max:255', // เดิมสะกดผิดเป็น 'panang' ทำให้ field นี้ไม่ถูก validate
         ]);
 
         $department = Department::findOrFail($id);

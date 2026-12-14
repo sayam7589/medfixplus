@@ -39,7 +39,7 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_name">ชื่อเครื่อง</label>
-                                                <input type="text" name="inv_name" class="form-control" id="inv_name" value=""  placeholder="ชื่อเครื่อง" required>
+                                                <input type="text" name="inv_name" class="form-control" id="inv_name" value="{{ old('inv_name') }}"  placeholder="ชื่อเครื่อง" required>
                                             </div>
                                         </div>
                                     </div>
@@ -398,13 +398,13 @@
                                                         <div class="col-md-6">
                                                             <div class="form-group">
                                                                 <label for="rec_fname">ชื่อ</label>
-                                                                <input type="text" name="rec_fname" class="form-control" id="rec_fname" placeholder="ชื่อ">
+                                                                <input type="text" name="rec_fname" class="form-control" id="rec_fname" value="{{ old('rec_fname') }}" placeholder="ชื่อ">
                                                             </div>
                                                         </div>
                                                         <div class="col-md-6">
                                                             <div class="form-group">
                                                                 <label for="rec_lname">นามสกุล</label>
-                                                                <input type="text" name="rec_lname" class="form-control" id="rec_lname" placeholder="นามสกุล">
+                                                                <input type="text" name="rec_lname" class="form-control" id="rec_lname" value="{{ old('rec_lname') }}" placeholder="นามสกุล">
                                                             </div>
                                                         </div>
                                                     </div>
@@ -414,14 +414,14 @@
                                                         <div class="col-md-6">
                                                             <div class="form-group">
                                                                 <label for="rec_personal_tel">เบอร์โทรติดต่อ</label>
-                                                                <input type="text" name="rec_personal_tel" class="form-control" id="rec_personal_tel"
+                                                                <input type="text" name="rec_personal_tel" class="form-control" id="rec_personal_tel" value="{{ old('rec_personal_tel') }}"
                                                                        placeholder="เช่น 081-234-5678" maxlength="100">
                                                             </div>
                                                         </div>
                                                         <div class="col-md-6">
                                                             <div class="form-group">
                                                                 <label for="rec_org_tel">เบอร์โทรหน่วย</label>
-                                                                <input type="text" name="rec_org_tel" class="form-control" id="rec_org_tel"
+                                                                <input type="text" name="rec_org_tel" class="form-control" id="rec_org_tel" value="{{ old('rec_org_tel') }}"
                                                                        placeholder="เช่น 02-534-1234 ต่อ 123" maxlength="100">
                                                             </div>
                                                         </div>

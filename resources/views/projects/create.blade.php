@@ -7,7 +7,7 @@
 @section('title', 'เพิ่มโครงการจัดซื้อ')
 
 @section('content')
-    <form action="{{ route('projects.store') }}" method="POST">
+    <form action="{{ route('projects.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         <!-- Content Wrapper. Contains page content -->
         <div class="content-wrapper">
@@ -51,10 +51,10 @@
                                             <input type="text" name="project_company_contact" class="form-control" id="project_company_contact"  placeholder="เบอร์โทรหน่วย" onkeypress="return isNumberKey(event)" required>
                                         </div>
                                         <div class="form-group">
-                                            <label for="project_file">อัปโหลดไฟล์</label>
+                                            <label for="project_file">อัปโหลดไฟล์ <small class="text-muted">(PDF, รูปภาพ, Word, Excel ไม่เกิน 10 MB)</small></label>
                                             <div class="input-group">
                                                 <div class="custom-file">
-                                                    <input type="file" class="custom-file-input" id="project_file" name="project_file">
+                                                    <input type="file" class="custom-file-input" id="project_file" name="project_file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx">
                                                     <label class="custom-file-label" for="project_file">เลือกไฟล์</label>
                                                 </div>
                                             </div>

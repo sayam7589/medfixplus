@@ -44,6 +44,7 @@
     <!-- Alert -->
     @include('sweetalert::alert')
     @include('partials.qa-banner')
+    @include('partials.form-errors')
     <!-- Site wrapper -->
     <div class="wrapper">
         <!-- Navbar -->

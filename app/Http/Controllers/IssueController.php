@@ -33,7 +33,7 @@ class IssueController extends Controller
     {
         //dd($request->issue);
         $request->validate([
-            'issue_name' => 'required|string',
+            'issue_name' => 'required|string|max:255',
         ]);
 
         $Issue = Issue::create([
@@ -56,7 +56,7 @@ class IssueController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'issue' => 'required|string',
+            'issue' => 'required|string|max:255',
         ]);
 
         $issue = Issue::findOrFail($id);
