@@ -78,6 +78,30 @@ class InventoryDuplicatesTest extends TestCase
             ['inv_serial_number' => '-', 'inv_mac_address' => 'AA-00-00-00-00-04'] + $few));
     }
 
+    /** 2.14.3 — เคสจากข้อมูลจริงที่หน้าเว็บนับไม่ตรงกับชีตหลักฐานประชุม (65/139 แทน 68/145) */
+    public function test_serial_with_thai_mark_or_note_still_matches_and_other_type_counts(): void
+    {
+        $a = $this->inv(['inv_name' => 'SK-FL5-25', 'inv_serial_number' => "\u{0E4A}UDVMSST025D00161226070"]);
+        $b = $this->inv(['inv_name' => 'dc-4', 'inv_serial_number' => 'UDVMSST025D00161226070']);
+        $c = $this->inv(['inv_name' => 'opd-counter7', 'inv_serial_number' => 'UDVMSST025D00161226074 (เครื่องสำรอง)']);
+        $d = $this->inv(['inv_name' => 'SK-FL3-35', 'inv_serial_number' => 'UDVMSST025D00161226074']);
+        $this->inv(['inv_name' => 'x1', 'inv_serial_number' => 'ไม่มีS/N']);
+        $this->inv(['inv_name' => 'x2', 'inv_serial_number' => 'ไม่มีS/N']);
+
+        $ids = array_map(fn ($g) => array_map(fn ($m) => $m->id, $g['members']), InventoryDuplicates::groups());
+        $this->assertEqualsCanonicalizing([[$a->id, $b->id], [$c->id, $d->id]], $ids);
+
+        // "อื่นๆ: Desktop" เป็นค่าประเภทที่นับเทียบ (มีแค่ "อื่นๆ" ตรงตัวที่ไม่นับ) → ประเภทต่าง + RAM ต่าง = คนละเครื่อง
+        $other = (int) \Illuminate\Support\Facades\DB::table('inventory_type')->where('type_group', \App\Support\InventoryTypeCatalog::GROUP_OTHER)->value('id');
+        $this->assertGreaterThan(0, $other);
+        $spec = ['inv_serial_number' => '-', 'inv_mac_address' => 'AA-00-00-00-00-21', 'inv_cpu_clock' => '3.4', 'inv_ram_speed' => '4', 'inv_storage_type' => 'HDD', 'inv_storage_size' => 1024];
+        $x = $this->inv($spec + ['inv_type' => $other, 'inv_type_other' => 'Desktop', 'inv_ram' => 'DDR4']);
+        $y = $this->inv($spec + ['inv_ram' => 'DDR3']);
+        $this->assertNotSame($x->type_label, $y->type_label);
+        $g = collect(InventoryDuplicates::groups())->first(fn ($g) => collect($g['members'])->pluck('id')->contains($x->id));
+        $this->assertSame('diff', $g['verdict']);
+    }
+
     public function test_groups_sorted_same_then_check_then_diff(): void
     {
         $this->inv(['inv_name' => 'D1', 'inv_serial_number' => 'SER-1111', 'inv_mac_address' => 'AA-00-00-00-00-11']);

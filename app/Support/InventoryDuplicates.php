@@ -53,7 +53,8 @@ class InventoryDuplicates
 
     public static function serialKey(?string $v): ?string
     {
-        $k = SurveyNormalizer::serialKey($v);
+        // 2.14.3: ตัดอักษรที่ไม่ใช่ A-Z/0-9 ก่อน — บนข้อมูลจริงมีวรรณยุกต์ไทยติดหน้า ("๊UDV…") และหมายเหตุต่อท้าย ("… (เครื่องสำรอง)")
+        $k = SurveyNormalizer::serialKey(preg_replace('/[^A-Za-z0-9]+/', '', (string) $v));
         if ($k === null || !preg_match('/^[A-Z0-9]+$/', $k) || in_array($k, self::GENERIC_SERIALS, true) || preg_match('/^(.)\1+$/', $k)) {
             return null;
         }
@@ -167,7 +168,8 @@ class InventoryDuplicates
     public static function specKey($m, string $field): ?string
     {
         $v = self::specValue($m, $field);
-        if ($v === '' || $v === '-' || str_starts_with($v, 'อื่นๆ')) {
+        // ไม่นับเฉพาะค่าว่าง "-" และ "อื่นๆ" ตรงตัว — "อื่นๆ: Desktop" ถือเป็นค่าหนึ่ง (ตรงกับหลักในชีตหลักฐานประชุม)
+        if ($v === '' || $v === '-' || $v === 'อื่นๆ') {
             return null;
         }
         $k = preg_replace('/[\s\-_]+/u', '', mb_strtolower($v));
