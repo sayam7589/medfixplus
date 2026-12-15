@@ -1416,3 +1416,33 @@ button.mf-kpi-link:focus-visible { outline: 2px solid var(--mf-primary); outline
 .nav-sidebar .mf-logout .nav-link:focus-visible { background: var(--mf-danger-100); color: #b32424 !important; }
 .swal2-styled.swal2-confirm.mf-swal-danger { background-color: var(--mf-danger) !important; }
 .swal2-styled.swal2-confirm.mf-swal-danger:hover { background-color: #b32424 !important; }
+
+/* ---------- แถบบนสูงเท่าโลโก้ + ปุ่มกลับแดชบอร์ด — 2.14.6 ---------- */
+/* เดิมแถบบนสูง 57px แต่ช่องโลโก้ในเมนูซ้ายสูง 64px → เส้นใต้ไม่ต่อกัน ดูเหมือนชนกัน */
+:root { --mf-topbar-h: 4rem; }
+.main-header.navbar { min-height: var(--mf-topbar-h); height: var(--mf-topbar-h); border-bottom-color: var(--mf-border); }
+.main-sidebar .brand-link { height: var(--mf-topbar-h); padding-top: 0; padding-bottom: 0; border-bottom-color: var(--mf-border) !important; }
+
+/* ปุ่มแดชบอร์ด: ไอคอน + สีหลัก + กรอบมน ให้เห็นว่ากดได้ */
+.main-header .nav-link.mf-nav-home {
+    display: inline-flex; align-items: center; gap: .45rem;
+    height: auto; margin-left: .5rem; padding: .4rem .95rem;
+    border: 1px solid var(--mf-primary-100); border-radius: 999px;
+    background: var(--mf-primary-50); color: var(--mf-primary) !important; font-weight: 500;
+}
+.main-header .nav-link.mf-nav-home:hover,
+.main-header .nav-link.mf-nav-home:focus-visible { background: var(--mf-primary-100); border-color: #c4e2ea; color: var(--mf-primary-dark) !important; }
+.main-header .nav-link.mf-nav-home:focus-visible { outline: 2px solid var(--mf-primary); outline-offset: 2px; }
+.main-header .nav-link.mf-nav-home.is-active { background: var(--mf-primary); border-color: var(--mf-primary); color: #fff !important; }
+.main-header .nav-link.mf-nav-home i { font-size: .95em; }
+.main-header .navbar-nav { align-items: center; }
+@media (max-width: 575.98px) { .main-header .nav-link.mf-nav-home { margin-left: .25rem; padding: .35rem .8rem; } }
+
+/* breadcrumb: ลิงก์ที่กดได้เป็นสีหลัก ส่วนหน้าปัจจุบันเป็นสีเทาเข้ม (เดิมกลับกัน) */
+.breadcrumb-item a { color: var(--mf-primary); font-weight: 500; }
+.breadcrumb-item a:hover { color: var(--mf-primary-dark); text-decoration: underline; text-underline-offset: 3px; }
+.breadcrumb-item.active { color: var(--mf-text-2); }
+.breadcrumb-item a[href$="/dashboard"]::before {
+    content: "\f3fd"; font-family: "Font Awesome 5 Free"; font-weight: 900;
+    margin-right: .35rem; font-size: .9em;
+}

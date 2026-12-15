@@ -56,8 +56,11 @@
                     <a class="nav-link" data-widget="pushmenu" href="#" role="button" aria-label="เปิด/ปิดเมนู"><i
                             class="fas fa-bars"></i></a>
                 </li>
-                <li class="nav-item d-none d-sm-inline-block">
-                    <a href="/dashboard" class="nav-link">แดชบอร์ด</a>
+                {{-- 2.14.6: ทำเป็นปุ่มมีไอคอน + สีหลัก ให้รู้ว่ากดกลับแดชบอร์ดได้ --}}
+                <li class="nav-item">
+                    <a href="/dashboard" class="nav-link mf-nav-home{{ request()->is('dashboard') ? ' is-active' : '' }}"
+                        @if (request()->is('dashboard')) aria-current="page" @endif aria-label="แดชบอร์ด"><i
+                            class="fas fa-tachometer-alt" aria-hidden="true"></i><span>แดชบอร์ด</span></a>
                 </li>
             </ul>
 
