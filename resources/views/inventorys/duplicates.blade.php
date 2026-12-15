@@ -86,17 +86,6 @@
 
         <section class="content">
             <div class="container-fluid">
-                <div class="row mf-kpi-row">
-                    <x-stat label="กลุ่มทั้งหมด" :value="$stats['groups']" :sub="number_format($stats['machines']) . ' เครื่อง'" icon="clone" tone="primary"
-                            :href="route('inventory_duplicates.index', [], false)" link="ดูทั้งหมด" />
-                    <x-stat :label="\App\Support\InventoryDuplicates::VERDICTS[\App\Support\InventoryDuplicates::SAME]" :value="$stats[\App\Support\InventoryDuplicates::SAME]" :sub="number_format($stats[\App\Support\InventoryDuplicates::SAME . '_machines']) . ' เครื่อง · ลบรายการซ้ำได้'" icon="copy" tone="warning"
-                            :href="route('inventory_duplicates.index', ['v' => \App\Support\InventoryDuplicates::SAME], false)" link="ดูกลุ่มนี้" />
-                    <x-stat :label="\App\Support\InventoryDuplicates::VERDICTS[\App\Support\InventoryDuplicates::CHECK]" :value="$stats[\App\Support\InventoryDuplicates::CHECK]" :sub="number_format($stats[\App\Support\InventoryDuplicates::CHECK . '_machines']) . ' เครื่อง · ให้หน่วยเช็ก'" icon="search" tone="info"
-                            :href="route('inventory_duplicates.index', ['v' => \App\Support\InventoryDuplicates::CHECK], false)" link="ดูกลุ่มนี้" />
-                    <x-stat :label="\App\Support\InventoryDuplicates::VERDICTS[\App\Support\InventoryDuplicates::DIFF]" :value="$stats[\App\Support\InventoryDuplicates::DIFF]" :sub="number_format($stats[\App\Support\InventoryDuplicates::DIFF . '_machines']) . ' เครื่อง · แก้ค่าที่กรอกผิด'" icon="pen" tone="success"
-                            :href="route('inventory_duplicates.index', ['v' => \App\Support\InventoryDuplicates::DIFF], false)" link="ดูกลุ่มนี้" />
-                </div>
-
                 <div class="mf-dup-tabs" role="group" aria-label="กรองตามผลการตรวจ">
                     <a href="{{ route('inventory_duplicates.index', [], false) }}" class="btn btn-sm {{ $v ? 'btn-outline-primary' : 'btn-primary' }}">ทั้งหมด ({{ $stats['groups'] }})</a>
                     @foreach (\App\Support\InventoryDuplicates::VERDICTS as $key => $label)

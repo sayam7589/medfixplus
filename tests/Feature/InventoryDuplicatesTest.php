@@ -135,6 +135,7 @@ class InventoryDuplicatesTest extends TestCase
         $this->assertStringContainsString('href="/inventorys/' . $a->id . '/edit"', $html);
         $this->assertStringContainsString('<details class="mf-dup-group is-same"', $html, 'กลุ่มย่อไว้ ให้กดดูทีละกลุ่ม');
         $this->assertStringContainsString('ซ้ำจริง (เครื่องเดียวกัน) (1)', $html);
+        $this->assertStringNotContainsString('mf-kpi-row', $html, '2.14.4: เอาการ์ดสรุปออก เหลือปุ่มกรองที่มีจำนวนอยู่แล้ว');
         $this->assertStringContainsString('คนละเครื่อง (ข้อมูลกรอกผิด) (1)', $html);
         $this->assertLessThan(strpos($html, 'PC-C'), strpos($html, 'PC-A'), 'กลุ่มซ้ำจริงต้องขึ้นก่อน');
 
