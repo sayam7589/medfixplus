@@ -15,7 +15,7 @@
         <x-page-hero icon="pen" :compact="true">
             <x-slot:title>บันทึกข้อมูลโครงการจัดซื้อ</x-slot:title>
             <x-slot:crumbs>
-                <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>
                 <li class="breadcrumb-item active">แก้ไขโครงการจัดซื้อ</li>
             </x-slot:crumbs>
         </x-page-hero>

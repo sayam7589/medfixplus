@@ -15,7 +15,7 @@
         <x-page-hero art="unit" subtitle="รายชื่อกองและแผนกที่ใช้ในระบบ ใช้กำหนดสิทธิ์ผู้ใช้และระบุหน่วยของสินทรัพย์">
             <x-slot:title>หน่วยปฏิบัติงาน</x-slot:title>
             <x-slot:crumbs>
-                <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>
                 <li class="breadcrumb-item active">หน่วยปฏิบัติงาน</li>
             </x-slot:crumbs>
         </x-page-hero>

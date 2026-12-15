@@ -18,7 +18,7 @@
             <x-page-hero icon="pen" :compact="true" subtitle="แก้ไขข้อมูลเครื่องและผู้ถือครองของสินทรัพย์รายการนี้">
                 <x-slot:title>แก้ไขบัญชีสินทรัพย์</x-slot:title>
                 <x-slot:crumbs>
-                    <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                    <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>
                     <li class="breadcrumb-item active">แก้ไขบัญชีสินทรัพย์</li>
                 </x-slot:crumbs>
             </x-page-hero>

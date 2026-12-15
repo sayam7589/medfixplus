@@ -16,7 +16,7 @@
             <x-page-hero icon="plus" :compact="true" subtitle="กรอกข้อมูลเครื่องและผู้ถือครอง ช่องที่มีดอกจัน (*) ต้องกรอก">
                 <x-slot:title>เพิ่มบัญชีสินทรัพย์</x-slot:title>
                 <x-slot:crumbs>
-                    <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                    <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>
                     <li class="breadcrumb-item active">เพิ่มบัญชีสินทรัพย์</li>
                 </x-slot:crumbs>
             </x-page-hero>

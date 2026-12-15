@@ -15,7 +15,7 @@
         <x-page-hero art="repair" subtitle="งานแจ้งซ่อมของหน่วยที่คุณดูแล ติดตามสถานะได้จากตารางด้านล่าง">
             <x-slot:title>รายการแจ้งซ่อม</x-slot:title>
             <x-slot:crumbs>
-                <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>
                 <li class="breadcrumb-item active">รายการแจ้งซ่อม</li>
             </x-slot:crumbs>
         </x-page-hero>

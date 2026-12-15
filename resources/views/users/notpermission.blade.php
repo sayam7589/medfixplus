@@ -17,7 +17,7 @@
                     </div>
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">หน้าหลัก</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">แดชบอร์ด</a></li>
                             <li class="breadcrumb-item active">ไม่มีสิทธิ์เข้าถึง</li>
                         </ol>
                     </div>
@@ -35,7 +35,7 @@
                     <a href="mailto:sayam_pai@rtaf.mi.th">sayam_pai@rtaf.mi.th</a>
                 </p>
                 <a href="{{ route('dashboard') }}" class="btn btn-primary mt-2">
-                    <i class="fas fa-home mr-1"></i> กลับหน้าหลัก
+                    <i class="fas fa-home mr-1"></i> กลับแดชบอร์ด
                 </a>
             </div>
         </section>

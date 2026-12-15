@@ -15,7 +15,7 @@
         <x-page-hero art="problem" subtitle="ตัวเลือก “วิธีแก้ไข” ที่ใช้ตอนบันทึกผลการซ่อม">
             <x-slot:title>วิธีแก้ไข</x-slot:title>
             <x-slot:crumbs>
-                <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>
                 <li class="breadcrumb-item active">วิธีแก้ไข</li>
             </x-slot:crumbs>
         </x-page-hero>

@@ -12,7 +12,7 @@
         <x-page-hero icon="desktop" :compact="true">
             <x-slot:title>ดูบัญชีสินทรัพย์</x-slot:title>
             <x-slot:crumbs>
-                <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>
                 <li class="breadcrumb-item active">ดูบัญชีสินทรัพย์</li>
             </x-slot:crumbs>
         </x-page-hero>

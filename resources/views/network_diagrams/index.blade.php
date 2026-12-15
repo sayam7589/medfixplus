@@ -10,7 +10,7 @@
         <x-page-hero art="network" subtitle="ไฟล์ผังเครือข่ายของแต่ละหน่วย ทั้งรูปภาพและ PDF">
             <x-slot:title>ผังเครือข่าย</x-slot:title>
             <x-slot:crumbs>
-                <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>
                 <li class="breadcrumb-item active">ผังเครือข่าย</li>
             </x-slot:crumbs>
         </x-page-hero>

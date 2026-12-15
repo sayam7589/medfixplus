@@ -7,7 +7,7 @@
     <x-page-hero icon="tools" :compact="true" subtitle="บันทึกอาการเสียของสินทรัพย์เพื่อส่งเป็นงานซ่อม">
         <x-slot:title>แจ้งซ่อม</x-slot:title>
         <x-slot:crumbs>
-            <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+            <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>
             <li class="breadcrumb-item active">แจ้งซ่อม</li>
         </x-slot:crumbs>
     </x-page-hero>

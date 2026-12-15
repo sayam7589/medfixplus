@@ -34,7 +34,7 @@
     <x-page-hero art="assets">
         <x-slot:title>รายการบัญชีสินทรัพย์</x-slot:title>
         <x-slot:crumbs>
-            <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+            <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>
             <li class="breadcrumb-item active">รายการบัญชีสินทรัพย์</li>
         </x-slot:crumbs>
         <x-slot:sub>ครุภัณฑ์คอมพิวเตอร์และอุปกรณ์{{ $scopeText }} ทั้งหมด {{ number_format($stats['total']) }}&nbsp;รายการ</x-slot:sub>

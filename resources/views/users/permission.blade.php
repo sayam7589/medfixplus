@@ -11,7 +11,7 @@
         <x-page-hero icon="user-shield" :compact="true">
             <x-slot:title>แก้ไขสิทธิ์การใช้งาน</x-slot:title>
             <x-slot:crumbs>
-                <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>
                 <li class="breadcrumb-item active">แก้ไขสิทธิ์การใช้งาน</li>
             </x-slot:crumbs>
         </x-page-hero>

@@ -17,7 +17,7 @@
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                        <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>
                         <li class="breadcrumb-item active">ไม่พบข้อมูล</li>
                     </ol>
                 </div>
@@ -32,7 +32,7 @@
             <h3>ไม่พบข้อมูลที่ต้องการ</h3>
             <p class="text-muted">หน้านี้ยังไม่มีข้อมูล หรือรายการที่ค้นหาอาจถูกลบไปแล้ว</p>
             <a href="/dashboard" class="btn btn-primary mt-2">
-                <i class="fas fa-home mr-1"></i> กลับหน้าหลัก
+                <i class="fas fa-home mr-1"></i> กลับแดชบอร์ด
             </a>
         </div>
     </section>

@@ -51,12 +51,13 @@
         <nav class="main-header navbar navbar-expand navbar-white navbar-light">
             <!-- Left navbar links -->
             <ul class="navbar-nav">
-                <li class="nav-item">
+                {{-- 2.14.5: ปุ่มสามขีดใช้เปิดเมนูบนมือถือ/แท็บเล็ตเท่านั้น — จอคอมเมนูแสดงตลอด ไม่ต้องย่อ --}}
+                <li class="nav-item d-lg-none">
                     <a class="nav-link" data-widget="pushmenu" href="#" role="button" aria-label="เปิด/ปิดเมนู"><i
                             class="fas fa-bars"></i></a>
                 </li>
                 <li class="nav-item d-none d-sm-inline-block">
-                    <a href="/dashboard" class="nav-link">หน้าหลัก</a>
+                    <a href="/dashboard" class="nav-link">แดชบอร์ด</a>
                 </li>
             </ul>
 

@@ -15,7 +15,7 @@
         <x-page-hero art="brand" subtitle="ยี่ห้อที่เลือกได้ในหน้าเพิ่มและแก้ไขบัญชีสินทรัพย์">
             <x-slot:title>ยี่ห้อ</x-slot:title>
             <x-slot:crumbs>
-                <li class="breadcrumb-item"><a href="/dashboard">หน้าหลัก</a></li>
+                <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>
                 <li class="breadcrumb-item active">ยี่ห้อ</li>
             </x-slot:crumbs>
         </x-page-hero>

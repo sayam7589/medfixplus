@@ -81,7 +81,6 @@
   <x-page-hero art="dashboard">
       <x-slot:title>แดชบอร์ด</x-slot:title>
       <x-slot:crumbs>
-          <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">หน้าหลัก</a></li>
           <li class="breadcrumb-item active">แดชบอร์ด</li>
       </x-slot:crumbs>
       <x-slot:sub>ภาพรวมงานแจ้งซ่อมและบัญชีสินทรัพย์{{ $isAll ? 'ของทุกหน่วย' : ($scopeLabel ? 'ของหน่วย ' . $scopeLabel : 'ของหน่วยที่คุณดูแล') }}</x-slot:sub>
