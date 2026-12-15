@@ -107,7 +107,7 @@
                     <!-- About Me Box -->
                     <div class="card card-info">
                         <div class="card-header">
-                            <h3 class="card-title"><i class="fas fa-search mr-2 text-muted"></i>ค้นหาสินทรัพย์ตามกอง</h3>
+                            <h3 class="card-title"><span class="mf-sec-ic" aria-hidden="true"><i class="fas fa-search"></i></span>ค้นหาสินทรัพย์ตามกอง</h3>
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body">

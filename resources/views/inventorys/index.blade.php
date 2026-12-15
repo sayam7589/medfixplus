@@ -121,7 +121,7 @@
                                     </td>
                                     {{-- MAC หลายค่าคั่นด้วย / → ตัดบรรทัดที่ / เท่านั้น ไม่ตัดกลางค่า --}}
                                     <td class="mf-code">{!! collect(explode('/', (string) $invs->inv_mac_address))->map(fn ($m) => '<span class="text-nowrap">' . e($m) . '</span>')->implode('/<wbr>') !!}</td>
-                                    <td class="mf-code text-nowrap">{{ $invs->inv_rtaf_serial }}</td>
+                                    <td class="mf-code text-nowrap">@if (filled($invs->inv_rtaf_serial))<span class="mf-idpill">{{ $invs->inv_rtaf_serial }}</span>@endif</td>
                                     <td>{{ $invs->gong }}</td>
                                     <td>{{ $invs->panag }}</td>
                                     <td>{{ $holder }}</td>
@@ -152,10 +152,12 @@
                                     <td>{{ $ext?->inv_network }}</td>
                                     <td>{{ $ext?->inv_usage_type }}</td>
                                     <td>
-                                        <div class="mf-row-actions">
-                                            <a href="{{ route('inventorys.edit', $invs->id) }}" class="btn btn-warning btn-sm">ตรวจสอบ/แก้ไข</a>
-                                            <a href="{{ route('inventorys.qr', $invs->id) }}" class="btn btn-primary btn-sm" target="_blank" title="QR ของ {{ $invs->inv_name }}" aria-label="QR ของ {{ $invs->inv_name }}"><i class="fas fa-qrcode" aria-hidden="true"></i></a>
-                                            <a href="{{ route('inventorys.destroy', $invs->id) }}" class="btn btn-danger btn-sm delete-btn" data-confirm-delete="true" title="ลบ {{ $invs->inv_name }}" aria-label="ลบ {{ $invs->inv_name }}"><i class="fas fa-trash-alt" aria-hidden="true"></i></a>
+                                        {{-- 2.15.0: ปุ่มไอคอนวงกลม ดู / แก้ไข / QR / ลบ (แนวทางจาก Stock Service) --}}
+                                        <div class="mf-row-actions mf-icon-actions">
+                                            <a href="{{ route('inventorys.show', $invs->id) }}" class="mf-ibtn" title="ดู {{ $invs->inv_name }}" aria-label="ดู {{ $invs->inv_name }}"><i class="far fa-eye" aria-hidden="true"></i></a>
+                                            <a href="{{ route('inventorys.edit', $invs->id) }}" class="mf-ibtn" title="ตรวจสอบ/แก้ไข {{ $invs->inv_name }}" aria-label="ตรวจสอบ/แก้ไข {{ $invs->inv_name }}"><i class="far fa-edit" aria-hidden="true"></i></a>
+                                            <a href="{{ route('inventorys.qr', $invs->id) }}" class="mf-ibtn" target="_blank" title="QR ของ {{ $invs->inv_name }}" aria-label="QR ของ {{ $invs->inv_name }}"><i class="fas fa-qrcode" aria-hidden="true"></i></a>
+                                            <a href="{{ route('inventorys.destroy', $invs->id) }}" class="mf-ibtn is-danger delete-btn" data-confirm-delete="true" title="ลบ {{ $invs->inv_name }}" aria-label="ลบ {{ $invs->inv_name }}"><i class="far fa-trash-alt" aria-hidden="true"></i></a>
                                         </div>
                                     </td>
                                 </tr>

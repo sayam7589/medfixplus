@@ -13,7 +13,7 @@
         @csrf
         <!-- Content Wrapper. Contains page content -->
         <div class="content-wrapper">
-            <x-page-hero icon="plus" :compact="true" subtitle="กรอกข้อมูลเครื่องและผู้ถือครอง ช่องที่มีดอกจัน (*) ต้องกรอก">
+            <x-page-hero icon="plus" :compact="true" back="/inventorys_index" subtitle="กรอกข้อมูลเครื่องและผู้ถือครอง ช่องที่มีดอกจัน (*) ต้องกรอก">
                 <x-slot:title>เพิ่มบัญชีสินทรัพย์</x-slot:title>
                 <x-slot:crumbs>
                     <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>
@@ -29,12 +29,14 @@
                         <div class="col-md-12">
                             <!-- jquery validation -->
                             <div class="card card-primary">
-                                <div class="card-header">
-                                    <h3 class="card-title"><i class="fas fa-laptop-medical mr-2 text-muted"></i>ข้อมูลสินทรัพย์</h3>
+                                {{-- 2.15.0: หัวหมวดมีไอคอน + คำแนะนำด้านขวา · ช่องกรอกเรียง 3 คอลัมน์บนจอกว้าง (mf-form-grid) --}}
+                                <div class="card-header mf-sec-head">
+                                    <h3 class="card-title"><span class="mf-sec-ic" aria-hidden="true"><i class="fas fa-laptop-medical"></i></span>ข้อมูลสินทรัพย์</h3>
+                                    <span class="mf-sec-hint">ชื่อเครื่อง ประเภท สเปก และรูปภาพ</span>
                                 </div>
                                 <!-- /.card-header -->
                                 <!-- form start -->
-                                <div class="card-body">
+                                <div class="card-body mf-form-grid">
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="form-group">
@@ -354,17 +356,6 @@
 
 
             <!--person part-->
-                            <br>
-                            <section class="content-header">
-                                    <div class="container-fluid">
-                                        <div class="row">
-                                            <div class="col-sm-6">
-                                                <h1>ผู้ถือครอง</h1>
-                                            </div>
-                                        </div>
-                                    </div>
-                            </section>
-
                             <section class="content">
                                 <div class="container-fluid">
                                     <div class="row">
@@ -372,12 +363,13 @@
                                         <div class="col-md-12">
                                             <!-- jquery validation -->
                                             <div class="card card-primary">
-                                                <div class="card-header">
-                                                    <h3 class="card-title"><i class="fas fa-user-check mr-2 text-muted"></i>ข้อมูลผู้ถือครอง</h3>
+                                                <div class="card-header mf-sec-head">
+                                                    <h3 class="card-title"><span class="mf-sec-ic" aria-hidden="true"><i class="fas fa-user-check"></i></span>ข้อมูลผู้ถือครอง</h3>
+                                                    <span class="mf-sec-hint">ผู้ใช้เครื่องและหน่วยที่ถือครอง</span>
                                                 </div>
                                                 <!-- /.card-header -->
                                                 <!-- form start -->
-                                                <div class="card-body">
+                                                <div class="card-body mf-form-grid">
                                                     <div class="row">
                                                         <div class="col-md-6">
                                                             <div class="form-group">
@@ -485,10 +477,10 @@
                                 <!--save-->
                                 <div class="container-fluid">
                                     <div class="col-md-12">
-                                        <div class="card mf-form-actions">
+                                        <div class="card mf-form-actions is-end">
                                             <div class="card-body">
-                                                <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> บันทึก</button>
                                                 <button type="button" class="btn btn-default" onclick="clearFields()"><i class="fas fa-eraser mr-1"></i> ล้างฟอร์ม</button>
+                                                <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> บันทึก</button>
                                             </div>
                                         </div>
                                     </div>

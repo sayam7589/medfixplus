@@ -12,7 +12,7 @@
         $unmapped = collect($unitMap)->filter(fn ($id) => !$id)->count();
     @endphp
     <div class="content-wrapper">
-        <x-page-hero icon="file-import" :compact="true">
+        <x-page-hero :back="route('inventory_import.index', [], false)" icon="file-import" :compact="true">
             <x-slot:title>ตรวจตัวอย่างก่อนนำเข้า</x-slot:title>
             <x-slot:crumbs>
                 <li class="breadcrumb-item"><a href="{{ route('inventory_import.index') }}">นำเข้าไฟล์</a></li>

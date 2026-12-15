@@ -80,10 +80,8 @@
                                     <td>{{ $solving->solving_title }}</td>
                                     <td>
                                         <!-- Button trigger modal -->
-                                        <button type="button" class="btn btn-warning btn-sm" data-toggle="modal" data-target="#exampleModal-{{ $solving->id }}">
-                                            แก้ไข
-                                        </button>
-                                        <a href="{{ route('problem_solving.destroy', $solving->id) }}" class="btn btn-danger btn-sm" data-confirm-delete="true">ลบ</a>
+                                        <button type="button" class="mf-ibtn" data-toggle="modal" data-target="#exampleModal-{{ $solving->id }}" title="แก้ไข" aria-label="แก้ไข"><i class="far fa-edit" aria-hidden="true"></i></button>
+                                        <a href="{{ route('problem_solving.destroy', $solving->id) }}" class="mf-ibtn is-danger" data-confirm-delete="true" title="ลบ" aria-label="ลบ"><i class="far fa-trash-alt" aria-hidden="true"></i></a>
                                         <!-- Modal -->
                                         <form name="f{{ $solving->id }}" id="f{{ $solving->id }}" action="{{ route('problem_solving.update', $solving->id) }}" method="POST">
                                             @csrf

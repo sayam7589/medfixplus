@@ -9,7 +9,7 @@
 @section('content')
     <!-- Content Wrapper. Contains page content -->
     <div class="content-wrapper">
-        <x-page-hero icon="desktop" :compact="true">
+        <x-page-hero :back="'/inventorys_index'" icon="desktop" :compact="true">
             <x-slot:title>ดูบัญชีสินทรัพย์</x-slot:title>
             <x-slot:crumbs>
                 <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>

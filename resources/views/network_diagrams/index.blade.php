@@ -64,9 +64,9 @@
                                         <td>{{ $d->uploader ? trim($d->uploader->rank . ' ' . $d->uploader->fname) : '-' }}</td>
                                         <td>{{ $d->updated_at?->format('d/m/') }}{{ $d->updated_at ? $d->updated_at->year + 543 : '' }}</td>
                                         <td>
-                                            <a href="{{ route('network_diagrams.file', [$d->id, 'download' => 1]) }}" class="btn btn-default btn-sm"><i class="fas fa-download mr-1"></i>ดาวน์โหลด</a>
-                                            <a href="{{ route('network_diagrams.edit', $d->id) }}" class="btn btn-warning btn-sm">แก้ไข</a>
-                                            <a href="{{ route('network_diagrams.destroy', $d->id) }}" class="btn btn-danger btn-sm" data-confirm-delete="true">ลบ</a>
+                                            <a href="{{ route('network_diagrams.file', [$d->id, 'download' => 1]) }}" class="mf-ibtn" title="ดาวน์โหลด" aria-label="ดาวน์โหลด"><i class="fas fa-download" aria-hidden="true"></i></a>
+                                            <a href="{{ route('network_diagrams.edit', $d->id) }}" class="mf-ibtn" title="แก้ไข" aria-label="แก้ไข"><i class="far fa-edit" aria-hidden="true"></i></a>
+                                            <a href="{{ route('network_diagrams.destroy', $d->id) }}" class="mf-ibtn is-danger" data-confirm-delete="true" title="ลบ" aria-label="ลบ"><i class="far fa-trash-alt" aria-hidden="true"></i></a>
                                         </td>
                                     </tr>
                                 @empty

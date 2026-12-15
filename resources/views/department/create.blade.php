@@ -41,7 +41,7 @@
                             <!-- jquery validation -->
                             <div class="card card-primary">
                                 <div class="card-header">
-                                    <h3 class="card-title"><i class="fas fa-building mr-2 text-muted"></i>เพิ่มกอง/แผนก</h3>
+                                    <h3 class="card-title"><span class="mf-sec-ic" aria-hidden="true"><i class="fas fa-building"></i></span>เพิ่มกอง/แผนก</h3>
                                 </div>
                                 <div class="card-body">
                                     <div class="row">
@@ -127,10 +127,8 @@
                                         <td>{{ $department->short_name ?: '-' }}</td>
                                     <td>
                                         <!-- Button trigger modal -->
-                                        <button type="button" class="btn btn-warning btn-sm" data-toggle="modal" data-target="#exampleModal-{{ $department->id }}">
-                                            แก้ไข
-                                        </button>
-                                        <a href="{{ route('department.destroy', $department->id) }}" class="btn btn-danger btn-sm" data-confirm-delete="true">ลบ</a>
+                                        <button type="button" class="mf-ibtn" data-toggle="modal" data-target="#exampleModal-{{ $department->id }}" title="แก้ไข" aria-label="แก้ไข"><i class="far fa-edit" aria-hidden="true"></i></button>
+                                        <a href="{{ route('department.destroy', $department->id) }}" class="mf-ibtn is-danger" data-confirm-delete="true" title="ลบ" aria-label="ลบ"><i class="far fa-trash-alt" aria-hidden="true"></i></a>
                                         <!-- Modal -->
                                         <form name="f{{ $department->id }}" id="f{{ $department->id }}" action="{{ route('department.update', $department->id) }}" method="POST">
                                             @csrf

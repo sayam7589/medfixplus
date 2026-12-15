@@ -11,7 +11,7 @@
         @csrf
         <!-- Content Wrapper. Contains page content -->
         <div class="content-wrapper">
-            <x-page-hero icon="file-signature" :compact="true">
+            <x-page-hero :back="'/projects_index'" icon="file-signature" :compact="true">
                 <x-slot:title>เพิ่มโครงการจัดซื้อ</x-slot:title>
                 <x-slot:crumbs>
                     <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>

@@ -12,7 +12,7 @@
     @csrf
     <!-- Content Wrapper. Contains page content -->
     <div class="content-wrapper">
-        <x-page-hero icon="trash-alt" :compact="true">
+        <x-page-hero :back="'/projects_index'" icon="trash-alt" :compact="true">
             <x-slot:title>ยืนยันการลบข้อมูล</x-slot:title>
             <x-slot:crumbs>
                 <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>

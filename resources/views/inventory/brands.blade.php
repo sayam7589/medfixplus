@@ -81,10 +81,8 @@
                                     <td>{{ $brand->brand_name }}</td>
                                     <td>
                                         <!-- Button trigger modal -->
-                                        <button type="button" class="btn btn-warning btn-sm" data-toggle="modal" data-target="#exampleModal-{{ $brand->id }}">
-                                            แก้ไข
-                                        </button>
-                                        <a href="{{ route('inventory_brands.destroy', $brand->id) }}" class="btn btn-danger btn-sm" data-confirm-delete="true">ลบ</a>
+                                        <button type="button" class="mf-ibtn" data-toggle="modal" data-target="#exampleModal-{{ $brand->id }}" title="แก้ไข" aria-label="แก้ไข"><i class="far fa-edit" aria-hidden="true"></i></button>
+                                        <a href="{{ route('inventory_brands.destroy', $brand->id) }}" class="mf-ibtn is-danger" data-confirm-delete="true" title="ลบ" aria-label="ลบ"><i class="far fa-trash-alt" aria-hidden="true"></i></a>
                                         <!-- Modal -->
                                         <form name="f{{ $brand->id }}" id="f{{ $brand->id }}" action="{{ route('inventory_brands.update', $brand->id) }}" method="POST">
                                             @csrf

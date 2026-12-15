@@ -80,10 +80,8 @@
                                     <td>{{ $issue->issue_name }}</td>
                                     <td>
                                         <!-- Button trigger modal -->
-                                        <button type="button" class="btn btn-warning btn-sm" data-toggle="modal" data-target="#exampleModal-{{ $issue->id }}">
-                                            แก้ไข
-                                        </button>
-                                        <a href="{{ route('problem_issue.destroy', $issue->id) }}" class="btn btn-danger btn-sm" data-confirm-delete="true">ลบ</a>
+                                        <button type="button" class="mf-ibtn" data-toggle="modal" data-target="#exampleModal-{{ $issue->id }}" title="แก้ไข" aria-label="แก้ไข"><i class="far fa-edit" aria-hidden="true"></i></button>
+                                        <a href="{{ route('problem_issue.destroy', $issue->id) }}" class="mf-ibtn is-danger" data-confirm-delete="true" title="ลบ" aria-label="ลบ"><i class="far fa-trash-alt" aria-hidden="true"></i></a>
                                         <!-- Modal -->
                                         <form name="f{{ $issue->id }}" id="f{{ $issue->id }}" action="{{ route('problem_issue.update', $issue->id) }}" method="POST">
                                             @csrf

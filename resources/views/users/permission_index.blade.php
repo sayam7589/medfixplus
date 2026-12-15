@@ -77,7 +77,7 @@
                                     @endforeach
                                 </td>
                                 <td>
-                                    <a href="{{ route('users.permissions.edit', $user->id) }}" class="btn btn-warning btn-sm">แก้ไข</a>
+                                    <a href="{{ route('users.permissions.edit', $user->id) }}" class="mf-ibtn" title="แก้ไข" aria-label="แก้ไข"><i class="far fa-edit" aria-hidden="true"></i></a>
                                 </td>
                             </tr>
                             @endforeach

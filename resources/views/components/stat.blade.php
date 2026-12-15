@@ -4,7 +4,7 @@
      search (+ searchCol, regex) = ปุ่มค้นในตาราง DataTables ของหน้า (ตัวจัดการกลางอยู่ใน layout) · search="" = ล้างการค้น --}}
 @props(['label', 'value', 'sub' => null, 'icon' => 'circle', 'tone' => 'primary', 'href' => null, 'link' => null, 'filter' => null, 'filterValue' => null, 'search' => null, 'searchCol' => null, 'regex' => false, 'col' => 'col-lg-3 col-6'])
 <div class="{{ $col }}">
-    <div {{ $attributes->merge(['class' => 'mf-kpi']) }}>
+    <div {{ $attributes->merge(['class' => 'mf-kpi is-' . $tone]) }}>
         <div class="mf-kpi-top">
             <div>
                 <p class="mf-kpi-label">{{ $label }}</p>

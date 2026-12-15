@@ -17,7 +17,7 @@
         <div class="container-fluid">
             <div class="card card-primary">
                 <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-tools mr-2 text-muted"></i>สร้างรายการแจ้งซ่อม</h3>
+                    <h3 class="card-title"><span class="mf-sec-ic" aria-hidden="true"><i class="fas fa-tools"></i></span>สร้างรายการแจ้งซ่อม</h3>
                 </div>
                 {{-- ฟอร์มเดิม: POST ไป medfix.store (หน้านี้เป็น stub — แจ้งซ่อมหลักทำผ่านหน้าสแกน QR) --}}
                 <form action="{{ route('medfix.store') }}" method="POST">

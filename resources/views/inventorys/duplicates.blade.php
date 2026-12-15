@@ -87,7 +87,7 @@
 
 @section('content')
     <div class="content-wrapper">
-        <x-page-hero icon="clone" :compact="true" subtitle="เครื่องที่ Serial หรือ MAC ตรงกัน แยกตามผลการตรวจ — กดที่กลุ่มเพื่อเทียบข้อมูลทีละเครื่อง แล้วแก้หรือลบรายการที่ผิด">
+        <x-page-hero :back="'/inventorys_index'" icon="clone" :compact="true" subtitle="เครื่องที่ Serial หรือ MAC ตรงกัน แยกตามผลการตรวจ — กดที่กลุ่มเพื่อเทียบข้อมูลทีละเครื่อง แล้วแก้หรือลบรายการที่ผิด">
             <x-slot:title>ตรวจข้อมูลซ้ำ</x-slot:title>
             <x-slot:crumbs>
                 <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>

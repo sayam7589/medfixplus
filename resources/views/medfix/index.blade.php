@@ -81,8 +81,8 @@
                                     </td>
                                     <td style="width: 8%">
                                         <!-- Button trigger modal -->
-                                        <a href="{{ route('inventory', $medfix->inv_id) }}" target="_blank" rel="noopener" class="btn btn-info btn-sm">ดู</a>
-                                        <a href="{{ route('medfix.destroy', $medfix->id) }}" class="btn btn-danger btn-sm" data-confirm-delete="true">ลบ</a>
+                                        <a href="{{ route('inventory', $medfix->inv_id) }}" target="_blank" rel="noopener" class="mf-ibtn" title="ดู" aria-label="ดู"><i class="far fa-eye" aria-hidden="true"></i></a>
+                                        <a href="{{ route('medfix.destroy', $medfix->id) }}" class="mf-ibtn is-danger" data-confirm-delete="true" title="ลบ" aria-label="ลบ"><i class="far fa-trash-alt" aria-hidden="true"></i></a>
                                         <!-- Modal -->
 
                                     </td>

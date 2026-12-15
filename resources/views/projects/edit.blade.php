@@ -12,7 +12,7 @@
     @method('PUT')
     <!-- Content Wrapper. Contains page content -->
     <div class="content-wrapper">
-        <x-page-hero icon="pen" :compact="true">
+        <x-page-hero :back="'/projects_index'" icon="pen" :compact="true">
             <x-slot:title>บันทึกข้อมูลโครงการจัดซื้อ</x-slot:title>
             <x-slot:crumbs>
                 <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>

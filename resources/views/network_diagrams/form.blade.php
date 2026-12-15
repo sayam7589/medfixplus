@@ -14,7 +14,7 @@
 
 @section('content')
     <div class="content-wrapper">
-        <x-page-hero icon="project-diagram" :compact="true" subtitle="อัปโหลดผังเป็นรูปภาพ (JPG/PNG) หรือ PDF">
+        <x-page-hero :back="route('network_diagrams.index', [], false)" icon="project-diagram" :compact="true" subtitle="อัปโหลดผังเป็นรูปภาพ (JPG/PNG) หรือ PDF">
             <x-slot:title>{{ $diagram ? 'แก้ไขผังเครือข่าย' : 'เพิ่มผังเครือข่าย' }}</x-slot:title>
             <x-slot:crumbs>
                 <li class="breadcrumb-item"><a href="{{ route('network_diagrams.index') }}">ผังเครือข่าย</a></li>

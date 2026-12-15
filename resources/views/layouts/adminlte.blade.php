@@ -48,7 +48,17 @@
     <!-- Site wrapper -->
     <div class="wrapper">
         <!-- Navbar -->
-        <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+        {{-- 2.15.0: แถบบนแบบลอย (แนวทางจาก Stock Service) — คำทักทายตามช่วงเวลา + เวลา/วันที่ · ปุ่มแดชบอร์ด · รูปผู้ใช้ --}}
+        @php
+            $mfNow = now('Asia/Bangkok');
+            $mfHour = (int) $mfNow->format('G');
+            [$mfGreet, $mfGreetIcon] = $mfHour < 12 ? ['สวัสดีตอนเช้า', 'sun'] : ($mfHour < 17 ? ['สวัสดีตอนบ่าย', 'cloud-sun'] : ['สวัสดีตอนเย็น', 'moon']);
+            $mfDays = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+            $mfMonths = ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+            $mfDate = $mfDays[(int) $mfNow->format('w')] . ' ' . $mfNow->format('j') . ' ' . $mfMonths[(int) $mfNow->format('n')];
+            $mfInitial = mb_substr(trim((string) (session('user_fname') ?: (auth()->user()->fname ?? ''))) ?: '?', 0, 1);
+        @endphp
+        <nav class="main-header navbar navbar-expand navbar-white navbar-light mf-topbar">
             <!-- Left navbar links -->
             <ul class="navbar-nav">
                 {{-- 2.14.5: ปุ่มสามขีดใช้เปิดเมนูบนมือถือ/แท็บเล็ตเท่านั้น — จอคอมเมนูแสดงตลอด ไม่ต้องย่อ --}}
@@ -56,26 +66,33 @@
                     <a class="nav-link" data-widget="pushmenu" href="#" role="button" aria-label="เปิด/ปิดเมนู"><i
                             class="fas fa-bars"></i></a>
                 </li>
+                <li class="nav-item mf-greet">
+                    <span class="mf-greet-ic" aria-hidden="true"><i class="fas fa-{{ $mfGreetIcon }}"></i></span>
+                    <span class="mf-greet-text">
+                        <b>{{ $mfGreet }}</b>
+                        <small><span data-mf-clock>{{ $mfNow->format('H:i') }}</span><span class="mf-greet-dot">·</span>{{ $mfDate }}</small>
+                    </span>
+                </li>
+            </ul>
+
+            <!-- Right navbar links: แดชบอร์ด + ผู้ใช้/ออกจากระบบ -->
+            <ul class="navbar-nav ml-auto">
                 {{-- 2.14.6: ทำเป็นปุ่มมีไอคอน + สีหลัก ให้รู้ว่ากดกลับแดชบอร์ดได้ --}}
                 <li class="nav-item">
                     <a href="/dashboard" class="nav-link mf-nav-home{{ request()->is('dashboard') ? ' is-active' : '' }}"
                         @if (request()->is('dashboard')) aria-current="page" @endif aria-label="แดชบอร์ด"><i
                             class="fas fa-tachometer-alt" aria-hidden="true"></i><span>แดชบอร์ด</span></a>
                 </li>
-            </ul>
-
-            <!-- Right navbar links: ผู้ใช้ + ออกจากระบบ (แพตเทิร์นที่ผู้ใช้คุ้นเคย) -->
-            <ul class="navbar-nav ml-auto">
                 <li class="nav-item dropdown">
-                    <a class="nav-link" data-toggle="dropdown" href="#" role="button" aria-label="เมนูผู้ใช้">
-                        <i class="fas fa-user-circle mr-1"></i>
-                        <span class="d-none d-md-inline">
+                    <a class="nav-link mf-user-btn" data-toggle="dropdown" href="#" role="button" aria-label="เมนูผู้ใช้">
+                        <span class="mf-avatar" aria-hidden="true">{{ $mfInitial }}<span class="mf-avatar-dot"></span></span>
+                        <span class="d-none d-md-inline mf-user-name">
                             @auth
                                 {{ session()->get('user_rank') }}
                                 {{ session()->get('user_fname') }}
                             @endauth
                         </span>
-                        <i class="fas fa-angle-down ml-1 text-muted"></i>
+                        <i class="fas fa-angle-down text-muted"></i>
                     </a>
                     <div class="dropdown-menu dropdown-menu-right">
                         <span class="dropdown-item-text text-muted small">
@@ -107,22 +124,7 @@
 
             <!-- Sidebar -->
             <div class="sidebar">
-                <!-- Sidebar user (optional) -->
-                <div class="user-panel mt-3 pb-3 mb-3 d-flex align-items-center">
-                    <div class="image d-flex align-items-center">
-                        <span class="user-avatar"><i class="fas fa-user-md"></i></span>
-                    </div>
-                    <div class="info">
-                        <a href="#" class="d-block">
-                            @auth
-                                {{ session()->get('user_rank') }}
-                                {{ session()->get('user_fname') }}
-                                {{ session()->get('user_lname') }}
-                            @endauth
-                        </a>
-                    </div>
-                </div>
-
+                {{-- 2.15.0: ย้ายชื่อผู้ใช้ไปที่รูปผู้ใช้บนแถบบน --}}
                 <!-- SidebarSearch Form -->
                 <div class="form-inline">
                     <div class="input-group" data-widget="sidebar-search">
@@ -142,6 +144,14 @@
                         data-accordion="false">
                         <!-- Add icons to the links using the .nav-icon class
                with font-awesome or any other icon font library -->
+                        {{-- 2.15.0: แบ่งเมนูเป็นหมวด (แนวทางจาก Stock Service) --}}
+                        <li class="nav-header">เมนู</li>
+                        <li class="nav-item">
+                            <a href="/dashboard" class="nav-link">
+                                <i class="nav-icon fas fa-tachometer-alt"></i>
+                                <p>แดชบอร์ด</p>
+                            </a>
+                        </li>
                         <li class="nav-item">
                             <a href="{{ route('medfix') }}" class="nav-link">
                                 <i class="nav-icon fas fa-wrench"></i>
@@ -157,6 +167,7 @@
                         </li>
 
 
+                        <li class="nav-header">ข้อมูลสินทรัพย์</li>
                         <li class="nav-item">
                             {{-- หัวข้อที่มีเมนูย่อยเป็นปุ่ม toggle ไม่ใช่ลิงก์ปลายทาง (เดิมชี้ /projects_index ผิดหมวด) --}}
                             <a href="#" class="nav-link">
@@ -228,6 +239,7 @@
                         @endhasanyrole
                         {{-- ข้อมูลตั้งต้นที่ทุกหน่วยใช้ร่วมกัน (ปัญหา/วิธีแก้, ยี่ห้อ, หน่วย) และสิทธิ์ผู้ใช้ — จัดการได้เฉพาะ superadmin --}}
                         @role('superadmin')
+                        <li class="nav-header">ตั้งค่าระบบ</li>
                         <li class="nav-item">
                             <a href="#" class="nav-link">
                                 <i class="nav-icon fas fa-exclamation-triangle"></i>
@@ -533,6 +545,18 @@
 
 
 <!--****Page Script**** -->
+    <script>
+        // 2.15.0: นาฬิกาบนแถบบน (ค่าเริ่มต้นมาจากเซิร์ฟเวอร์ เวลาไทย)
+        (function () {
+            var el = document.querySelector('[data-mf-clock]');
+            if (!el) return;
+            function tick() {
+                var d = new Date();
+                el.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+            }
+            setInterval(tick, 30000);
+        })();
+    </script>
 @yield('scripts')
 </body>
 

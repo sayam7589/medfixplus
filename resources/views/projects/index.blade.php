@@ -75,8 +75,8 @@
                                     <td>
                                         {{-- เพิ่ม/แก้/ลบโครงการได้เฉพาะ superadmin --}}
                                         @role('superadmin')
-                                        <a href="{{ route('projects.edit', $project->id) }}" class="btn btn-warning btn-sm">ตรวจสอบ/แก้ไข</a>
-                                        <a href="{{ route('projects.delete', $project->id) }}" class="btn btn-danger btn-sm delete-btn">ลบ</a>
+                                        <a href="{{ route('projects.edit', $project->id) }}" class="mf-ibtn" title="แก้ไข" aria-label="แก้ไข"><i class="far fa-edit" aria-hidden="true"></i></a>
+                                        <a href="{{ route('projects.delete', $project->id) }}" class="mf-ibtn is-danger delete-btn" title="ลบ" aria-label="ลบ"><i class="far fa-trash-alt" aria-hidden="true"></i></a>
                                         @else
                                         <span class="text-muted">-</span>
                                         @endrole

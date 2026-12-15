@@ -12,7 +12,7 @@
 
 @section('content')
     <div class="content-wrapper">
-        <x-page-hero icon="wrench" :compact="true" subtitle="บันทึกปัญหาที่พบ วิธีแก้ไข และสถานะของงานซ่อม">
+        <x-page-hero :back="route('medfix', [], false)" icon="wrench" :compact="true" subtitle="บันทึกปัญหาที่พบ วิธีแก้ไข และสถานะของงานซ่อม">
             <x-slot:title>รายการแจ้งซ่อม</x-slot:title>
             <x-slot:crumbs>
                 <li class="breadcrumb-item"><a href="/dashboard">แดชบอร์ด</a></li>
