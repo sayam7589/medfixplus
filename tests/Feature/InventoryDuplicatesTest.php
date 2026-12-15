@@ -136,6 +136,12 @@ class InventoryDuplicatesTest extends TestCase
         $this->assertStringContainsString('<details class="mf-dup-group is-same"', $html, 'กลุ่มย่อไว้ ให้กดดูทีละกลุ่ม');
         $this->assertStringContainsString('ซ้ำจริง (เครื่องเดียวกัน) (1)', $html);
         $this->assertStringNotContainsString('mf-kpi-row', $html, '2.14.4: เอาการ์ดสรุปออก เหลือปุ่มกรองที่มีจำนวนอยู่แล้ว');
+        // 2.14.7: แถบกรอง รายการกลุ่ม และคำอธิบายสีอยู่ในการ์ดเดียวกัน
+        $card = strpos($html, '<div class="card mf-dup-card">');
+        $this->assertNotFalse($card);
+        $this->assertLessThan(strpos($html, 'class="mf-dup-tabs"'), $card);
+        $this->assertLessThan(strpos($html, '<details class="mf-dup-group'), strpos($html, '<div class="mf-dup-list">'));
+        $this->assertLessThan(strpos($html, '<div class="card-footer"><i class="fas fa-info-circle'), strpos($html, 'id="dupNone"'));
         $this->assertStringContainsString('คนละเครื่อง (ข้อมูลกรอกผิด) (1)', $html);
         $this->assertLessThan(strpos($html, 'PC-C'), strpos($html, 'PC-A'), 'กลุ่มซ้ำจริงต้องขึ้นก่อน');
 

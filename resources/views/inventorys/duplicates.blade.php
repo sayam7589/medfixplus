@@ -15,11 +15,18 @@
 
 @section('style')
     <style>
+        /* 2.14.7: ทั้งหมดอยู่ในการ์ดเดียว (หัวการ์ด → แถบกรอง/ค้น → รายการกลุ่ม → คำอธิบายสี) */
+        .mf-dup-card > .card-body { padding: 1rem 1.25rem 1.25rem; }
+        .mf-dup-bar { margin: -1rem -1.25rem 1rem; padding: .9rem 1.25rem; background: var(--mf-surface-2, #fafbfc); border-bottom: 1px solid var(--mf-border, #e6ebf1); }
+        .mf-dup-list { display: flex; flex-direction: column; gap: .6rem; }
+        .mf-dup-empty { text-align: center; color: var(--mf-text-muted, #64748b); padding: 2.5rem 1rem; }
+        .mf-dup-card > .card-footer { background: var(--mf-surface-2, #fafbfc); border-top: 1px solid var(--mf-border, #e6ebf1); color: var(--mf-text-muted, #64748b); font-size: .82rem; line-height: 1.7; }
         .mf-dup-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
         .mf-dup-tabs .btn { border-radius: 999px; }
-        .mf-dup-tools { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: 1rem; }
+        .mf-dup-tools { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
         .mf-dup-tools .form-control { max-width: 340px; flex: 1 1 220px; }
-        .mf-dup-group { border: 1px solid var(--mf-border, #e6ebf1); border-left-width: 4px; border-radius: .75rem; margin-bottom: .6rem; background: #fff; box-shadow: var(--mf-shadow, none); }
+        .mf-dup-group { border: 1px solid var(--mf-border, #e6ebf1); border-left-width: 4px; border-radius: .75rem; background: #fff; }
+        .mf-dup-group:hover { border-color: #d5dee7; }
         .mf-dup-group.is-same { border-left-color: var(--mf-danger, #d64545); }
         .mf-dup-group.is-check { border-left-color: #e0a100; }
         .mf-dup-group.is-diff { border-left-color: var(--mf-success, #178a5a); }
@@ -34,6 +41,8 @@
         .mf-dup-group[open] > .mf-dup-sum { border-bottom: 1px solid var(--mf-border, #e6ebf1); }
         .mf-dup-group[open] > .mf-dup-sum .chev { transform: rotate(180deg); }
         .mf-dup-badge { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+        /* ป้ายกว้างเท่ากันทุกกลุ่ม → ชื่อเครื่องเริ่มตรงแนวเดียวกัน */
+        .mf-dup-sum .mf-dup-badge { flex: 0 0 auto; min-width: 12.5rem; text-align: center; }
         .mf-dup-badge.is-same { background: var(--mf-danger-100, #fdecec); color: #a52a2a; }
         .mf-dup-badge.is-check { background: var(--mf-warning-100, #fef3e2); color: var(--mf-warning, #b45309); }
         .mf-dup-badge.is-diff { background: var(--mf-success-100, #e7f6ef); color: var(--mf-success, #178a5a); }
@@ -62,6 +71,9 @@
         .mf-cmp .acts .btn { margin: 0 .25rem .25rem 0; }
         .mf-dup-none { display: none; }
         @media (max-width: 575.98px) {
+            .mf-dup-card > .card-body { padding: .75rem .75rem 1rem; }
+            .mf-dup-bar { margin: -.75rem -.75rem .75rem; padding: .75rem; }
+            .mf-dup-sum .mf-dup-badge { min-width: 0; }
             .mf-dup-sum { padding: .6rem .75rem; gap: .35rem .5rem; flex-wrap: wrap; }
             .mf-dup-sum .count { display: none; }
             .mf-dup-sum .gno { order: 1; margin-left: auto; }
@@ -86,6 +98,13 @@
 
         <section class="content">
             <div class="container-fluid">
+              <div class="card mf-dup-card">
+                <div class="card-header mf-card-head">
+                    <h3 class="card-title">กลุ่มที่ Serial / MAC ตรงกัน</h3>
+                    <span class="mf-total">{{ number_format($stats['groups']) }} กลุ่ม · {{ number_format($stats['machines']) }} เครื่อง</span>
+                </div>
+                <div class="card-body">
+                <div class="mf-dup-bar">
                 <div class="mf-dup-tabs" role="group" aria-label="กรองตามผลการตรวจ">
                     <a href="{{ route('inventory_duplicates.index', [], false) }}" class="btn btn-sm {{ $v ? 'btn-outline-primary' : 'btn-primary' }}">ทั้งหมด ({{ $stats['groups'] }})</a>
                     @foreach (\App\Support\InventoryDuplicates::VERDICTS as $key => $label)
@@ -98,9 +117,12 @@
                         <input type="search" id="dupSearch" class="form-control form-control-sm" placeholder="ค้นชื่อเครื่อง, Serial, MAC, หน่วย…" aria-label="ค้นในกลุ่มที่ซ้ำ">
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-dup-toggle="open"><i class="fas fa-expand-alt mr-1"></i>ขยายทั้งหมด</button>
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-dup-toggle="close"><i class="fas fa-compress-alt mr-1"></i>ย่อทั้งหมด</button>
-                        <span class="small text-muted ml-auto" id="dupShown">{{ count($groups) }} กลุ่ม</span>
+                        <span class="small text-muted ml-auto" id="dupShown">แสดง {{ count($groups) }} กลุ่ม</span>
                     </div>
                 @endif
+                </div>
+
+                <div class="mf-dup-list">
 
                 @forelse ($groups as $gi => $g)
                     @php
@@ -220,16 +242,18 @@
                         </div>
                     </details>
                 @empty
-                    <div class="card"><div class="card-body text-center text-muted py-5">
+                    <div class="mf-dup-empty">
                         <i class="fas fa-check-circle fa-2x text-success mb-2 d-block"></i>ไม่พบสินทรัพย์ที่ Serial / MAC ตรงกัน{{ $v ? ' ในหมวดนี้' : '' }}
-                    </div></div>
+                    </div>
                 @endforelse
+                    <div class="mf-dup-empty mf-dup-none" id="dupNone">ไม่พบกลุ่มที่ตรงกับคำค้น</div>
+                </div>
+                </div>
 
-                <div class="card mf-dup-none" id="dupNone"><div class="card-body text-center text-muted py-4">ไม่พบกลุ่มที่ตรงกับคำค้น</div></div>
-
-                <p class="text-muted small mt-3 mb-0"><i class="fas fa-info-circle mr-1"></i>
+                <div class="card-footer"><i class="fas fa-info-circle mr-1"></i>
                     ช่องสีเหลือง = ค่าที่ตรงกันในกลุ่ม · แถวสีชมพู = สเปกที่ต่างกัน · แถวสีเขียว = สเปกที่ทุกเครื่องเหมือนกัน · เลขครุภัณฑ์ไม่ใช้จับกลุ่ม เพราะเป็นเลขชุดจัดซื้อที่หลายเครื่องใช้ร่วมกัน
-                    · ผลการตรวจเป็นการคาดจากข้อมูล ควรยืนยันที่ตัวเครื่องก่อนลบ · กลุ่มจะหายไปเองเมื่อไม่มีค่าตรงกันแล้ว</p>
+                    · ผลการตรวจเป็นการคาดจากข้อมูล ควรยืนยันที่ตัวเครื่องก่อนลบ · กลุ่มจะหายไปเองเมื่อไม่มีค่าตรงกันแล้ว</div>
+              </div>
             </div>
         </section>
     </div>
@@ -259,7 +283,7 @@
                         g.style.display = ok ? '' : 'none';
                         if (ok) n++;
                     });
-                    shown.textContent = n + ' กลุ่ม';
+                    shown.textContent = 'แสดง ' + n + ' กลุ่ม';
                     none.style.display = n ? 'none' : 'block';
                 });
             }
