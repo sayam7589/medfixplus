@@ -22,14 +22,7 @@
 
         <!-- Main content -->
         <section class="content">
-            {{-- 2.11.0: การ์ดสรุปจากข้อมูลจริง --}}
-            <div class="container-fluid">
-                <div class="row mf-kpi-row">
-                    <x-stat label="ตัวเลือกทั้งหมด" :value="$optionStats['total']" icon="list-ul" tone="primary" col="col-lg-4 col-6" />
-                    <x-stat label="ถูกเลือกในงานซ่อม" :value="$optionStats['times']" sub="ครั้ง · ใช้แล้ว {{ number_format($optionStats['used']) }} ตัวเลือก" icon="clipboard-check" tone="success" col="col-lg-4 col-6" />
-                    <x-stat label="พบบ่อยที่สุด" :value="$optionStats['top_name'] ?? '-'" :sub="$optionStats['top_name'] ? number_format($optionStats['top_count']) . ' ครั้ง' : 'ยังไม่มีข้อมูล'" icon="fire" tone="warning" col="col-lg-4 col-12" class="is-text" />
-                </div>
-            </div>
+            {{-- 2.15.5: เอาการ์ดสรุปออก (พี่สั่ง — เหลือเฉพาะหน้าแดชบอร์ด) --}}
             <!-- Default box -->
             <div class="card">
                 <div class="card-body">

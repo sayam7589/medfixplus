@@ -128,37 +128,15 @@ class PageHeroTest extends TestCase
         return array_map('trim', $m[1]);
     }
 
-    public function test_summary_cards_match_the_data(): void
+    /** 2.15.5 — การ์ดสรุปเหลือเฉพาะหน้าแดชบอร์ด (พี่สั่ง: หน้าอื่นรก) */
+    public function test_summary_cards_only_on_dashboard(): void
     {
-        $get = fn ($u, $user = null) => $this->actingAs($user ?? $this->super)->get($u)->assertOk()->getContent();
-
-        // งานซ่อม: superadmin มี SV+KB → 4 งาน (ค้าง 2, สำเร็จ 1, ชำรุด 1)
-        $this->assertSame(['4', '2', '1', '1'], $this->kpis($get('/medfix')));
-        // admin SV เห็นเฉพาะงานของ SV (3 งาน: ค้าง 1 สำเร็จ 1 ชำรุด 1)
-        $this->assertSame(['3', '1', '1', '1'], $this->kpis($get('/medfix', $this->admin)));
-        // โครงการ: 2 โครงการ มีสินทรัพย์ 1 · สินทรัพย์ 6 (superadmin) / 4 (admin SV)
-        $this->assertSame(['2', '1', '6', '1'], $this->kpis($get('/projects_index')));
-        $this->assertSame(['2', '1', '4', '1'], $this->kpis($get('/projects_index', $this->admin)), 'นับสินทรัพย์เฉพาะหน่วยตัวเอง');
-        // ยี่ห้อ: ยี่ห้อตั้งต้นจาก migration 1 + Dell + HP = 3 · ใช้ 1 (Dell) · ไม่ใช้ 2 · ใช้มากสุด Dell
-        $this->assertSame(['3', '1', '2', 'Dell'], $this->kpis($get('/inventory_brands_create')));
-        // หน่วย: 2 กอง 2 หน่วย มีสินทรัพย์ 2 · มีผู้ใช้ 1 (admin SV) — superadmin ถือ SV+KB แต่ไม่นับ (2.11.1)
-        $this->assertSame(['2', '2', '2', '1'], $this->kpis($get('/department.create')));
-        // ผู้ใช้: 3 คน superadmin 1 admin 1 ยังไม่ผูกหน่วย 1
-        $this->assertSame(['3', '1', '1', '1'], $this->kpis($get('/users/permission')));
-        // ผังเครือข่าย: 1 ผัง 1 หน่วย PDF 1 / รูป 0
-        $this->assertSame(['1', '1', '1 / 0'], array_slice($this->kpis($get('/network_diagrams')), 0, 3));
-        // ปัญหาที่พบ/วิธีแก้ไข: ถูกเลือก 4 ครั้ง
-        $this->assertSame('4', $this->kpis($get('/problem_issue_create'))[1]);
-        $this->assertSame('4', $this->kpis($get('/problem_solving_create'))[1]);
-    }
-
-    public function test_repair_cards_filter_the_status_column(): void
-    {
-        $html = $this->actingAs($this->super)->get('/medfix')->getContent();
-        $this->assertMatchesRegularExpression('/data-kpi-search="อยู่ระหว่างดำเนินการ"\s+data-kpi-col="5"\s*>/u', $html);
-        $this->assertMatchesRegularExpression('/data-kpi-search="ส่งกลับหน่วย\|ชำรุด"\s+data-kpi-col="5"\s+data-kpi-regex="1"/u', $html);
-        $this->assertMatchesRegularExpression('/data-kpi-search=""\s*>/u', $html, 'การ์ดทั้งหมด = ล้างการค้น');
-        $this->assertStringContainsString("\$(document).on('click', '[data-kpi-search]'", $html, 'ตัวจัดการกลางอยู่ใน layout');
+        foreach (['/medfix', '/projects_index', '/inventory_brands_create', '/department.create', '/users/permission', '/network_diagrams', '/problem_issue_create', '/problem_solving_create', '/inventorys_index'] as $url) {
+            $html = $this->actingAs($this->super)->get($url)->assertOk()->getContent();
+            $this->assertStringNotContainsString('class="mf-kpi', $html, $url);
+            $this->assertStringNotContainsString('mf-kpi-row', $html, $url);
+        }
+        $this->assertNotEmpty($this->kpis($this->actingAs($this->super)->get('/dashboard')->assertOk()->getContent()), 'แดชบอร์ดยังมีการ์ดสรุป');
     }
 
     /** 2.11.1: ออกจากระบบ (แถบข้าง + เมนูมุมขวา) ต้องถามยืนยันก่อน ไม่ submit ทันที และแถบข้างเป็นสีแดง */

@@ -38,36 +38,21 @@
                                 </div>
                                 <!-- /.card-header -->
                                 <!-- form start -->
-                                <div class="card-body mf-form-grid">
-                                    <div class="row">
-                                        <div class="col-md-6">
+                                <div class="card-body mf-form-sections">
+                                    {{-- 2.15.5: จัดช่องเป็นหมวด ๆ ละ 3 คอลัมน์เท่ากัน (เดิมเรียงต่อกันยาว 27 ช่อง ดูกรอกยาก) --}}
+                                    <fieldset class="mf-fset">
+                                        <legend class="mf-fset-title"><i class="fas fa-desktop" aria-hidden="true"></i>ข้อมูลเครื่อง<span class="mf-fset-hint">ชื่อ ประเภท ยี่ห้อ รุ่น</span></legend>
+                                        <div class="mf-fgrid">
+                                            <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_name">ชื่อเครื่อง</label>
                                                 <input type="text" name="inv_name" class="form-control" id="inv_name" value="{{ $inventory->inv_name}}"  placeholder="รุ่น" required>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label for="project_id">ชื่อโครงการ</label>
-                                                <select name="project_id" class="form-control" id="project_id" required>
-                                                    <option value="">-- เลือกชื่อโครงการ --</option>
-                                                    @foreach($project as $pro)
-                                                        <option value="{{ $pro->id }}" {{ $inventory->project_id == $pro->id ? 'selected' : '' }}>
-                                                            {{ $pro->project_name }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
+                                            <div class="col-md-6">
                                             @include('inventorys._type_select', ['selectedType' => old('inv_type', $inventory->inv_type), 'selectedOther' => old('inv_type_other', $inventory->inv_type_other)])
                                         </div>
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-md-6">
+                                            <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_brand">ยี่ห้อ</label>
                                                 <select name="inv_brand" class="form-control" id="inv_brand" required>
@@ -80,48 +65,63 @@
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
+                                            <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_model">รุ่น</label>
                                                 <input type="text" name="inv_model" class="form-control" id="inv_model" value="{{ $inventory->inv_model }}"  placeholder="รุ่น" required>
                                             </div>
                                         </div>
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-md-6">
+                                            <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="inv_detail">รายละเอียดเพิ่มเติม</label>
-                                                <textarea name="inv_detail" class="form-control" id="inv_detail" placeholder="รายละเอียด" >{{ $inventory->inv_detail }}</textarea>
+                                                <label for="project_id">ชื่อโครงการ</label>
+                                                <select name="project_id" class="form-control" id="project_id" required>
+                                                    <option value="">-- เลือกชื่อโครงการ --</option>
+                                                    @foreach($project as $pro)
+                                                        <option value="{{ $pro->id }}" {{ $inventory->project_id == $pro->id ? 'selected' : '' }}>
+                                                            {{ $pro->project_name }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
+                                            <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="inv_status">สถานะการใช้งาน</label>
+                                                <select name="inv_status" class="form-control" id="inv_status" >
+                                                    <option value="1" {{ $inventory->inv_status == '1' ? 'selected' : '' }}>ใช้งาน</option>
+                                                    <option value="0" {{ $inventory->inv_status == '0' ? 'selected' : '' }}>ไม่ใช้งาน</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        </div>
+                                    </fieldset>
+                                    <fieldset class="mf-fset">
+                                        <legend class="mf-fset-title"><i class="fas fa-barcode" aria-hidden="true"></i>เลขประจำเครื่อง<span class="mf-fset-hint">ใช้ตรวจเครื่องซ้ำ</span></legend>
+                                        <div class="mf-fgrid">
+                                            <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_rtaf_serial">เลขครุภัณฑ์</label>
                                                 <input type="text" name="inv_rtaf_serial" class="form-control" id="inv_rtaf_serial"  value="{{ $inventory->inv_rtaf_serial }}"  placeholder="หมายเลขอ้างอิง" >
                                             </div>
                                         </div>
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-md-6">
+                                            <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_serial_number">หมายเลขซีเรียล</label>
                                                 <input type="text" name="inv_serial_number" class="form-control" id="inv_serial_number" value="{{ $inventory->inv_serial_number }}"  placeholder="หมายเลขซีเรียล" >
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
+                                            <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_mac_address">MAC Address</label>
                                                 <input type="text" name="inv_mac_address" class="form-control" id="inv_mac_address" value="{{ $inventory->inv_mac_address }}"  placeholder="MAC Address" >
                                             </div>
                                         </div>
-                                    </div>
-
-                                    @include('inventorys._survey_fields', ['selectedNetwork' => old('inv_network', $inventory->inv_network), 'selectedUsage' => old('inv_usage_type', $inventory->inv_usage_type)])
-
-                                    <div class="row">
-                                        <div class="col-md-6">
+                                        </div>
+                                    </fieldset>
+                                    <fieldset class="mf-fset">
+                                        <legend class="mf-fset-title"><i class="fas fa-microchip" aria-hidden="true"></i>สเปกเครื่อง<span class="mf-fset-hint">เฉพาะคอมพิวเตอร์</span></legend>
+                                        <div class="mf-fgrid">
+                                            <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_cpu">CPU</label>
                                                 <select name="inv_cpu" class="form-control" id="inv_cpu" >
@@ -146,7 +146,13 @@
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
+                                            <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="inv_cpu_clock">ความเร็ว CPU (GHz)</label>
+                                                <input type="text" name="inv_cpu_clock" class="form-control" id="inv_cpu_clock"  value="{{ $inventory->inv_cpu_clock }}"  placeholder="ความเร็ว CPU" >
+                                            </div>
+                                        </div>
+                                            <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_ram">RAM</label>
                                                 <select name="inv_ram" class="form-control" id="inv_ram" >
@@ -161,10 +167,7 @@
                                                 </select>
                                             </div>
                                         </div>
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-md-6">
+                                            <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_ram_speed">ความจุ RAM (GB)</label>
                                                 <select name="inv_ram_speed" class="form-control" id="inv_ram_speed" >
@@ -184,7 +187,7 @@
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
+                                            <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_storage_type">ประเภทหน่วยความจำ</label>
                                                 <select name="inv_storage_type" class="form-control" id="inv_storage_type" >
@@ -194,10 +197,7 @@
                                                 </select>
                                             </div>
                                         </div>
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-md-6">
+                                            <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_storage_size">ขนาดหน่วยความจำ</label>
                                                 <select name="inv_storage_size" class="form-control" id="inv_storage_size" >
@@ -212,7 +212,12 @@
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
+                                        </div>
+                                    </fieldset>
+                                    <fieldset class="mf-fset">
+                                        <legend class="mf-fset-title"><i class="fas fa-compact-disc" aria-hidden="true"></i>ซอฟต์แวร์และลิขสิทธิ์<span class="mf-fset-hint">ช่องขวาสุดคือสถานะลิขสิทธิ์</span></legend>
+                                        <div class="mf-fgrid">
+                                            <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_os_type">ระบบปฏิบัติการ</label>
                                                 <select name="inv_os_type" class="form-control" id="inv_os_type" >
@@ -223,10 +228,7 @@
                                                 </select>
                                             </div>
                                         </div>
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-md-6">
+                                            <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_os_version">เวอร์ชัน OS</label>
                                                 <select name="inv_os_version" class="form-control" id="inv_os_version" >
@@ -243,7 +245,7 @@
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
+                                            <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_os_copyright">ลิขสิทธิ์ OS</label>
                                                 <select name="inv_os_copyright" class="form-control" id="inv_os_copyright" >
@@ -252,10 +254,7 @@
                                                 </select>
                                             </div>
                                         </div>
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-md-6">
+                                            <div class="col-md-6 mf-span-2">
                                             <div class="form-group">
                                                 <label for="inv_msoffice_version">เวอร์ชัน MS Office</label>
                                                 <select name="inv_msoffice_version" class="form-control" id="inv_msoffice_version" >
@@ -272,7 +271,7 @@
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
+                                            <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_msoffice_copyright">ลิขสิทธิ์ MS Office</label>
                                                 <select name="inv_msoffice_copyright" class="form-control" id="inv_msoffice_copyright" >
@@ -281,10 +280,7 @@
                                                 </select>
                                             </div>
                                         </div>
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-md-6">
+                                            <div class="col-md-6 mf-span-2">
                                             <div class="form-group">
                                                 <label for="inv_antivirus">โปรแกรมป้องกันไวรัส</label>
                                                 <select name="inv_antivirus" class="form-control" id="inv_antivirus" >
@@ -302,7 +298,7 @@
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
+                                            <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_antivirus_copyright">ลิขสิทธิ์โปรแกรมป้องกันไวรัส</label>
                                                 <select name="inv_antivirus_copyright" class="form-control" id="inv_antivirus_copyright" >
@@ -311,32 +307,28 @@
                                                 </select>
                                             </div>
                                         </div>
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-md-6">
+                                        </div>
+                                    </fieldset>
+                                    <fieldset class="mf-fset">
+                                        <legend class="mf-fset-title"><i class="fas fa-network-wired" aria-hidden="true"></i>การใช้งาน</legend>
+                                        <div class="mf-fgrid">
+                                            @include('inventorys._survey_fields', ['selectedNetwork' => old('inv_network', $inventory->inv_network), 'selectedUsage' => old('inv_usage_type', $inventory->inv_usage_type)])
+                                            <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_setup_year">วันที่ติดตั้ง (ปี พ.ศ.)</label>
                                                 <input type="text" name="inv_setup_year" class="form-control @error('inv_setup_year') is-invalid @enderror" id="inv_setup_year" inputmode="numeric" maxlength="10" placeholder="วว/ดด/ปปปป เช่น 15/03/2567" value="{{ old('inv_setup_year', dateToBeInput($inventory->inv_setup_year)) }}">
                                                 @error('inv_setup_year')<small class="text-danger">{{ $message }}</small>@enderror
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label for="inv_status">สถานะการใช้งาน</label>
-                                                <select name="inv_status" class="form-control" id="inv_status" >
-                                                    <option value="1" {{ $inventory->inv_status == '1' ? 'selected' : '' }}>ใช้งาน</option>
-                                                    <option value="0" {{ $inventory->inv_status == '0' ? 'selected' : '' }}>ไม่ใช้งาน</option>
-                                                </select>
-                                            </div>
                                         </div>
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-md-6">
+                                    </fieldset>
+                                    <fieldset class="mf-fset">
+                                        <legend class="mf-fset-title"><i class="fas fa-image" aria-hidden="true"></i>รายละเอียดและรูปภาพ</legend>
+                                        <div class="mf-fgrid">
+                                            <div class="col-md-6 mf-span-2">
                                             <div class="form-group">
-                                                <label for="inv_cpu_clock">ความเร็ว CPU (GHz)</label>
-                                                <input type="text" name="inv_cpu_clock" class="form-control" id="inv_cpu_clock"  value="{{ $inventory->inv_cpu_clock }}"  placeholder="ความเร็ว CPU" >
+                                                <label for="inv_detail">รายละเอียดเพิ่มเติม</label>
+                                                <textarea name="inv_detail" class="form-control" id="inv_detail" placeholder="รายละเอียด" >{{ $inventory->inv_detail }}</textarea>
                                             </div>
                                         </div>
                                             <div class="col-md-6">
@@ -355,8 +347,9 @@
                                                     @endif
                                                 </div>
                                             </div>
+                                        </div>
+                                    </fieldset>
                                 </div>
-                        </div>
 
                     </div>
                 </div>

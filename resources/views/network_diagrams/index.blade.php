@@ -16,15 +16,7 @@
         </x-page-hero>
 
         <section class="content">
-            {{-- 2.11.0: การ์ดสรุปจากข้อมูลจริง --}}
-            <div class="container-fluid">
-                <div class="row mf-kpi-row">
-                    <x-stat label="ผังทั้งหมด" :value="$diagramStats['total']" icon="project-diagram" tone="primary" />
-                    <x-stat label="หน่วยที่มีผัง" :value="$diagramStats['units']" icon="building" tone="success" />
-                    <x-stat label="ไฟล์ PDF / รูปภาพ" :value="number_format($diagramStats['pdf']) . ' / ' . number_format($diagramStats['images'])" icon="file-alt" tone="info" class="is-text" />
-                    <x-stat label="อัปเดตล่าสุด" :value="$diagramStats['latest'] ? thaiDateBE($diagramStats['latest']) : '-'" icon="clock" tone="muted" class="is-text" />
-                </div>
-            </div>
+            {{-- 2.15.5: เอาการ์ดสรุปออก (พี่สั่ง — เหลือเฉพาะหน้าแดชบอร์ด) --}}
             <div class="container-fluid">
                 <div class="mb-3">
                     <a href="{{ route('network_diagrams.create') }}" class="btn btn-primary"><i class="fas fa-plus mr-1"></i> เพิ่มผังเครือข่าย</a>

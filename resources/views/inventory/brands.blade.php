@@ -22,15 +22,7 @@
 
         <!-- Main content -->
         <section class="content">
-            {{-- 2.11.0: การ์ดสรุปจากข้อมูลจริง --}}
-            <div class="container-fluid">
-                <div class="row mf-kpi-row">
-                    <x-stat label="ยี่ห้อทั้งหมด" :value="$brandStats['total']" icon="tags" tone="primary" />
-                    <x-stat label="มีสินทรัพย์ใช้อยู่" :value="$brandStats['used']" icon="link" tone="success" />
-                    <x-stat label="ยังไม่ถูกใช้" :value="$brandStats['unused']" sub="ลบได้ถ้าไม่ต้องการ" icon="tag" tone="muted" />
-                    <x-stat label="ใช้มากที่สุด" :value="$brandStats['top_name'] ?? '-'" :sub="$brandStats['top_name'] ? number_format($brandStats['top_count']) . ' รายการ' : 'ยังไม่มีข้อมูล'" icon="trophy" tone="warning" class="is-text" />
-                </div>
-            </div>
+            {{-- 2.15.5: เอาการ์ดสรุปออก (พี่สั่ง — เหลือเฉพาะหน้าแดชบอร์ด) --}}
             <!-- Default box -->
             <div class="card">
                 <div class="card-body">

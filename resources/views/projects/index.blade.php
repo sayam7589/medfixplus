@@ -35,15 +35,7 @@
     </x-page-hero>
 
         <section class="content">
-            {{-- 2.11.0: การ์ดสรุปจากข้อมูลจริง --}}
-            <div class="container-fluid">
-                <div class="row mf-kpi-row">
-                    <x-stat label="โครงการทั้งหมด" :value="$projectStats['total']" icon="file-signature" tone="primary" />
-                    <x-stat label="โครงการที่มีสินทรัพย์" :value="$projectStats['with_assets']" sub="ของหน่วยที่คุณดูแล" icon="link" tone="success" />
-                    <x-stat label="สินทรัพย์ที่อ้างอิงโครงการ" :value="$projectStats['assets']" sub="รายการ" icon="boxes" tone="info" />
-                    <x-stat label="ยังไม่มีสินทรัพย์" :value="$projectStats['empty']" sub="โครงการที่ยังไม่ถูกอ้างอิง" icon="folder-open" tone="muted" />
-                </div>
-            </div>
+            {{-- 2.15.5: เอาการ์ดสรุปออก (พี่สั่ง — เหลือเฉพาะหน้าแดชบอร์ด) --}}
             {{-- 2.15.1: เดิมเป็น class="card-primary" เฉย ๆ (ไม่มี .card) ตารางเลยไม่มีการ์ดครอบ ลอยบนพื้นลายจุด (พี่แจ้ง 17/12) --}}
             <div class="card">
                 <div class="card-header">

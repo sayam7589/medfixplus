@@ -32,7 +32,12 @@ class StockStyleLayoutTest extends TestCase
             $this->assertStringContainsString('<li class="nav-header">' . $h . '</li>', $html, $h);
         }
         $this->assertStringNotContainsString('class="user-panel', $html, 'ชื่อผู้ใช้ย้ายไปไว้บนแถบบน');
-        $this->assertLessThan(strpos($html, 'รายการแจ้งซ่อม'), strpos($html, '<p>แดชบอร์ด</p>'), 'แดชบอร์ดเป็นเมนูแรก');
+        // 2.15.5: ไม่มีช่องค้นหาเมนู · ชื่อระบบมีคำอธิบายใต้ชื่อ · ปุ่มรวมเมนูมีหมวดตั้งค่าระบบสำหรับ superadmin
+        $this->assertStringNotContainsString('data-widget="sidebar-search"', $html);
+        $this->assertStringContainsString('<small class="mf-brand-tag">บัญชีสินทรัพย์ IT · แจ้งซ่อม</small>', $html);
+        $this->assertStringContainsString('<div class="mf-apps-head">ตั้งค่าระบบ</div>', $html);
+        $side = substr($html, strpos($html, '<aside class="main-sidebar'));
+        $this->assertLessThan(strpos($side, 'รายการแจ้งซ่อม'), strpos($side, '<p>แดชบอร์ด</p>'), 'แดชบอร์ดเป็นเมนูแรกของเมนูซ้าย');
     }
 
     public function test_user_without_superadmin_does_not_see_settings_section(): void
@@ -42,6 +47,8 @@ class StockStyleLayoutTest extends TestCase
         $u = $this->makeUser(['user', 'admin', 'BBB']);
         $html = $this->actingAs($u)->get('/inventorys_index')->assertOk()->getContent();
         $this->assertStringNotContainsString('<li class="nav-header">ตั้งค่าระบบ</li>', $html);
+        $this->assertStringNotContainsString('<div class="mf-apps-head">ตั้งค่าระบบ</div>', $html, 'admin ไม่เห็นเมนูตั้งค่าในปุ่มรวมเมนู');
+        $this->assertStringContainsString('<span class="mf-app-label">ผังเครือข่าย</span>', $html);
     }
 
     public function test_asset_list_uses_round_icon_actions_and_code_pill(): void
@@ -59,7 +66,10 @@ class StockStyleLayoutTest extends TestCase
     {
         $u = $this->admin();
         $html = $this->actingAs($u)->get('/inventorys_create')->assertOk()->getContent();
-        $this->assertSame(2, substr_count($html, 'class="card-body mf-form-grid"'));
+        // 2.15.5: การ์ดข้อมูลสินทรัพย์แบ่ง 6 หมวด ส่วนการ์ดผู้ถือครองยังเป็นตาราง 3 คอลัมน์
+        $this->assertSame(1, substr_count($html, 'class="card-body mf-form-sections"'));
+        $this->assertSame(6, substr_count($html, '<fieldset class="mf-fset">'));
+        $this->assertSame(1, substr_count($html, 'class="card-body mf-form-grid"'));
         $this->assertSame(2, substr_count($html, 'class="mf-sec-ic"'));
         $this->assertStringContainsString('<a href="/inventorys_index" class="btn btn-default btn-sm mf-hero-back">', $html);
         $this->assertStringNotContainsString('<h1>ผู้ถือครอง</h1>', $html);

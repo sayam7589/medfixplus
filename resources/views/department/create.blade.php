@@ -22,15 +22,7 @@
 
         <!-- Main content -->
         <section class="content">
-            {{-- 2.11.0: การ์ดสรุปจากข้อมูลจริง --}}
-            <div class="container-fluid">
-                <div class="row mf-kpi-row">
-                    <x-stat label="กอง" :value="$unitStats['gongs']" icon="sitemap" tone="primary" />
-                    <x-stat label="หน่วยทั้งหมด" :value="$unitStats['total']" sub="กอง/แผนกที่ลงทะเบียน" icon="building" tone="info" />
-                    <x-stat label="หน่วยที่มีสินทรัพย์" :value="$unitStats['with_assets']" icon="boxes" tone="success" />
-                    <x-stat label="หน่วยที่มีผู้ใช้" :value="$unitStats['with_users']" sub="มีผู้ใช้ทั่วไป/admin ได้รับสิทธิ์ (ไม่นับ superadmin)" icon="users" tone="warning" />
-                </div>
-            </div>
+            {{-- 2.15.5: เอาการ์ดสรุปออก (พี่สั่ง — เหลือเฉพาะหน้าแดชบอร์ด) --}}
             <!-- Default box -->
             <div class="card">
                 <div class="card-body">

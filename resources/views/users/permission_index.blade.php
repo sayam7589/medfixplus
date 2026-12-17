@@ -22,15 +22,7 @@
 
         <!-- Main content -->
         <section class="content">
-            {{-- 2.11.0: การ์ดสรุปจากข้อมูลจริง --}}
-            <div class="container-fluid">
-                <div class="row mf-kpi-row">
-                    <x-stat label="ผู้ใช้ทั้งหมด" :value="$userStats['total']" icon="users" tone="primary" />
-                    <x-stat label="superadmin" :value="$userStats['superadmin']" sub="จัดการได้ทุกหน่วย" icon="crown" tone="warning" />
-                    <x-stat label="admin" :value="$userStats['admin']" sub="จัดการเฉพาะหน่วยตัวเอง" icon="user-shield" tone="info" />
-                    <x-stat label="ยังไม่ได้ผูกหน่วย" :value="$userStats['no_unit']" sub="ยังไม่มีสิทธิ์หน่วยใด" icon="user-clock" :tone="$userStats['no_unit'] ? 'warning' : 'success'" />
-                </div>
-            </div>
+            {{-- 2.15.5: เอาการ์ดสรุปออก (พี่สั่ง — เหลือเฉพาะหน้าแดชบอร์ด) --}}
 
             <!-- Default box -->
             <div class="card">

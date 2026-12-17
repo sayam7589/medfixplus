@@ -77,11 +77,50 @@
 
             <!-- Right navbar links: แดชบอร์ด + ผู้ใช้/ออกจากระบบ -->
             <ul class="navbar-nav ml-auto">
-                {{-- 2.14.6: ทำเป็นปุ่มมีไอคอน + สีหลัก ให้รู้ว่ากดกลับแดชบอร์ดได้ --}}
-                <li class="nav-item">
-                    <a href="/dashboard" class="nav-link mf-nav-home{{ request()->is('dashboard') ? ' is-active' : '' }}"
-                        @if (request()->is('dashboard')) aria-current="page" @endif aria-label="แดชบอร์ด"><i
-                            class="fas fa-tachometer-alt" aria-hidden="true"></i><span>แดชบอร์ด</span></a>
+                {{-- 2.15.5: ปุ่มรวมเมนู (แทนปุ่มแดชบอร์ด) — กดแล้วเห็นทุกเมนูเป็นช่อง ๆ ตามสิทธิ์เดียวกับเมนูซ้าย --}}
+                @php
+                    $mfUser = auth()->user();
+                    $mfIsSuper = (bool) $mfUser?->hasRole('superadmin');
+                    $mfIsAdmin = $mfIsSuper || (bool) $mfUser?->hasRole('admin');
+                    $mfApps = [
+                        'เมนูหลัก' => array_values(array_filter([
+                            ['/dashboard', 'tachometer-alt', 'แดชบอร์ด', 'primary'],
+                            [route('medfix', [], false), 'wrench', 'รายการแจ้งซ่อม', 'warning'],
+                            ['/inventorys_index', 'desktop', 'บัญชีสินทรัพย์', 'info'],
+                            ['/inventorys_create', 'plus-circle', 'เพิ่มสินทรัพย์', 'success'],
+                            ['/projects_index', 'file-signature', 'โครงการจัดซื้อ', 'primary'],
+                            $mfIsAdmin ? [route('network_diagrams.index', [], false), 'project-diagram', 'ผังเครือข่าย', 'info'] : null,
+                        ])),
+                        'ตั้งค่าระบบ' => $mfIsSuper ? [
+                            [route('inventory_duplicates.index', [], false), 'clone', 'ตรวจข้อมูลซ้ำ', 'warning'],
+                            [route('inventory_import.index', [], false), 'file-import', 'นำเข้าไฟล์', 'success'],
+                            [route('inventory_brands.create', [], false), 'tags', 'ยี่ห้อ', 'primary'],
+                            [route('department.create', [], false), 'building', 'หน่วยปฏิบัติงาน', 'info'],
+                            [route('problem_issue.create', [], false), 'exclamation-triangle', 'ปัญหาที่พบ', 'warning'],
+                            [route('problem_solving.create', [], false), 'tools', 'วิธีแก้ไข', 'success'],
+                            [route('users.permissions.index', [], false), 'user-shield', 'สิทธิ์การใช้งาน', 'primary'],
+                        ] : [],
+                    ];
+                    $mfPath = '/' . ltrim(request()->path(), '/');
+                @endphp
+                <li class="nav-item dropdown mf-apps">
+                    <a class="nav-link mf-apps-btn" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false"
+                        aria-label="เมนูทั้งหมด" title="เมนูทั้งหมด"><i class="fas fa-th-large" aria-hidden="true"></i></a>
+                    <div class="dropdown-menu dropdown-menu-right mf-apps-menu">
+                        @foreach ($mfApps as $group => $apps)
+                            @continue(! $apps)
+                            <div class="mf-apps-head">{{ $group }}</div>
+                            <div class="mf-apps-grid">
+                                @foreach ($apps as [$href, $icon, $label, $tone])
+                                    @php $isHere = $mfPath === $href; @endphp
+                                    <a href="{{ $href }}" class="mf-app{{ $isHere ? ' is-current' : '' }}"{!! $isHere ? ' aria-current="page"' : '' !!}>
+                                        <span class="mf-app-ic is-{{ $tone }}"><i class="fas fa-{{ $icon }}" aria-hidden="true"></i></span>
+                                        <span class="mf-app-label">{{ $label }}</span>
+                                    </a>
+                                @endforeach
+                            </div>
+                        @endforeach
+                    </div>
                 </li>
                 <li class="nav-item dropdown">
                     <a class="nav-link mf-user-btn" data-toggle="dropdown" href="#" role="button" aria-label="เมนูผู้ใช้">
@@ -118,27 +157,18 @@
         <!-- Main Sidebar Container -->
         <aside class="main-sidebar sidebar-dark-primary elevation-4">
             <!-- Brand Logo -->
-            <a href="/dashboard" class="brand-link d-flex align-items-center">
+            {{-- 2.15.5: ชื่อระบบใหญ่และเด่นขึ้น + คำอธิบายสั้น (เอาช่องค้นหาเมนูออก) --}}
+            <a href="/dashboard" class="brand-link d-flex align-items-center mf-brand">
                 <span class="brand-icon"><i class="fas fa-briefcase-medical"></i></span>
-                <span class="brand-text font-weight-light">MED<b>FIX+</b></span>
+                <span class="mf-brand-text">
+                    <span class="brand-text">MED<b>FIX+</b></span>
+                    <small class="mf-brand-tag">บัญชีสินทรัพย์ IT · แจ้งซ่อม</small>
+                </span>
             </a>
 
             <!-- Sidebar -->
             <div class="sidebar">
                 {{-- 2.15.0: ย้ายชื่อผู้ใช้ไปที่รูปผู้ใช้บนแถบบน --}}
-                <!-- SidebarSearch Form -->
-                <div class="form-inline">
-                    <div class="input-group" data-widget="sidebar-search">
-                        <input class="form-control form-control-sidebar" type="search" placeholder="ค้นหาเมนู"
-                            aria-label="ค้นหาเมนู">
-                        <div class="input-group-append">
-                            <button class="btn btn-sidebar" aria-label="ค้นหา">
-                                <i class="fas fa-search fa-fw"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
                 <!-- Sidebar Menu -->
                 <nav class="mt-2">
                     <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu"

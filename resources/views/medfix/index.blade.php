@@ -22,15 +22,7 @@
 
         <!-- Main content -->
         <section class="content">
-            {{-- 2.11.0: การ์ดสรุปจากข้อมูลจริง --}}
-            <div class="container-fluid">
-                <div class="row mf-kpi-row">
-                    <x-stat label="งานแจ้งซ่อมทั้งหมด" :value="$repairStats['total']" sub="เดือนนี้ {{ number_format($repairStats['this_month']) }} งาน" icon="clipboard-list" tone="primary" search="" link="ดูทั้งหมด" />
-                    <x-stat label="อยู่ระหว่างดำเนินการ" :value="$repairStats['open']" sub="ยังซ่อมไม่เสร็จ" icon="hourglass-half" :tone="$repairStats['open'] ? 'warning' : 'success'" search="อยู่ระหว่างดำเนินการ" :search-col="5" link="ดูงานที่ค้าง" />
-                    <x-stat label="ซ่อมสำเร็จ" :value="$repairStats['done']" sub="{{ $repairStats['total'] ? round($repairStats['done'] * 100 / $repairStats['total']) : 0 }}% ของทั้งหมด" icon="check-circle" tone="success" search="ซ่อมสำเร็จ" :search-col="5" link="ดูงานที่ซ่อมสำเร็จ" />
-                    <x-stat label="ส่งกลับหน่วย / ชำรุด" :value="$repairStats['closed_other']" sub="ปิดงานโดยไม่ได้ซ่อม" icon="undo-alt" tone="muted" search="ส่งกลับหน่วย|ชำรุด" :search-col="5" :regex="true" link="ดูรายการ" />
-                </div>
-            </div>
+            {{-- 2.15.5: เอาการ์ดสรุปออก (พี่สั่ง — เหลือเฉพาะหน้าแดชบอร์ด) --}}
 
 
             <!-- Default box -->
