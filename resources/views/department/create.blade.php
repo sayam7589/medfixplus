@@ -152,8 +152,8 @@
                                                             <input type="text" name="panag" id="panag" class="form-control" value="{{ $department->panag }}">
                                                         </div>
                                                         <div class="modal-footer">
-                                                            <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">ปิด</button>
-                                                            <button type="submit" class="btn btn-warning btn-sm">แก้ไข</button>
+                                                            <button type="button" class="btn btn-default" data-dismiss="modal">ปิด</button>
+                                                            <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1" aria-hidden="true"></i>บันทึกการแก้ไข</button>
                                                         </div>
                                                     </div>
                                                 </div>

@@ -68,4 +68,31 @@ class StockStyleLayoutTest extends TestCase
         $this->assertStringContainsString('mf-hero-back', $this->actingAs($u)->get('/projects_create')->assertOk()->getContent());
         $this->assertStringContainsString('mf-hero-back', $this->actingAs($u)->get('/network_diagrams/create')->assertOk()->getContent());
     }
+
+    /** 2.15.1 — ธีม: select2 ลูกศรอยู่ในกล่อง · ช่องเพิ่มแบบแถวเดียวขนาดเท่าช่องอื่น */
+    public function test_theme_has_select2_and_add_row_fixes(): void
+    {
+        $css = public_path('css/medfix-theme.css');
+        if (! is_file($css)) {
+            $this->markTestSkipped('ไม่มีไฟล์ธีมในชุดนี้');
+        }
+        $s = file_get_contents($css);
+        $this->assertStringContainsString('.select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow b { display: none !important; }', $s);
+        $this->assertStringContainsString('.mf-add-row .form-control', $s);
+    }
+
+    /** 2.15.1 — หน้ายี่ห้อ: ช่องเพิ่มขนาดปกติ · หน้าต่างแก้ไขมีหัวเรื่องและปุ่มบันทึกชัด */
+    public function test_master_data_pages_have_clear_add_row_and_edit_modal(): void
+    {
+        $u = $this->admin();
+        foreach (['/inventory_brands_create' => 'แก้ไขยี่ห้อ', '/problem_issue_create' => null, '/problem_solving_create' => null] as $url => $title) {
+            $html = $this->actingAs($u)->get($url)->assertOk()->getContent();
+            $this->assertStringContainsString('class="input-group mf-add-row"', $html, $url);
+            $this->assertStringNotContainsString('input-group-sm', $html, $url);
+            if ($title) {
+                $this->assertStringContainsString('<h5 class="modal-title"><i class="fas fa-pen mr-2 text-muted"></i>' . $title . '</h5>', $html);
+                $this->assertStringContainsString('บันทึกการแก้ไข</button>', $html);
+            }
+        }
+    }
 }

@@ -34,15 +34,15 @@
             <div class="card">
                 <div class="card-body">
                     <div class="row">
-                        <div class="col-6">
+                        <div class="col-md-8 col-lg-6">
                             <form action="{{ route('problem_issue.store') }}" method="POST">
                                 @csrf
                                 <label for="issue_name">เพิ่มปัญหาที่พบ: </label>
-                                <div class="input-group input-group-sm">
+                                <div class="input-group mf-add-row">{{-- 2.15.1: ช่องเพิ่มขนาดเท่าช่องกรอกอื่น --}}
                                     <input id="issue_name" name="issue_name" type="text" class="form-control"
                                         placeholder="รายละเอียด" required>
                                     <span class="input-group-append">
-                                        <button type="submit" class="btn btn-primary btn-flat">เพิ่ม</button>
+                                        <button type="submit" class="btn btn-primary"><i class="fas fa-plus mr-1" aria-hidden="true"></i>เพิ่ม</button>
                                     </span>
                                 </div>
                             </form>
@@ -91,6 +91,7 @@
                                                 <div class="modal-dialog" role="document">
                                                     <div class="modal-content">
                                                         <div class="modal-header">
+                                                            <h5 class="modal-title"><i class="fas fa-pen mr-2 text-muted"></i>แก้ไขปัญหาที่พบ</h5>
                                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                                                 <span aria-hidden="true">&times;</span>
                                                             </button>
@@ -99,8 +100,8 @@
                                                             <input type="text" name="issue" class="form-control" aria-label="ปัญหาที่พบ" value="{{ $issue->issue_name }}">
                                                         </div>
                                                         <div class="modal-footer">
-                                                            <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">ปิด</button>
-                                                            <button type="submit" class="btn btn-warning btn-sm">แก้ไข</button>
+                                                            <button type="button" class="btn btn-default" data-dismiss="modal">ปิด</button>
+                                                            <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1" aria-hidden="true"></i>บันทึกการแก้ไข</button>
                                                         </div>
                                                     </div>
                                                 </div>

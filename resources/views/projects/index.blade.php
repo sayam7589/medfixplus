@@ -44,8 +44,8 @@
                     <x-stat label="ยังไม่มีสินทรัพย์" :value="$projectStats['empty']" sub="โครงการที่ยังไม่ถูกอ้างอิง" icon="folder-open" tone="muted" />
                 </div>
             </div>
-        <div class="col-12">
-            <div class="card-primary">
+            {{-- 2.15.1: เดิมเป็น class="card-primary" เฉย ๆ (ไม่มี .card) ตารางเลยไม่มีการ์ดครอบ ลอยบนพื้นลายจุด (พี่แจ้ง 17/12) --}}
+            <div class="card">
                 <div class="card-header">
                     <h3 class="card-title">ข้อมูลโครงการจัดซื้อ</h3>
                 </div>
@@ -90,7 +90,6 @@
                 <!-- /.card-body -->
             </div>
             <!-- /.card -->
-        </div>
     </section>
 </div>
 

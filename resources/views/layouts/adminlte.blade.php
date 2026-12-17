@@ -97,9 +97,10 @@
                     <div class="dropdown-menu dropdown-menu-right">
                         <span class="dropdown-item-text text-muted small">
                             @auth
-                                {{ session()->get('user_rank') }}
-                                {{ session()->get('user_fname') }}
-                                {{ session()->get('user_lname') }}
+                                {{-- 2.15.1: ถ้า session ไม่มีชื่อ ใช้ชื่อจากบัญชี --}}
+                                {{ session('user_rank') ?: auth()->user()->rank }}
+                                {{ session('user_fname') ?: auth()->user()->fname }}
+                                {{ session('user_lname') ?: auth()->user()->lname }}
                             @endauth
                         </span>
                         @include('partials.qa-switcher')

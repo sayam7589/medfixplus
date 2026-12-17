@@ -63,8 +63,9 @@
                                     <td>{{ $medfix->id }}</td>
                                     <td><a href="{{ route('inventorys.edit', $medfix->inv_id) }}">{{ $medfix->inventory->brand->brand_name }} ({{ $medfix->inventory->type_label }})<br><span>{{ $medfix->inventory->inv_model }}</span></a></td>
                                     <td>เลขครุภัณฑ์: {{ $medfix->inventory->inv_rtaf_serial }}<br>ซีเรียล: {{ $medfix->inventory->inv_serial_number }}</td>
-                                    <td>{{ $medfix->user->rank.$medfix->user->fname.' '.$medfix->user->lname }}<br>{{ $medfix->userorg->gong." ".$medfix->userorg->panag }}</td>
-                                    <td style="width: 30%">{{ $medfix->medfix_detail }}</td>
+                                    {{-- 2.15.1: ชื่อผู้แจ้ง + หน่วย ถูกบีบเหลือคำละบรรทัด (ยาว 7 บรรทัด) → กันความกว้างขั้นต่ำ, อาการลด 30% → 24% --}}
+                                    <td style="min-width: 11rem">{{ $medfix->user->rank.$medfix->user->fname.' '.$medfix->user->lname }}<br>{{ $medfix->userorg->gong." ".$medfix->userorg->panag }}</td>
+                                    <td style="width: 24%">{{ $medfix->medfix_detail }}</td>
                                     <td>
                                         @if ($medfix->medfix_status == 0)
                                         <span class="badge badge-warning">{{ translateStatus($medfix->medfix_status) }}</span>

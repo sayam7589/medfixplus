@@ -1646,3 +1646,186 @@ body, .content-wrapper { background-color: var(--mf-page) !important; }
 .table td > .mf-ibtn { vertical-align: middle; }
 .table td > .mf-ibtn + .mf-ibtn { margin-left: 6px; }
 .card-title:has(> .mf-sec-ic) { float: none; display: inline-flex; align-items: center; gap: .6rem; margin: 0; }
+
+/* ============================================================
+   2.15.1 — แก้บั๊กหน้าตาหลัง 2.15.0 (พี่แจ้ง 17 ธ.ค. 2026)
+   ============================================================ */
+
+/* 1) ตาราง "เส้นหาย": DataTables (dataTables.bootstrap4.css) ตั้ง
+      table.dataTable.table-bordered tbody td { border-bottom-width: 0 } แล้วใช้เส้นบนแทน
+      แต่ 2.15.0 ตั้ง .table td { border-top: 0 } → ไม่เหลือเส้นแบ่งแถวเลย
+      → ใช้เส้นบนของทุกแถว (ยกเว้นแถวแรกที่ติดแถบหัวตาราง) สีเข้มพอให้เห็นบนพื้นขาว */
+:root { --mf-row-line: #dde8ee; }
+.table tbody td,
+.table tbody th {
+    border-top: 1px solid var(--mf-row-line) !important;
+    border-bottom: 0 !important;
+}
+.table tbody tr:first-child td,
+.table tbody tr:first-child th { border-top-color: transparent !important; }
+
+/* 2) แถบ "ล้างฟอร์ม / บันทึก" รูปร่างประหลาด: เดิมติดขอบล่างจอ (bottom: 0) มุมโค้งแค่ด้านบน
+      พอเลื่อนสุดหน้าเลยเห็นเป็นแถบครึ่งการ์ดลอยอยู่บนพื้นลายจุด
+      → แถบลอยมุมโค้งครบ 4 มุม ห่างขอบล่างเท่าแถบหัวด้านบน (สมมาตรกับ top bar), พื้นขาวโปร่ง */
+.mf-form-actions {
+    bottom: .75rem;
+    margin: 1rem 0 .75rem;
+    border: 1px solid var(--mf-line) !important;
+    border-radius: var(--mf-radius) !important;
+    background: rgba(255, 255, 255, .94) !important;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .08);
+}
+.mf-form-actions .card-body { padding: .75rem 1rem; }
+.mf-form-actions .btn { min-width: 0; padding-left: 1.1rem; padding-right: 1.1rem; }
+@media (max-width: 575.98px) {
+    .mf-form-actions.is-end .card-body .btn { flex: 1 1 0; }
+}
+
+/* 3) การ์ดที่วางตรงใต้ section.content (ยี่ห้อ, รายการแจ้งซ่อม, โครงการ, การแก้ไขปัญหา, หน่วย, สิทธิ์ ฯลฯ)
+      กว้างกว่าแถบหัวหน้า + การ์ดสรุปข้างละ 7.5px (ไม่มี .container-fluid ครอบ) → ขอบไม่ตรงกัน
+      → เว้นขอบเท่า .container-fluid ให้ตรงแนวเดียวกันทั้งหน้า (ตรวจด้วยสคริปต์วัดขอบทุกหน้า 17/12) */
+.content-wrapper > .content > .card,
+.content-wrapper > .content > form > .card {
+    margin-left: 7.5px;
+    margin-right: 7.5px;
+}
+/* แถว .row ที่วางตรงใต้ section.content (ไม่มี .container-fluid) — เช่นหน้าแก้ไขสิทธิ์ — ให้คอลัมน์ตรงแนวเดียวกัน */
+.content-wrapper > .content > .row { margin-left: 0; margin-right: 0; }
+
+/* 4) คอลัมน์ "เพิ่มเติม" ที่มีแต่ปุ่มไอคอนกลม (.mf-ibtn) ไม่ต้องกว้าง 170px (กฎเก่าสำหรับปุ่มข้อความ)
+      เดิมเบียดคอลัมน์อื่นจนชื่อผู้แจ้งในรายการแจ้งซ่อมขึ้นบรรทัดละ 1–2 คำ ยาว 7 บรรทัด */
+.card .table td:last-child:has(> .mf-ibtn),
+.card .table td:last-child:has(> form > .mf-ibtn) { min-width: 0; }
+
+/* ============================================================
+   2.15.1 — หน้าเข้าสู่ระบบ / ยืนยัน OTP แบบแบ่งสองฝั่ง (เหมือน Stock Service โทน MEDFIX+)
+   ซ้าย: การ์ดฟอร์ม · ขวา: แผงแบรนด์ + ภาพประกอบลอย · จอแคบ (<960px) เหลือฝั่งฟอร์ม + แบรนด์ย่อด้านบน
+   ============================================================ */
+body.mf-auth { margin: 0; min-height: 100vh; background: #f4f9fa; color: var(--mf-text); font-family: 'Kanit', sans-serif; }
+.mf-auth-wrap { display: grid; grid-template-columns: .95fr 1.05fr; min-height: 100vh; }
+.mf-auth-form-side {
+    display: flex; align-items: center; justify-content: center; padding: 48px 24px;
+    background: radial-gradient(120% 80% at 10% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 60%), #f4f9fa;
+}
+.mf-auth-card {
+    position: relative; width: 100%; max-width: 430px;
+    background: #fff; border: 1px solid var(--mf-line); border-radius: 24px;
+    padding: 44px 40px 34px;
+    box-shadow: 0 24px 60px rgba(12, 113, 135, .10), 0 2px 6px rgba(15, 23, 42, .04);
+    animation: mfAuthIn .45s ease-out both;
+}
+@keyframes mfAuthIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.mf-auth-card h1 { font-size: 1.75rem; font-weight: 600; margin: 0 0 .3rem; color: var(--mf-text); }
+.mf-auth-lead { color: var(--mf-text-2); font-size: .95rem; margin: 0 0 1.5rem; }
+.mf-auth-msg { border-radius: 12px; padding: .6rem .85rem; font-size: .88rem; margin-bottom: 1.1rem; }
+.mf-auth-msg.is-error { background: var(--mf-danger-100); color: #a93434; border: 1px solid #f5cccc; }
+.mf-auth-msg.is-ok { background: var(--mf-success-100); color: var(--mf-success); border: 1px solid #c9ead9; }
+.mf-field { margin-bottom: 1.05rem; }
+.mf-field > label { display: block; font-weight: 500; font-size: .88rem; color: var(--mf-text-2); margin-bottom: .4rem; }
+.mf-field-control { position: relative; }
+.mf-field-control > .form-control {
+    height: 50px; border-radius: 12px; padding-left: 2.8rem; padding-right: 2.8rem;
+    background: #f7fbfc; border: 1px solid var(--mf-line); font-size: .98rem;
+}
+.mf-field-control > .form-control:focus { background: #fff; border-color: var(--mf-primary); box-shadow: 0 0 0 .2rem rgba(12, 113, 135, .12); }
+.mf-field-control > .mf-ic { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #8aa3ad; pointer-events: none; }
+.mf-field-control:focus-within > .mf-ic { color: var(--mf-primary); }
+.mf-pw-toggle {
+    position: absolute; right: .45rem; top: 50%; transform: translateY(-50%);
+    width: 38px; height: 38px; border: 0; border-radius: 10px; background: transparent; color: #8aa3ad;
+}
+.mf-pw-toggle:hover, .mf-pw-toggle:focus-visible { background: var(--mf-primary-50); color: var(--mf-primary); }
+.mf-caps { display: none; margin-top: .35rem; font-size: .8rem; color: var(--mf-warning); }
+.mf-caps.is-on { display: block; }
+.mf-auth-submit {
+    display: flex; align-items: center; justify-content: center; gap: .55rem; width: 100%; height: 52px; margin-top: 1.4rem;
+    border: 0; border-radius: 14px; color: #fff !important; font-weight: 500; font-size: 1.02rem;
+    background: linear-gradient(135deg, #0e7f97 0%, var(--mf-primary) 45%, var(--mf-primary-dark) 100%);
+    box-shadow: 0 10px 24px rgba(12, 113, 135, .26);
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.mf-auth-submit:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(12, 113, 135, .30); filter: brightness(1.04); }
+.mf-auth-submit:disabled { opacity: .75; transform: none; }
+.mf-auth-links { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; font-size: .85rem; color: var(--mf-text-muted); }
+.mf-auth-links .btn-link { padding: 0; font-size: .85rem; }
+.mf-kbd { display: inline-block; padding: .05rem .45rem; border: 1px solid var(--mf-line); border-bottom-width: 2px; border-radius: 6px; background: #f7fbfc; font-family: ui-monospace, Consolas, monospace; font-size: .78rem; color: var(--mf-text-2); }
+.mf-auth-mobile-brand { display: none; align-items: center; gap: .7rem; margin-bottom: 1.4rem; }
+
+/* แผงแบรนด์ฝั่งขวา */
+.mf-auth-brand {
+    position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 40px 48px 32px;
+    background: linear-gradient(160deg, #eef8fa 0%, #d9eff3 52%, #c3e5eb 100%);
+}
+.mf-orb { position: absolute; border-radius: 50%; filter: blur(50px); pointer-events: none; }
+.mf-orb-1 { width: 360px; height: 360px; right: -90px; top: -110px; background: rgba(20, 184, 166, .22); }
+.mf-orb-2 { width: 420px; height: 420px; left: -140px; bottom: -160px; background: rgba(12, 113, 135, .16); }
+.mf-orb-3 { width: 220px; height: 220px; left: 42%; top: 38%; background: rgba(255, 255, 255, .55); }
+.mf-brand-top { position: relative; display: flex; align-items: center; gap: .9rem; }
+.mf-brand-mark {
+    width: 58px; height: 58px; flex: 0 0 58px; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 16px; background: #fff; color: var(--mf-primary); font-size: 1.5rem;
+    box-shadow: 0 8px 20px rgba(12, 113, 135, .14);
+}
+.mf-brand-name { font-size: 1.25rem; font-weight: 600; color: var(--mf-text); letter-spacing: .01em; }
+.mf-brand-name b { color: var(--mf-primary); font-weight: 700; }
+.mf-brand-sub { font-size: .9rem; color: var(--mf-text-2); }
+.mf-brand-co { font-size: .8rem; color: var(--mf-text-muted); }
+.mf-scene { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px 0; }
+.mf-scene svg { width: min(100%, 560px); height: auto; overflow: visible; }
+.mf-fl { animation: mfFloat 6s ease-in-out infinite; }
+.mf-fl-b { animation-duration: 7s; animation-delay: -1.5s; }
+.mf-fl-c { animation-duration: 6.5s; animation-delay: -3s; }
+.mf-fl-d { animation-duration: 5.5s; animation-delay: -2s; }
+.mf-fl-e { animation-duration: 4.8s; animation-delay: -.8s; }
+.mf-shadow { animation: mfShadow 6s ease-in-out infinite; transform-origin: 262px 376px; }
+@keyframes mfFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes mfShadow { 0%, 100% { transform: scaleX(1); opacity: .10; } 50% { transform: scaleX(.94); opacity: .07; } }
+.mf-brand-foot { position: relative; display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--mf-text-2); }
+.mf-brand-foot i { color: var(--mf-primary); }
+
+@media (max-width: 959.98px) {
+    .mf-auth-wrap { grid-template-columns: 1fr; }
+    .mf-auth-brand { display: none; }
+    .mf-auth-mobile-brand { display: flex; }
+    .mf-auth-card { padding: 32px 24px 26px; border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mf-fl, .mf-shadow, .mf-auth-card { animation: none !important; }
+}
+.mf-auth-links .btn-link { color: var(--mf-primary); font-weight: 500; }
+.mf-auth-links .btn-link:hover, .mf-auth-links .btn-link:focus-visible { color: var(--mf-primary-dark); }
+@media (hover: none), (max-width: 575.98px) { .mf-auth-links .mf-enter-hint { display: none; } }
+/* หน้า OTP ในเปลือกเดียวกัน */
+.mf-auth-card.is-otp { text-align: center; }
+.mf-auth-card.is-otp .mf-auth-mobile-brand { text-align: left; }
+.mf-otp-step { display: inline-block; font-size: .75rem; color: var(--mf-primary); background: var(--mf-primary-50); border: 1px solid var(--mf-primary-100); border-radius: 999px; padding: .15rem .75rem; margin-bottom: .75rem; }
+.mf-otp-icon { width: 64px; height: 64px; margin: 0 auto .9rem; display: flex; align-items: center; justify-content: center; border-radius: 18px; background: var(--mf-primary-50); color: var(--mf-primary); font-size: 1.6rem; }
+
+/* ============================================================
+   2.15.1 (ส่วนเพิ่ม) — Select2 · ช่องเพิ่มแบบแถวเดียว · แถวย่อยตาราง
+   ============================================================ */
+/* Select2 (ช่องหน่วยผู้ใช้): สูงเท่าช่องกรอกอื่น · ลูกศร chevron อยู่กลางกล่อง (เดิมลูกศรหลุดลงใต้กล่อง) */
+.select2-container--bootstrap4 .select2-selection--single {
+    height: 42px !important; min-height: 42px;
+    padding: 0 2.25rem 0 .85rem !important;
+    display: flex !important; align-items: center !important;
+    background: #fff;
+    border: 1px solid var(--mf-border) !important; border-radius: var(--mf-radius-sm) !important;
+}
+.select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered { flex: 1 1 auto; min-width: 0; line-height: 1.4 !important; padding: 0 !important; }
+.select2-container--bootstrap4 .select2-selection--single .select2-selection__placeholder { color: var(--mf-text-2); }
+.select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow {
+    top: 0 !important; right: .6rem !important; height: 100% !important; width: 20px;
+    background: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat center;
+}
+.select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow b { display: none !important; }
+.select2-container--bootstrap4 .select2-selection__clear { margin-right: .35rem; line-height: 1; }
+
+/* ช่อง "เพิ่มยี่ห้อ / ปัญหาที่พบ / วิธีแก้ไข": เดิม input-group-sm เล็กกว่าช่องอื่นมาก */
+.mf-add-row .form-control { height: 42px; border-radius: 10px 0 0 10px !important; }
+.mf-add-row .btn { height: 42px; border-radius: 0 10px 10px 0 !important; padding: 0 1.1rem; }
+
+/* แถวย่อยของ DataTables responsive (กด + ดูคอลัมน์ที่พับ) */
+table.dataTable > tbody > tr.child > td { background: var(--mf-surface-2); }

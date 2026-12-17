@@ -50,16 +50,20 @@
     </style>
 </head>
 
-<body class="hold-transition login-page">
-    <div class="login-box">
-        <div class="login-logo text-center">
-            <span class="logo-badge"><i class="fas fa-shield-alt"></i></span><br>
-            <a href="{{ route('login') }}">MED<b>FIX+</b></a>
-        </div>
-
-        <div class="card">
-            <div class="card-body login-card-body text-center">
-                <span class="otp-step">ขั้นที่ 2 จาก 2</span>
+<body class="mf-auth">
+<div class="mf-auth-wrap">
+    <main class="mf-auth-form-side">
+        {{-- 2.15.1: เปลือกเดียวกับหน้าเข้าสู่ระบบ (การ์ดซ้าย + แผงแบรนด์ขวา) — ตรรกะ OTP เดิมทั้งหมด --}}
+        <div class="mf-auth-card is-otp">
+            <div class="mf-auth-mobile-brand">
+                <span class="mf-brand-mark" style="width:44px;height:44px;flex-basis:44px;font-size:1.15rem;border-radius:12px"><i class="fas fa-briefcase-medical" aria-hidden="true"></i></span>
+                <div>
+                    <div class="mf-brand-name" style="font-size:1.05rem">MED<b>FIX+</b></div>
+                    <div class="mf-brand-sub" style="font-size:.8rem">ระบบบัญชีสินทรัพย์ IT และใบแจ้งซ่อม</div>
+                </div>
+            </div>
+            <div class="mf-otp-icon" aria-hidden="true"><i class="fas fa-shield-alt"></i></div>
+                <span class="otp-step mf-otp-step">ขั้นที่ 2 จาก 2</span>
                 <p class="otp-who">
                     {{ trim(($profile['rank'] ?? '') . ($profile['fname'] ?? '') . ' ' . ($profile['lname'] ?? '')) }}
                 </p>
@@ -78,7 +82,7 @@
                     <input type="text" id="otp" name="otp" class="form-control otp-input mb-3"
                         inputmode="numeric" pattern="[0-9 ]{6,7}" autocomplete="one-time-code"
                         placeholder="••••••" required autofocus>
-                    <button type="submit" id="otpSubmit" class="btn btn-primary btn-block">ยืนยัน</button>
+                    <button type="submit" id="otpSubmit" class="mf-auth-submit mt-0">ยืนยัน</button>
                     <p id="otpStatus" class="small text-muted mt-2 mb-0" role="status" aria-live="polite" hidden>กำลังยืนยันรหัสกับระบบ ทอ. · รหัสถูกจะเข้าสู่ระบบให้อัตโนมัติ</p>
                 </form>
 
@@ -87,13 +91,15 @@
                     <span>กรอกได้อีก {{ $attemptsLeft }} ครั้ง</span>
                 </div>
 
-                <form action="{{ route('otp.cancel') }}" method="post" class="mt-3">
+                <form action="{{ route('otp.cancel') }}" method="post" class="mt-3 mf-auth-links justify-content-center">
                     @csrf
                     <button type="submit" class="btn btn-link p-0">ยกเลิก กลับไปหน้าเข้าสู่ระบบ</button>
                 </form>
-            </div>
         </div>
-    </div>
+    </main>
+
+    @include('auth.partials.brand')
+</div>
 
     <script>
         (function () {
