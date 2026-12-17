@@ -1949,3 +1949,76 @@ table.dataTable > tbody > tr.child > td { background: var(--mf-surface-2); }
 /* 2.15.6 — ไอคอนในปุ่มรวมเมนูสีเดียวกันทั้งหมด (พี่ขอ) */
 .mf-app-ic { background: var(--mf-primary-100); color: var(--mf-primary); }
 .mf-app.is-current .mf-app-ic { background: var(--mf-primary); color: #fff; }
+
+/* ============================================================
+   2.15.7 — ฟอร์มสินทรัพย์แบบ E: สารบัญหมวดซ้าย (ติดจอ) + แถบความคืบหน้า · ฟอร์ม 2 คอลัมน์
+   ============================================================ */
+.mf-flayout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 1rem; align-items: start; padding: 0 calc(.5rem + 7.5px); }
+.mf-fmain > section.content { padding: 0; }
+.mf-fmain .container-fluid { padding: 0; }
+.mf-fmain .container-fluid > .row { margin: 0; }
+.mf-fmain .container-fluid > .row > [class*="col-"],
+.mf-fmain .container-fluid > [class*="col-"] { padding: 0; }
+.mf-fmain .card { margin-bottom: 1rem; }
+.mf-fmain .mf-fset, .mf-fmain #fsec-7 { scroll-margin-top: 92px; }
+
+.mf-fnav {
+    position: sticky; top: 90px; background: #fff; border: 1px solid var(--mf-line); border-radius: 16px;
+    padding: 1rem .75rem .9rem; box-shadow: var(--mf-shadow);
+}
+.mf-fnav-title { font-size: .76rem; font-weight: 600; color: #94a3b8; padding: 0 .5rem .45rem; }
+.mf-fnav-list { list-style: none; margin: 0; padding: 0; }
+.mf-fnav-item {
+    display: flex; align-items: center; gap: .6rem; padding: .55rem .6rem; border-radius: 11px;
+    color: var(--mf-text-2) !important; text-decoration: none !important; transition: background .15s ease;
+}
+.mf-fnav-item:hover, .mf-fnav-item:focus-visible { background: var(--mf-primary-50); outline: none; }
+.mf-fnav-item.is-current { background: var(--mf-primary-100); color: var(--mf-primary-dark) !important; }
+.mf-fnav-item.is-current .mf-fnav-label { font-weight: 600; }
+.mf-fnav-ic { width: 18px; text-align: center; color: var(--mf-primary); font-size: .9rem; }
+.mf-fnav-label { flex: 1; min-width: 0; font-size: .9rem; line-height: 1.25; }
+.mf-fnav-sub { display: block; font-size: .72rem; font-weight: 400; color: var(--mf-text-muted); margin-top: 1px; }
+.mf-fnav-ck {
+    width: 20px; height: 20px; flex: 0 0 20px; border-radius: 50%; border: 2px solid #d3e3e9; background: #fff;
+    display: inline-flex; align-items: center; justify-content: center; font-size: .58rem; color: transparent;
+    transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+}
+.mf-fnav-item.is-partial .mf-fnav-ck { border-color: var(--mf-accent); background: conic-gradient(var(--mf-accent) 0 50%, #fff 0); }
+.mf-fnav-item.is-done .mf-fnav-ck { border-color: var(--mf-accent); background: var(--mf-accent); color: #fff; transform: scale(1.05); }
+.mf-fnav-item.is-done .mf-fnav-sub { color: var(--mf-success); }
+.mf-fnav-item.is-optional .mf-fnav-ck { border-style: dashed; }
+.mf-fnav-item.is-skip { opacity: .55; }
+.mf-fnav-item.is-skip .mf-fnav-ck { border-style: dashed; }
+.mf-fnav-prog { height: 8px; border-radius: 99px; background: var(--mf-primary-100); overflow: hidden; margin: .85rem .5rem .45rem; }
+.mf-fnav-bar { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--mf-accent), var(--mf-primary)); transition: width .35s ease; }
+.mf-fnav.is-complete .mf-fnav-bar { background: var(--mf-success); }
+.mf-fnav-count { padding: 0 .5rem; font-size: .78rem; color: var(--mf-text-muted); }
+.mf-fnav.is-complete .mf-fnav-count { color: var(--mf-success); font-weight: 600; }
+
+/* ฟอร์มในแบบ E: 2 คอลัมน์ (หมวดซอฟต์แวร์คง 3 คอลัมน์ ชื่อซอฟต์แวร์ | เวอร์ชัน | ลิขสิทธิ์) */
+.mf-flayout .mf-fgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mf-flayout .mf-fgrid.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mf-flayout .mf-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mf-flayout .mf-fgrid > .mf-span-2 { grid-column: span 2; }
+.mf-flayout .mf-fgrid:not(.is-3) > .mf-span-2 { grid-column: 1 / -1; }
+
+@media (prefers-reduced-motion: reduce) { .mf-fnav-bar, .mf-fnav-ck { transition: none; } }
+
+/* จอแคบ: สารบัญเป็นแถบเลื่อนแนวนอนติดด้านบน + แถบความคืบหน้า */
+@media (max-width: 991.98px) {
+    .mf-flayout { grid-template-columns: minmax(0, 1fr); padding: 0 .5rem; gap: .75rem; }
+    .mf-fnav { top: 78px; z-index: 1020; padding: .6rem .6rem .5rem; }
+    .mf-fnav-title { display: none; }
+    .mf-fnav-list { display: flex; gap: .35rem; overflow-x: auto; scrollbar-width: none; }
+    .mf-fnav-list::-webkit-scrollbar { display: none; }
+    .mf-fnav-item { white-space: nowrap; padding: .45rem .6rem; }
+    .mf-fnav-sub { display: none; }
+    .mf-fnav-prog { margin: .55rem .2rem .3rem; }
+    .mf-fnav-count { padding: 0 .2rem; }
+    .mf-fmain .mf-fset, .mf-fmain #fsec-7 { scroll-margin-top: 190px; }
+    .mf-flayout .mf-fgrid.is-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 575.98px) {
+    .mf-flayout .mf-fgrid, .mf-flayout .mf-fgrid.is-3, .mf-flayout .mf-form-grid { grid-template-columns: minmax(0, 1fr); }
+    .mf-flayout .mf-fgrid > .mf-span-2 { grid-column: auto; }
+}

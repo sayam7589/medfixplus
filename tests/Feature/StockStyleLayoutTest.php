@@ -69,7 +69,7 @@ class StockStyleLayoutTest extends TestCase
         $html = $this->actingAs($u)->get('/inventorys_create')->assertOk()->getContent();
         // 2.15.5: การ์ดข้อมูลสินทรัพย์แบ่ง 6 หมวด ส่วนการ์ดผู้ถือครองยังเป็นตาราง 3 คอลัมน์
         $this->assertSame(1, substr_count($html, 'class="card-body mf-form-sections"'));
-        $this->assertSame(6, substr_count($html, '<fieldset class="mf-fset">'));
+        $this->assertSame(6, preg_match_all('#<fieldset class="mf-fset" id="fsec-[1-6]">#', $html));
         $this->assertSame(1, substr_count($html, 'class="card-body mf-form-grid"'));
         $this->assertSame(2, substr_count($html, 'class="mf-sec-ic"'));
         $this->assertStringContainsString('<a href="/inventorys_index" class="btn btn-default btn-sm mf-hero-back">', $html);
@@ -145,5 +145,26 @@ class StockStyleLayoutTest extends TestCase
         $this->assertSame(1, substr_count($html, 'name="otp"'));
         $this->assertMatchesRegularExpression('#<input type="text" id="otp" name="otp" class="otp-input mf-otp-real"\s+inputmode="numeric" pattern="\[0-9 \]\{6,7\}" autocomplete="one-time-code"#', $html);
         $this->assertStringNotContainsString('placeholder="••••••"', $html);
+    }
+
+    /** 2.15.7 — ฟอร์มแบบ E: สารบัญ 7 หมวดชี้ไปที่หมวดจริง + แถบความคืบหน้า ทั้งหน้าเพิ่มและหน้าแก้ไข */
+    public function test_asset_forms_have_section_nav_with_progress(): void
+    {
+        $this->setUpMedfixDatabase();
+        $d = $this->makeDepartment('AAA');
+        $u = $this->makeUser(['user', 'admin', 'superadmin', 'AAA']);
+        $inv = $this->makeInventory($d, ['inv_name' => 'PC-NAV-01']);
+
+        foreach (['/inventorys_create', route('inventorys.edit', $inv->id, false)] as $url) {
+            $html = $this->actingAs($u)->get($url)->assertOk()->getContent();
+            $this->assertSame(1, substr_count($html, '<aside class="mf-fnav" id="fNav"'), $url);
+            for ($i = 1; $i <= 7; $i++) {
+                $this->assertStringContainsString('href="#fsec-' . $i . '"', $html, "$url nav $i");
+                $this->assertSame(1, substr_count($html, 'id="fsec-' . $i . '"'), "$url section $i");
+            }
+            $this->assertStringContainsString('id="fNavBar"', $html);
+            $this->assertLessThan(strpos($html, 'id="fsec-1"'), strpos($html, 'id="fNav"'), 'สารบัญอยู่ก่อนฟอร์ม');
+            $this->assertStringContainsString('<div class="mf-fgrid is-3">', $html, 'หมวดซอฟต์แวร์คง 3 คอลัมน์');
+        }
     }
 }

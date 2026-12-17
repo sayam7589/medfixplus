@@ -21,6 +21,10 @@
                 </x-slot:crumbs>
             </x-page-hero>
 
+            {{-- 2.15.7: แบบ E — สารบัญหมวดด้านซ้าย + แถบความคืบหน้า · ฟอร์มด้านขวา --}}
+            <div class="mf-flayout">
+                @include('inventorys._form_nav')
+                <div class="mf-fmain">
             <!-- Main content -->
             <section class="content">
                 <div class="container-fluid">
@@ -38,7 +42,7 @@
                                 <!-- form start -->
                                 <div class="card-body mf-form-sections">
                                     {{-- 2.15.5: จัดช่องเป็นหมวด ๆ ละ 3 คอลัมน์เท่ากัน (เดิมเรียงต่อกันยาว 27 ช่อง ดูกรอกยาก) --}}
-                                    <fieldset class="mf-fset">
+                                    <fieldset class="mf-fset" id="fsec-1">
                                         <legend class="mf-fset-title"><i class="fas fa-desktop" aria-hidden="true"></i>ข้อมูลเครื่อง<span class="mf-fset-hint">ชื่อ ประเภท ยี่ห้อ รุ่น</span></legend>
                                         <div class="mf-fgrid">
                                             <div class="col-md-6">
@@ -91,7 +95,7 @@
                                         </div>
                                         </div>
                                     </fieldset>
-                                    <fieldset class="mf-fset">
+                                    <fieldset class="mf-fset" id="fsec-2">
                                         <legend class="mf-fset-title"><i class="fas fa-barcode" aria-hidden="true"></i>เลขประจำเครื่อง<span class="mf-fset-hint">ใช้ตรวจเครื่องซ้ำ</span></legend>
                                         <div class="mf-fgrid">
                                             <div class="col-md-6">
@@ -114,7 +118,7 @@
                                         </div>
                                         </div>
                                     </fieldset>
-                                    <fieldset class="mf-fset">
+                                    <fieldset class="mf-fset" id="fsec-3">
                                         <legend class="mf-fset-title"><i class="fas fa-microchip" aria-hidden="true"></i>สเปกเครื่อง<span class="mf-fset-hint">เฉพาะคอมพิวเตอร์</span></legend>
                                         <div class="mf-fgrid">
                                             <div class="col-md-6">
@@ -209,9 +213,9 @@
                                         </div>
                                         </div>
                                     </fieldset>
-                                    <fieldset class="mf-fset">
+                                    <fieldset class="mf-fset" id="fsec-4">
                                         <legend class="mf-fset-title"><i class="fas fa-compact-disc" aria-hidden="true"></i>ซอฟต์แวร์และลิขสิทธิ์<span class="mf-fset-hint">ช่องขวาสุดคือสถานะลิขสิทธิ์</span></legend>
-                                        <div class="mf-fgrid">
+                                        <div class="mf-fgrid is-3">
                                             <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="inv_os_type">ระบบปฏิบัติการ</label>
@@ -304,7 +308,7 @@
                                         </div>
                                         </div>
                                     </fieldset>
-                                    <fieldset class="mf-fset">
+                                    <fieldset class="mf-fset" id="fsec-5">
                                         <legend class="mf-fset-title"><i class="fas fa-network-wired" aria-hidden="true"></i>การใช้งาน</legend>
                                         <div class="mf-fgrid">
                                             @include('inventorys._survey_fields', ['selectedNetwork' => old('inv_network', $formData['inv_network'] ?? ''), 'selectedUsage' => old('inv_usage_type', $formData['inv_usage_type'] ?? '')])
@@ -318,7 +322,7 @@
                                         </div>
                                         </div>
                                     </fieldset>
-                                    <fieldset class="mf-fset">
+                                    <fieldset class="mf-fset" id="fsec-6">
                                         <legend class="mf-fset-title"><i class="fas fa-image" aria-hidden="true"></i>รายละเอียดและรูปภาพ</legend>
                                         <div class="mf-fgrid">
                                             <div class="col-md-6 mf-span-2">
@@ -354,7 +358,7 @@
                                         <!-- left column -->
                                         <div class="col-md-12">
                                             <!-- jquery validation -->
-                                            <div class="card card-primary">
+                                            <div class="card card-primary" id="fsec-7">
                                                 <div class="card-header mf-sec-head">
                                                     <h3 class="card-title"><span class="mf-sec-ic" aria-hidden="true"><i class="fas fa-user-check"></i></span>ข้อมูลผู้ถือครอง</h3>
                                                     <span class="mf-sec-hint">ผู้ใช้เครื่องและหน่วยที่ถือครอง</span>
@@ -479,6 +483,8 @@
                                 </div>
 
 
+                </div>
+            </div>
             <!-- /.content -->
         </div>
         <!-- /.content-wrapper -->
