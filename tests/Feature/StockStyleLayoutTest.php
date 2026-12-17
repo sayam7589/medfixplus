@@ -105,4 +105,18 @@ class StockStyleLayoutTest extends TestCase
         $this->assertStringContainsString('<g transform="translate(18 170) rotate(-9)" filter="url(#mffDrop)">', $html);
         $this->assertSame(1, substr_count($html, 'class="mf-scene"'));
     }
+
+    /** 2.15.3 — หน้าเข้าสู่ระบบ: ภาพอยู่ซ้าย ฟอร์มอยู่ขวา แต่ใน HTML ฟอร์มยังมาก่อน (กด Tab เข้าช่องอีเมลก่อน) */
+    public function test_login_brand_left_form_right_but_form_first_in_tab_order(): void
+    {
+        $this->setUpMedfixDatabase();
+        $html = $this->get('/login')->assertOk()->getContent();
+        $this->assertLessThan(strpos($html, '<aside class="mf-auth-brand"'), strpos($html, 'id="loginForm"'));
+
+        $css = public_path('css/medfix-theme.css');
+        if (! is_file($css)) {
+            $this->markTestSkipped('ไม่มีไฟล์ธีมในชุดนี้');
+        }
+        $this->assertStringContainsString('grid-template-areas: "brand form";', file_get_contents($css));
+    }
 }

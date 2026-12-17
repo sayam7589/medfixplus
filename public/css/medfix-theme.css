@@ -1833,3 +1833,15 @@ table.dataTable > tbody > tr.child > td { background: var(--mf-surface-2); }
 /* 2.15.2 — ภาพหน้าเข้าสู่ระบบแบบ 3 มิติ: เงาพื้นของจออยู่ใต้ฐานจอ */
 .mf-scene .mf-shadow { animation-name: mfShadow3d; transform-origin: 292px 340px; }
 @keyframes mfShadow3d { 0%, 100% { transform: scaleX(1); opacity: .2; } 50% { transform: scaleX(.93); opacity: .14; } }
+
+/* 2.15.3 — สลับฝั่ง (พี่ขอ): ภาพ/ชื่อระบบอยู่ซ้าย ฟอร์มเข้าสู่ระบบอยู่ขวา
+   ใช้ grid-area แทนการย้าย HTML → ลำดับกด Tab ยังเริ่มที่ช่องอีเมลเหมือนเดิม */
+.mf-auth-wrap { grid-template-columns: 1.05fr .95fr; grid-template-areas: "brand form"; }
+.mf-auth-wrap > .mf-auth-brand { grid-area: brand; }
+.mf-auth-wrap > .mf-auth-form-side {
+    grid-area: form;
+    background: radial-gradient(120% 80% at 90% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 60%), #f4f9fa;
+}
+@media (max-width: 959.98px) {
+    .mf-auth-wrap { grid-template-columns: 1fr; grid-template-areas: "form"; }
+}
