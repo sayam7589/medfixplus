@@ -31,21 +31,12 @@
         .otp-who { font-weight: 500; margin-bottom: .2rem; }
         .otp-hint { font-size: .88rem; color: var(--mf-text-muted, #64748b); }
 
-        .otp-input {
-            font-size: 1.9rem;
-            font-weight: 500;
-            letter-spacing: .45em;
-            text-align: center;
-            padding-left: .45em; /* ชดเชย letter-spacing ตัวสุดท้ายให้อยู่กลางจริง */
-            font-variant-numeric: tabular-nums;
-        }
-        .otp-input::placeholder { letter-spacing: .3em; color: #cbd5e1; }
 
         .otp-meta { font-size: .82rem; color: var(--mf-text-muted, #64748b); }
         .otp-timer { font-variant-numeric: tabular-nums; font-weight: 500; }
         .otp-timer.is-low { color: #b45309; }
 
-        .is-expired .otp-input,
+        .is-expired .mf-otp-boxes,
         .is-expired #otpSubmit { opacity: .5; pointer-events: none; }
     </style>
 </head>
@@ -79,9 +70,16 @@
                 <form id="otpForm" action="{{ route('otp.verify') }}" method="post" autocomplete="off">
                     @csrf
                     <label for="otp" class="sr-only">รหัส OTP 6 หลัก</label>
-                    <input type="text" id="otp" name="otp" class="form-control otp-input mb-3"
-                        inputmode="numeric" pattern="[0-9 ]{6,7}" autocomplete="one-time-code"
-                        placeholder="••••••" required autofocus>
+                    {{-- 2.15.4: แสดงเป็นช่องละ 1 หลัก 6 ช่อง (เดิมช่องเดียวตัวเลขห่าง เคอร์เซอร์สูงเต็มช่อง)
+                         ยังใช้ input จริงช่องเดียววางทับ → วางรหัสทั้งชุด/เติมอัตโนมัติจากมือถือได้เหมือนเดิม --}}
+                    <div class="mf-otp-boxes" id="otpBoxes">
+                        <input type="text" id="otp" name="otp" class="otp-input mf-otp-real"
+                            inputmode="numeric" pattern="[0-9 ]{6,7}" autocomplete="one-time-code" maxlength="7"
+                            required autofocus>
+                        <div class="mf-otp-cells" aria-hidden="true">
+                            <span class="mf-otp-cell"></span><span class="mf-otp-cell"></span><span class="mf-otp-cell"></span><span class="mf-otp-cell"></span><span class="mf-otp-cell"></span><span class="mf-otp-cell"></span>
+                        </div>
+                    </div>
                     <button type="submit" id="otpSubmit" class="mf-auth-submit mt-0">ยืนยัน</button>
                     <p id="otpStatus" class="small text-muted mt-2 mb-0" role="status" aria-live="polite" hidden>กำลังยืนยันรหัสกับระบบ ทอ. · รหัสถูกจะเข้าสู่ระบบให้อัตโนมัติ</p>
                 </form>
@@ -150,6 +148,22 @@
                     form.submit();
                 }
             });
+
+            // 2.15.4: วาดตัวเลขลงช่องละหลัก + ไฮไลต์ช่องที่กำลังกรอก (เคอร์เซอร์เล็กกะพริบในช่อง)
+            var cells = Array.prototype.slice.call(document.querySelectorAll('#otpBoxes .mf-otp-cell'));
+            function paint() {
+                var d = input.value.replace(/\D/g, '').slice(0, 6), focused = document.activeElement === input;
+                cells.forEach(function (c, i) {
+                    c.textContent = d.charAt(i);
+                    c.classList.toggle('is-filled', i < d.length);
+                    c.classList.toggle('is-active', focused && i === Math.min(d.length, 5) && !(d.length === 6 && i !== 5));
+                });
+            }
+            function toEnd() { var n = input.value.length; try { input.setSelectionRange(n, n); } catch (e) {} }
+            ['input', 'focus', 'blur', 'keyup'].forEach(function (ev) { input.addEventListener(ev, paint); });
+            input.addEventListener('click', toEnd);
+            input.addEventListener('focus', toEnd);
+            paint();
 
             // กลับมาหน้านี้ด้วยปุ่ม Back ต้องไม่ค้างสถานะโหลด
             window.addEventListener('pageshow', function (e) { if (e.persisted) { window.location.reload(); } });

@@ -119,4 +119,20 @@ class StockStyleLayoutTest extends TestCase
         }
         $this->assertStringContainsString('grid-template-areas: "brand form";', file_get_contents($css));
     }
+
+    /** 2.15.4 — ช่องรหัส OTP เป็น 6 ช่อง ช่องละหลัก แต่ยังส่งค่าเป็น input ช่องเดียว name="otp" (วาง/เติมอัตโนมัติได้) */
+    public function test_otp_page_shows_six_digit_cells_over_one_real_input(): void
+    {
+        $this->setUpMedfixDatabase();
+        \Illuminate\Support\Facades\Http::fake(['otp.rtaf.mi.th/*' => \Illuminate\Support\Facades\Http::response([
+            'token' => 'fake-rtaf-token', 'user' => 'demo.user', 'rank' => 'น.ท.', 'fname' => 'ตัวอย่าง', 'lname' => 'ทดสอบ', 'user_position' => 'นายทหาร',
+        ], 200)]);
+        $this->post('/login', ['username' => 'demo.user', 'password' => 'fake-Passw0rd!'])->assertRedirect(route('otp.show'));
+
+        $html = $this->get('/login/otp')->assertOk()->getContent();
+        $this->assertSame(6, substr_count($html, '<span class="mf-otp-cell"></span>'));
+        $this->assertSame(1, substr_count($html, 'name="otp"'));
+        $this->assertMatchesRegularExpression('#<input type="text" id="otp" name="otp" class="otp-input mf-otp-real"\s+inputmode="numeric" pattern="\[0-9 \]\{6,7\}" autocomplete="one-time-code"#', $html);
+        $this->assertStringNotContainsString('placeholder="••••••"', $html);
+    }
 }

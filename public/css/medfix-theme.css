@@ -1845,3 +1845,28 @@ table.dataTable > tbody > tr.child > td { background: var(--mf-surface-2); }
 @media (max-width: 959.98px) {
     .mf-auth-wrap { grid-template-columns: 1fr; grid-template-areas: "form"; }
 }
+
+/* 2.15.4 — ช่องรหัส OTP: 6 ช่อง ช่องละ 1 หลัก (เดิมตัวเลขเล็กในช่องยาว เคอร์เซอร์สูงเต็มช่อง)
+   input จริงวางทับแบบโปร่งใส → พิมพ์/วาง/เติมอัตโนมัติได้เหมือนเดิม */
+.mf-otp-boxes { position: relative; max-width: 360px; margin: 0 auto 1.1rem; }
+.mf-otp-real {
+    position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%;
+    opacity: 0; border: 0; background: transparent; color: transparent; caret-color: transparent;
+    font-size: 16px; cursor: text;
+}
+.mf-otp-cells { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .55rem; }
+.mf-otp-cell {
+    position: relative; height: 58px; display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid #d3e5eb; border-radius: 12px; background: #f7fbfc;
+    font-size: 1.65rem; font-weight: 600; color: var(--mf-text); font-variant-numeric: tabular-nums; line-height: 1;
+    transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.mf-otp-cell.is-filled { background: #fff; border-color: #9fcfdb; }
+.mf-otp-cell.is-active { background: #fff; border-color: var(--mf-primary); box-shadow: 0 0 0 .2rem rgba(12, 113, 135, .13); }
+.mf-otp-cell.is-active:empty::after {
+    content: ''; width: 2px; height: 1.45rem; border-radius: 1px; background: var(--mf-primary);
+    animation: mfOtpCaret 1s steps(1) infinite;
+}
+@keyframes mfOtpCaret { 50% { opacity: 0; } }
+@media (max-width: 400px) { .mf-otp-cells { gap: .4rem; } .mf-otp-cell { height: 50px; font-size: 1.4rem; } }
+@media (prefers-reduced-motion: reduce) { .mf-otp-cell.is-active:empty::after { animation: none; } }
