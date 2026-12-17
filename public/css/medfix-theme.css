@@ -2022,3 +2022,14 @@ table.dataTable > tbody > tr.child > td { background: var(--mf-surface-2); }
     .mf-flayout .mf-fgrid, .mf-flayout .mf-fgrid.is-3, .mf-flayout .mf-form-grid { grid-template-columns: minmax(0, 1fr); }
     .mf-flayout .mf-fgrid > .mf-span-2 { grid-column: auto; }
 }
+
+/* ============================================================
+   2.15.8 — แก้จาก QA ฟอร์มแบบ E
+   - กดบันทึกตอนช่องบังคับว่าง เบราว์เซอร์เลื่อนไปช่องที่ขาดแต่ช่อง/ป้ายถูกแถบบนบัง → เว้นระยะเลื่อนให้ช่องกรอก
+   - ลิงก์หมวดตอนใช้คีย์บอร์ดเห็นกรอบโฟกัสชัดขึ้น
+   ============================================================ */
+.mf-fmain :is(input, select, textarea, .select2-selection) { scroll-margin-top: 120px; }
+.mf-fnav-item:focus-visible { box-shadow: 0 0 0 3px rgba(12, 113, 135, .35); }
+@media (max-width: 991.98px) {
+    .mf-fmain :is(input, select, textarea, .select2-selection) { scroll-margin-top: 215px; }
+}

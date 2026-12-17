@@ -83,6 +83,9 @@
         // select2 / jQuery ยิง change ผ่าน jQuery → ฟังทั้งสองทาง
         form.addEventListener('input', update);
         form.addEventListener('change', update);
+        // ปุ่ม "ล้างฟอร์ม" เดิมแก้ค่าด้วยสคริปต์โดยไม่ยิง event → ตรวจใหม่หลังทุกการคลิก/รีเซ็ตในฟอร์ม
+        form.addEventListener('click', function () { setTimeout(update, 0); });
+        form.addEventListener('reset', function () { setTimeout(update, 0); });
         if (window.jQuery) { jQuery(form).on('change', 'select', update); }
         // ช่องสเปกถูกปิด/เปิดตามประเภท (สคริปต์เดิมของหน้า) → ตรวจใหม่หลังเปลี่ยนประเภท
         var type = document.getElementById('inv_type');
@@ -95,6 +98,12 @@
                 entries.forEach(function (en) {
                     if (!en.isIntersecting) return;
                     items.forEach(function (a) { a.classList.toggle('is-current', a.getAttribute('data-fnav') === en.target.id); });
+                    // มือถือ: เลื่อนแถบชิปให้เห็นหมวดที่กำลังดู (เลื่อนเฉพาะแนวนอน ไม่ดึงหน้า)
+                    var cur = nav.querySelector('.is-current'), list = cur && cur.closest('.mf-fnav-list');
+                    if (list && list.scrollWidth > list.clientWidth) {
+                        var l = cur.offsetLeft - list.offsetLeft, r = l + cur.offsetWidth;
+                        if (l < list.scrollLeft || r > list.scrollLeft + list.clientWidth) list.scrollLeft = Math.max(0, l - 12);
+                    }
                 });
             }, { rootMargin: '-35% 0px -55% 0px' });
             items.forEach(function (a) { var s = document.getElementById(a.getAttribute('data-fnav')); if (s) io.observe(s); });

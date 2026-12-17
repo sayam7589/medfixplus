@@ -165,6 +165,8 @@ class StockStyleLayoutTest extends TestCase
             $this->assertStringContainsString('id="fNavBar"', $html);
             $this->assertLessThan(strpos($html, 'id="fsec-1"'), strpos($html, 'id="fNav"'), 'สารบัญอยู่ก่อนฟอร์ม');
             $this->assertStringContainsString('<div class="mf-fgrid is-3">', $html, 'หมวดซอฟต์แวร์คง 3 คอลัมน์');
+            // 2.15.8: ปุ่มล้างฟอร์มเดิมไม่ยิง event → สารบัญต้องตรวจใหม่หลังคลิก/รีเซ็ต
+            $this->assertStringContainsString("form.addEventListener('reset'", $html, 'ตัวนับรีเฟรชหลังล้างฟอร์ม');
         }
     }
 }
