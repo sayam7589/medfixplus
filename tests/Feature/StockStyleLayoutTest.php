@@ -36,6 +36,7 @@ class StockStyleLayoutTest extends TestCase
         $this->assertStringNotContainsString('data-widget="sidebar-search"', $html);
         $this->assertStringContainsString('<small class="mf-brand-tag">บัญชีสินทรัพย์ IT · แจ้งซ่อม</small>', $html);
         $this->assertStringContainsString('<div class="mf-apps-head">ตั้งค่าระบบ</div>', $html);
+        $this->assertSame(0, preg_match('#class="mf-app-ic is-#', $html), '2.15.6: ไอคอนในปุ่มรวมเมนูสีเดียวกัน ไม่แยกสีตามเมนู');
         $side = substr($html, strpos($html, '<aside class="main-sidebar'));
         $this->assertLessThan(strpos($side, 'รายการแจ้งซ่อม'), strpos($side, '<p>แดชบอร์ด</p>'), 'แดชบอร์ดเป็นเมนูแรกของเมนูซ้าย');
     }

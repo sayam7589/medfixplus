@@ -77,28 +77,28 @@
 
             <!-- Right navbar links: แดชบอร์ด + ผู้ใช้/ออกจากระบบ -->
             <ul class="navbar-nav ml-auto">
-                {{-- 2.15.5: ปุ่มรวมเมนู (แทนปุ่มแดชบอร์ด) — กดแล้วเห็นทุกเมนูเป็นช่อง ๆ ตามสิทธิ์เดียวกับเมนูซ้าย --}}
+                {{-- 2.15.5: ปุ่มรวมเมนู (แทนปุ่มแดชบอร์ด) — กดแล้วเห็นทุกเมนูเป็นช่อง ๆ ตามสิทธิ์เดียวกับเมนูซ้าย · 2.15.6: ไอคอนสีเดียวกันทั้งหมด --}}
                 @php
                     $mfUser = auth()->user();
                     $mfIsSuper = (bool) $mfUser?->hasRole('superadmin');
                     $mfIsAdmin = $mfIsSuper || (bool) $mfUser?->hasRole('admin');
                     $mfApps = [
                         'เมนูหลัก' => array_values(array_filter([
-                            ['/dashboard', 'tachometer-alt', 'แดชบอร์ด', 'primary'],
-                            [route('medfix', [], false), 'wrench', 'รายการแจ้งซ่อม', 'warning'],
-                            ['/inventorys_index', 'desktop', 'บัญชีสินทรัพย์', 'info'],
-                            ['/inventorys_create', 'plus-circle', 'เพิ่มสินทรัพย์', 'success'],
-                            ['/projects_index', 'file-signature', 'โครงการจัดซื้อ', 'primary'],
-                            $mfIsAdmin ? [route('network_diagrams.index', [], false), 'project-diagram', 'ผังเครือข่าย', 'info'] : null,
+                            ['/dashboard', 'tachometer-alt', 'แดชบอร์ด'],
+                            [route('medfix', [], false), 'wrench', 'รายการแจ้งซ่อม'],
+                            ['/inventorys_index', 'desktop', 'บัญชีสินทรัพย์'],
+                            ['/inventorys_create', 'plus-circle', 'เพิ่มสินทรัพย์'],
+                            ['/projects_index', 'file-signature', 'โครงการจัดซื้อ'],
+                            $mfIsAdmin ? [route('network_diagrams.index', [], false), 'project-diagram', 'ผังเครือข่าย'] : null,
                         ])),
                         'ตั้งค่าระบบ' => $mfIsSuper ? [
-                            [route('inventory_duplicates.index', [], false), 'clone', 'ตรวจข้อมูลซ้ำ', 'warning'],
-                            [route('inventory_import.index', [], false), 'file-import', 'นำเข้าไฟล์', 'success'],
-                            [route('inventory_brands.create', [], false), 'tags', 'ยี่ห้อ', 'primary'],
-                            [route('department.create', [], false), 'building', 'หน่วยปฏิบัติงาน', 'info'],
-                            [route('problem_issue.create', [], false), 'exclamation-triangle', 'ปัญหาที่พบ', 'warning'],
-                            [route('problem_solving.create', [], false), 'tools', 'วิธีแก้ไข', 'success'],
-                            [route('users.permissions.index', [], false), 'user-shield', 'สิทธิ์การใช้งาน', 'primary'],
+                            [route('inventory_duplicates.index', [], false), 'clone', 'ตรวจข้อมูลซ้ำ'],
+                            [route('inventory_import.index', [], false), 'file-import', 'นำเข้าไฟล์'],
+                            [route('inventory_brands.create', [], false), 'tags', 'ยี่ห้อ'],
+                            [route('department.create', [], false), 'building', 'หน่วยปฏิบัติงาน'],
+                            [route('problem_issue.create', [], false), 'exclamation-triangle', 'ปัญหาที่พบ'],
+                            [route('problem_solving.create', [], false), 'tools', 'วิธีแก้ไข'],
+                            [route('users.permissions.index', [], false), 'user-shield', 'สิทธิ์การใช้งาน'],
                         ] : [],
                     ];
                     $mfPath = '/' . ltrim(request()->path(), '/');
@@ -111,10 +111,10 @@
                             @continue(! $apps)
                             <div class="mf-apps-head">{{ $group }}</div>
                             <div class="mf-apps-grid">
-                                @foreach ($apps as [$href, $icon, $label, $tone])
+                                @foreach ($apps as [$href, $icon, $label])
                                     @php $isHere = $mfPath === $href; @endphp
                                     <a href="{{ $href }}" class="mf-app{{ $isHere ? ' is-current' : '' }}"{!! $isHere ? ' aria-current="page"' : '' !!}>
-                                        <span class="mf-app-ic is-{{ $tone }}"><i class="fas fa-{{ $icon }}" aria-hidden="true"></i></span>
+                                        <span class="mf-app-ic"><i class="fas fa-{{ $icon }}" aria-hidden="true"></i></span>
                                         <span class="mf-app-label">{{ $label }}</span>
                                     </a>
                                 @endforeach

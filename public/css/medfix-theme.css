@@ -1945,3 +1945,7 @@ table.dataTable > tbody > tr.child > td { background: var(--mf-surface-2); }
 .mf-fset > .mf-fset-title { float: left; width: 100%; margin-bottom: .9rem; }
 .mf-fset > .mf-fset-title + * { clear: both; }
 .mf-fset { padding-top: 1.15rem; }
+
+/* 2.15.6 — ไอคอนในปุ่มรวมเมนูสีเดียวกันทั้งหมด (พี่ขอ) */
+.mf-app-ic { background: var(--mf-primary-100); color: var(--mf-primary); }
+.mf-app.is-current .mf-app-ic { background: var(--mf-primary); color: #fff; }
