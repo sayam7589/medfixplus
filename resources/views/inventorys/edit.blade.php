@@ -512,7 +512,7 @@
                 var query = $(this).val();
                 if (query != '') {
                     $.ajax({
-                        url: '//medfix.site/departments/search',
+                        url: '{{ route('departments.search', [], false) }}',
                         method: "GET",
                         data: { query: query },
                         success: function(data) {
