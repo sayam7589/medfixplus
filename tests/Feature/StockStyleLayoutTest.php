@@ -95,4 +95,14 @@ class StockStyleLayoutTest extends TestCase
             }
         }
     }
+
+    /** 2.15.2 — ภาพหน้าเข้าสู่ระบบแบบ 3 มิติ · คลิปบอร์ดแยกห่างจากจอ */
+    public function test_login_illustration_is_3d_with_clipboard_apart(): void
+    {
+        $this->setUpMedfixDatabase();
+        $html = $this->get('/login')->assertOk()->getContent();
+        $this->assertStringContainsString('<filter id="mffDrop"', $html);
+        $this->assertStringContainsString('<g transform="translate(18 170) rotate(-9)" filter="url(#mffDrop)">', $html);
+        $this->assertSame(1, substr_count($html, 'class="mf-scene"'));
+    }
 }

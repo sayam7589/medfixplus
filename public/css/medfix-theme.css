@@ -1829,3 +1829,7 @@ body.mf-auth { margin: 0; min-height: 100vh; background: #f4f9fa; color: var(--m
 
 /* แถวย่อยของ DataTables responsive (กด + ดูคอลัมน์ที่พับ) */
 table.dataTable > tbody > tr.child > td { background: var(--mf-surface-2); }
+
+/* 2.15.2 — ภาพหน้าเข้าสู่ระบบแบบ 3 มิติ: เงาพื้นของจออยู่ใต้ฐานจอ */
+.mf-scene .mf-shadow { animation-name: mfShadow3d; transform-origin: 292px 340px; }
+@keyframes mfShadow3d { 0%, 100% { transform: scaleX(1); opacity: .2; } 50% { transform: scaleX(.93); opacity: .14; } }
