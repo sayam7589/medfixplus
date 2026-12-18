@@ -99,8 +99,8 @@
         "responsive": true, "lengthChange": false, "autoWidth": false,
         "buttons": [
                     // ตัดคอลัมน์สุดท้าย (ปุ่มจัดการ) ออกจากไฟล์ที่ส่งออก
-                    { extend: 'excel', text: 'Export to Excel', exportOptions: { columns: ':not(:last-child)' } },
-                    { extend: 'print', text: 'PDF', exportOptions: { columns: ':not(:last-child)' } }
+                    { extend: 'excel', text: '<i class="far fa-file-excel" aria-hidden="true"></i> ส่งออก Excel', exportOptions: { columns: ':not(:last-child)' } },
+                    { extend: 'print', text: '<i class="fas fa-print" aria-hidden="true"></i> พิมพ์', exportOptions: { columns: ':not(:last-child)' } }
                 ]
       }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
       $('#example2').DataTable({

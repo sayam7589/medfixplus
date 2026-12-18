@@ -144,7 +144,7 @@
                             @if ($countSixMonth == 0)
                                 <button type="button" class="btn btn-primary btn-block" data-toggle="modal"
                                     data-target="#exampleModal2">
-                                    <b><i class='fas fa-user-edit'></i> ลงทะเบียน<br>ผู้ใช้เครื่อง</b>
+                                    <b><i class='fas fa-user-edit'></i> ลงทะเบียนผู้ใช้เครื่อง</b>
                                 </button>
                             @else
                                 @if ($medfix_status == 0)
@@ -530,7 +530,7 @@
                 <div class="col-md-8">
                     <div class="card">
                         <div class="card-header p-2">
-                            <ul class="nav nav-pills">
+                            <ul class="nav nav-pills mf-pills">
                                 <li class="nav-item"><a class="nav-link active" href="#statuss"
                                         data-toggle="tab">ภาพรวม</a></li>
                                 <li class="nav-item"><a class="nav-link" href="#timeline"
@@ -542,46 +542,45 @@
                         <div class="card-body">
                             <div class="tab-content">
                                 <div class="active tab-pane" id="statuss">
-                                    <!-- DONUT CHART -->
-                                    <div>
-                                        <canvas id="repairsDonutChart"></canvas>
-                                    </div>
-                                    <div style="padding-top: 20px;">
-
-                                        <table class="table">
-                                            <thead>
-                                                <tr>
-                                                    <th scope="col">#</th>
-                                                    <th scope="col">ปัญหาที่พบ</th>
-                                                    <th scope="col" style="width: 40%"></th>
-                                                    <th scope="col">จำนวนครั้ง / ร้อยละ</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @php
-                                                    $c = 0;
-                                                @endphp
-                                                @foreach($repairsByIssue as $repair)
-                                                <tr>
-                                                    <th scope="row">{{ $c }}</th>
-                                                    <td>{{ $repair->issue_name }}</td>
-                                                    <td>
-                                                        {{-- เดิม progress-bar-danger (BS3) → แถบไม่มีสี --}}
-                                                        <div class="progress progress-xs">
-                                                            <div class="progress-bar mf-progress-bar" style="width: {{ $repair->percentage }}%"></div>
-                                                        </div>
-                                                    </td>
-                                                    <td><span class="badge badge-info">{{ $repair->successful_repairs }}</span> <span class="badge badge-neutral">{{ $repair->percentage }}%</span></td>
-                                                </tr>
-                                                @php
-                                                    $c++;
-                                                @endphp
-                                                @endforeach
-
-                                            </tbody>
-                                        </table>
-                                    </div>
-
+                                    {{-- 2.15.10: สรุปงานซ่อมที่ปิดแล้วทั้งหมดของเครื่อง (ทุกปี) · ไม่มีงาน → ข้อความแทนกราฟว่าง --}}
+                                    @if ($totalRepairs > 0)
+                                        <p class="mf-ov-sub">สรุปปัญหาจากงานซ่อมที่ปิดแล้วทั้งหมด <b>{{ number_format($totalRepairs) }}</b> งาน</p>
+                                        <div class="mf-ov-chart">
+                                            <canvas id="repairsDonutChart" aria-label="สัดส่วนปัญหาที่พบ"></canvas>
+                                        </div>
+                                        <div class="table-responsive mf-ov-table">
+                                            <table class="table">
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col">#</th>
+                                                        <th scope="col">ปัญหาที่พบ</th>
+                                                        <th scope="col" style="width: 40%">สัดส่วน</th>
+                                                        <th scope="col">จำนวนครั้ง / ร้อยละ</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach ($repairsByIssue as $byIssue)
+                                                        <tr>
+                                                            <th scope="row">{{ $loop->iteration }}</th>
+                                                            <td>{{ $byIssue->issue_name }}</td>
+                                                            <td>
+                                                                <div class="progress progress-xs">
+                                                                    <div class="progress-bar mf-progress-bar" style="width: {{ (float) $byIssue->percentage }}%"></div>
+                                                                </div>
+                                                            </td>
+                                                            <td><span class="badge badge-info">{{ $byIssue->successful_repairs }}</span> <span class="badge badge-neutral">{{ rtrim(rtrim(number_format((float) $byIssue->percentage, 1), '0'), '.') }}%</span></td>
+                                                        </tr>
+                                                    @endforeach
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    @else
+                                        <div class="mf-ov-empty">
+                                            <i class="fas fa-clipboard-check" aria-hidden="true"></i>
+                                            <b>ยังไม่มีงานซ่อมที่ปิดแล้วของเครื่องนี้</b>
+                                            <span>เมื่อช่างปิดงานซ่อม สรุปปัญหาที่พบจะแสดงที่นี่ · ดูงานที่แจ้งไว้ได้ที่แท็บ "ประวัติการซ่อม"</span>
+                                        </div>
+                                    @endif
                                 </div>
                                 <!-- /.tab-pane -->
 
@@ -796,8 +795,8 @@
         var percentages = @json($repairsByIssue->pluck('percentage'));
 
         // สร้าง Donut Chart
-        var ctx = document.getElementById('repairsDonutChart').getContext('2d');
-        var repairsDonutChart = new Chart(ctx, {
+        var donutEl = document.getElementById('repairsDonutChart');
+        var repairsDonutChart = donutEl && new Chart(donutEl.getContext('2d'), {
             type: 'doughnut',
             data: {
                 labels: issueNames, // ชื่อของ issues

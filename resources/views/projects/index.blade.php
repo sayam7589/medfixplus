@@ -130,7 +130,7 @@
             "buttons": [
             {
                 extend: 'excel',
-                text: 'Export to Excel',
+                text: '<i class="far fa-file-excel" aria-hidden="true"></i> ส่งออก Excel',
                 exportOptions: {
                 columns: ':not(:last-child)' // Exclude the last column
                 }

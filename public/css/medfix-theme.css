@@ -2033,3 +2033,58 @@ table.dataTable > tbody > tr.child > td { background: var(--mf-surface-2); }
 @media (max-width: 991.98px) {
     .mf-fmain :is(input, select, textarea, .select2-selection) { scroll-margin-top: 215px; }
 }
+
+/* ============================================================
+   2.15.10 — แก้จาก QA เดิน UI บน production
+   ============================================================ */
+/* แถบแท็บกลุ่มในบัญชีสินทรัพย์: กล่องสูงเกิน 1px ทำให้แถบเลื่อนแนวตั้งโผล่ → เลื่อนได้เฉพาะแนวนอน และซ่อนแถบเลื่อน */
+.mf-seg { overflow-y: hidden; scrollbar-width: none; }
+.mf-seg::-webkit-scrollbar { display: none; }
+
+/* ปุ่มพิมพ์ของตาราง (เดิมเขียนว่า PDF แต่เปิดหน้าพิมพ์) → สีหลัก ไม่ใช้สีแดงแบบไฟล์ PDF */
+.dt-buttons .btn.buttons-print { background: var(--mf-primary) !important; border-color: var(--mf-primary) !important; box-shadow: 0 3px 8px rgba(12, 113, 135, .25); }
+.dt-buttons .btn.buttons-print:hover { background: var(--mf-primary-dark) !important; border-color: var(--mf-primary-dark) !important; }
+.dt-buttons .btn i { margin-right: .3rem; }
+
+/* หน้าโปรไฟล์เครื่อง: แท็บสีธีม + ภาพรวม */
+.mf-pills .nav-link { color: var(--mf-text-2); border-radius: 10px; font-weight: 500; }
+.mf-pills .nav-link:hover { color: var(--mf-primary); background: var(--mf-primary-50); }
+.mf-pills .nav-link.active, .mf-pills .show > .nav-link { background: var(--mf-primary) !important; color: #fff !important; }
+.mf-ov-sub { text-align: center; color: var(--mf-text-muted); font-size: .88rem; margin: 0 0 .75rem; }
+.mf-ov-sub b { color: var(--mf-primary); }
+.mf-ov-chart { max-width: 340px; margin: 0 auto; }
+.mf-ov-table { padding-top: 1.25rem; }
+.mf-ov-empty {
+    display: flex; flex-direction: column; align-items: center; gap: .35rem; text-align: center;
+    padding: 2.5rem 1rem; color: var(--mf-text-muted); background: var(--mf-tint, #f3f9fa);
+    border: 1px dashed var(--mf-line, #d9e8ed); border-radius: 14px;
+}
+.mf-ov-empty i { font-size: 2rem; color: var(--mf-primary); opacity: .55; margin-bottom: .25rem; }
+.mf-ov-empty b { color: var(--mf-text-2); font-size: 1rem; }
+.mf-ov-empty span { font-size: .85rem; max-width: 420px; }
+
+/* เมนูย่อยในแถบซ้าย: ชื่อยาวไม่ตัดเป็น 2 บรรทัด */
+.main-sidebar .nav-treeview > .nav-item > .nav-link { padding-left: 1.4rem; }
+.main-sidebar .nav-treeview > .nav-item > .nav-link > p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100% - 2.2rem); vertical-align: middle; }
+
+/* แดชบอร์ด: ป้าย+ช่องเลือกอยู่คู่กันเสมอ */
+.mf-pair { display: inline-flex; align-items: center; gap: .5rem; }
+.mf-pair label { white-space: nowrap; flex: none; }
+@media (max-width: 575.98px) {
+    .mf-pair { display: flex; width: 100%; }
+    .mf-pair label { flex: 0 0 4.6rem; text-align: right; }
+    .main-highlight .mf-pair select { flex: 1; min-width: 0 !important; max-width: none !important; }
+}
+
+/* ตารางที่ติด .mf-stack-sm: มือถือแสดงเป็นการ์ดทีละแถว (ป้ายคอลัมน์จาก data-label) */
+@media (max-width: 575.98px) {
+    .mf-stack-sm thead { display: none; }
+    .mf-stack-sm, .mf-stack-sm tbody, .mf-stack-sm tr, .mf-stack-sm td { display: block; width: 100%; }
+    .mf-stack-sm tr { padding: .75rem .9rem; border-top: 1px solid var(--mf-row-line, var(--mf-line, #e5eef1)); }
+    .mf-stack-sm tr:first-child { border-top: 0; }
+    .mf-stack-sm td { border: 0 !important; padding: .2rem 0 !important; display: flex; gap: .75rem; align-items: flex-start; }
+    .mf-stack-sm td[data-label]::before { content: attr(data-label); flex: 0 0 6.2rem; color: var(--mf-text-muted); font-size: .8rem; font-weight: 500; padding-top: .1rem; }
+    .mf-stack-sm td[colspan] { display: block; text-align: center; }
+    .mf-stack-sm td.mf-stack-actions { padding-top: .5rem !important; }
+    .mf-stack-sm td.mf-stack-actions::before { padding-top: .45rem; }
+}

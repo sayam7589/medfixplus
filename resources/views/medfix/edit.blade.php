@@ -129,7 +129,7 @@
                 "responsive": true,
                 "lengthChange": false,
                 "autoWidth": false,
-                "buttons": ["excel", { extend: 'print', text: 'PDF' }]
+                "buttons": [{ extend: 'excel', text: '<i class="far fa-file-excel" aria-hidden="true"></i> ส่งออก Excel' }, { extend: 'print', text: '<i class="fas fa-print" aria-hidden="true"></i> พิมพ์' }]
             }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
             $('#example2').DataTable({
                 "paging": true,

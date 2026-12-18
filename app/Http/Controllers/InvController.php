@@ -554,26 +554,22 @@ class InvController extends Controller
 
 
 
+        // 2.15.10: แท็บ "ภาพรวม" ในโปรไฟล์เครื่อง — เดิมนับเฉพาะปีปัจจุบันแต่ไม่บอกปี เครื่องที่ซ่อมปีก่อนเลยเห็นกราฟว่าง
+        // ตอนนี้สรุปงานซ่อมที่ปิดแล้วทั้งหมดของเครื่องนี้ (ทุกปี) · งานที่ไม่ได้เลือกปัญหา → "ไม่ระบุ"
         $totalRepairs = DB::table('medfix')
-            ->whereYear('medfix_date', \Carbon\Carbon::now()->year)
             ->where('inv_id', '=', $id)
             ->where('medfix_status', '=', 1)
             ->count();
 
         $repairsByIssue = DB::table('medfix')
-            ->join('issue', 'medfix.issue_id', '=', 'issue.id')
-            ->select(
-                'issue.issue_name',
-                DB::raw('SUM(CASE WHEN medfix_status = 1 THEN 1 ELSE 0 END) AS successful_repairs')
-            )
-            ->selectRaw(
-                'ROUND((SUM(CASE WHEN medfix_status = 1 THEN 1 ELSE 0 END) / ?) * 100, 2) AS percentage',
-                [$totalRepairs]
-            )
-            ->whereYear('medfix_date', \Carbon\Carbon::now()->year)
-            ->where('inv_id', '=', $id)
-            ->groupBy('issue.issue_name')
-            ->orderBy('successful_repairs', 'desc')
+            ->leftJoin('issue', 'medfix.issue_id', '=', 'issue.id')
+            ->selectRaw("COALESCE(issue.issue_name, 'ไม่ระบุ') AS issue_name")
+            ->selectRaw('COUNT(*) AS successful_repairs')
+            ->selectRaw('ROUND(COUNT(*) * 100.0 / ?, 1) AS percentage', [max($totalRepairs, 1)])
+            ->where('medfix.inv_id', '=', $id)
+            ->where('medfix.medfix_status', '=', 1)
+            ->groupByRaw("COALESCE(issue.issue_name, 'ไม่ระบุ')")
+            ->orderByDesc('successful_repairs')
             ->get();
 
         $now = Carbon::now();
@@ -603,6 +599,7 @@ class InvController extends Controller
             'historys',
             'qu',
             'repairsByIssue',
+            'totalRepairs',
             'countSixMonth'
         ));
     }

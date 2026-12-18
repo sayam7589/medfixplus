@@ -97,7 +97,7 @@
             "info": true,
             "autoWidth": false,
             "responsive": true,
-            "buttons": ["excel", { extend: 'print', text: 'PDF' }]
+            "buttons": [{ extend: 'excel', text: '<i class="far fa-file-excel" aria-hidden="true"></i> ส่งออก Excel' }, { extend: 'print', text: '<i class="fas fa-print" aria-hidden="true"></i> พิมพ์' }]
         });
         table.buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
     });

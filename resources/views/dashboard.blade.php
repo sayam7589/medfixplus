@@ -168,6 +168,7 @@
             </div>
             <div class="card-body">
               <div class="gong-select-wrap mb-3">
+                <span class="mf-pair">{{-- 2.15.10: ป้าย+ช่องเลือกไม่แยกบรรทัดกันบนมือถือ --}}
                 <label for="gongSelect" class="mb-0">เลือกกอง:</label>
                 <select id="gongSelect" class="form-control form-control-sm">
                   <option value="" selected disabled>— เลือกกอง —</option>
@@ -175,6 +176,8 @@
                     <option value="{{ $gong }}">{{ $gong }}</option>
                   @endforeach
                 </select>
+                </span>
+                <span class="mf-pair">
                 <label for="groupSelect" class="mb-0">กลุ่ม:</label>
                 <select id="groupSelect" class="form-control form-control-sm">
                   <option value="all" selected>ทั้งหมด (รวมตามกลุ่ม)</option>
@@ -183,6 +186,7 @@
                   @endforeach
                   <option value="0">{{ \App\Support\InventoryTypeCatalog::UNGROUPED_LABEL }}</option>
                 </select>
+                </span>
               </div>
               <p id="invTypeHint" class="text-center text-muted small mb-2">คลิกแท่งของกลุ่มเพื่อดูประเภทในกลุ่มนั้น</p>
               <div class="chart" id="invTypeWrap" style="position:relative;height:260px;">

@@ -27,7 +27,7 @@
 
                 <div class="card">
                     <div class="card-body table-responsive p-0">
-                        <table class="table table-hover mb-0">
+                        <table class="table table-hover mb-0 mf-stack-sm">{{-- 2.15.10: มือถือแสดงเป็นการ์ดทีละแถว ปุ่มจัดการไม่หลุดจอ --}}
                             <thead>
                                 <tr>
                                     <th style="width:120px">ผัง</th>
@@ -41,7 +41,7 @@
                             <tbody>
                                 @forelse ($diagrams as $d)
                                     <tr>
-                                        <td>
+                                        <td data-label="ผัง">
                                             <a href="{{ route('network_diagrams.file', $d->id) }}" target="_blank" rel="noopener" title="เปิดดู {{ $d->original_name }}">
                                                 @if ($d->isImage())
                                                     <img src="{{ route('network_diagrams.file', $d->id) }}" alt="ผังเครือข่าย {{ $depLabel($d->department) }}"
@@ -51,11 +51,11 @@
                                                 @endif
                                             </a>
                                         </td>
-                                        <td>{{ $depLabel($d->department) }}</td>
-                                        <td class="text-muted">{{ $d->note }}</td>
-                                        <td>{{ $d->uploader ? trim($d->uploader->rank . ' ' . $d->uploader->fname) : '-' }}</td>
-                                        <td>{{ $d->updated_at?->format('d/m/') }}{{ $d->updated_at ? $d->updated_at->year + 543 : '' }}</td>
-                                        <td>
+                                        <td data-label="หน่วยงาน">{{ $depLabel($d->department) }}</td>
+                                        <td class="text-muted" data-label="หมายเหตุ">{{ $d->note }}</td>
+                                        <td data-label="ผู้อัปโหลด">{{ $d->uploader ? trim($d->uploader->rank . ' ' . $d->uploader->fname) : '-' }}</td>
+                                        <td data-label="แก้ไขล่าสุด">{{ $d->updated_at?->format('d/m/') }}{{ $d->updated_at ? $d->updated_at->year + 543 : '' }}</td>
+                                        <td data-label="จัดการ" class="mf-stack-actions">
                                             <a href="{{ route('network_diagrams.file', [$d->id, 'download' => 1]) }}" class="mf-ibtn" title="ดาวน์โหลด" aria-label="ดาวน์โหลด"><i class="fas fa-download" aria-hidden="true"></i></a>
                                             <a href="{{ route('network_diagrams.edit', $d->id) }}" class="mf-ibtn" title="แก้ไข" aria-label="แก้ไข"><i class="far fa-edit" aria-hidden="true"></i></a>
                                             <a href="{{ route('network_diagrams.destroy', $d->id) }}" class="mf-ibtn is-danger" data-confirm-delete="true" title="ลบ" aria-label="ลบ"><i class="far fa-trash-alt" aria-hidden="true"></i></a>
