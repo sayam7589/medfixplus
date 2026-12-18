@@ -57,6 +57,33 @@ fi
 ok "ไม่มีไฟล์ที่ถูกแก้ค้าง"
 
 # ---------------------------------------------------------------------
+step "1.5) ตรวจเวอร์ชัน PHP ก่อนดึงโค้ด"
+# 2.15.12: โค้ดรุ่นใหม่ (Laravel 13) ต้องใช้ PHP 8.3 ขึ้นไป — ถ้าเครื่องยังเป็น PHP รุ่นเก่า ให้หยุดตั้งแต่ตรงนี้
+# (ถ้าดึงโค้ดไปแล้ว composer install พัง เว็บจะล่มค้างอยู่ครึ่งทาง)
+git fetch --quiet || fail "git fetch ไม่สำเร็จ"
+UPSTREAM="$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || echo FETCH_HEAD)"
+NEED_PHP="$(git show "${UPSTREAM}:composer.json" 2>/dev/null | php -r '$j = json_decode(stream_get_contents(STDIN), true); if (preg_match("/(\d+)\.(\d+)/", $j["require"]["php"] ?? "", $m)) echo $m[1] . "." . $m[2];' || true)"
+CLI_PHP="$(php -r 'echo PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION;')"
+WEB_PHP=""
+for svc in $(systemctl list-units --type=service --state=running --no-legend 2>/dev/null | awk '{print $1}' | grep -oE '^php[0-9]+\.[0-9]+-fpm' || true); do
+    WEB_PHP="$WEB_PHP ${svc#php}"; WEB_PHP="${WEB_PHP%-fpm}"
+done
+if [ -z "$WEB_PHP" ] && command -v apache2ctl >/dev/null 2>&1; then
+    WEB_PHP="$(apache2ctl -M 2>/dev/null | grep -oE 'php[0-9]+(\.[0-9]+)?_module' | grep -oE '[0-9]+(\.[0-9]+)?' | head -1 || true)"
+fi
+php_lt() { php -r 'exit(version_compare($argv[1], $argv[2], "<") ? 0 : 1);' "$1" "$2"; }
+if [ -n "$NEED_PHP" ]; then
+    php_lt "$CLI_PHP" "$NEED_PHP" && fail "โค้ดใหม่ต้องใช้ PHP ${NEED_PHP} ขึ้นไป แต่คำสั่ง php ของเครื่องนี้เป็น ${CLI_PHP} — อัปเดต PHP ก่อน (ยังไม่ได้ดึงโค้ด เว็บยังเป็นรุ่นเดิม)"
+    for v in $WEB_PHP; do
+        php_lt "$v" "$NEED_PHP" && fail "โค้ดใหม่ต้องใช้ PHP ${NEED_PHP} ขึ้นไป แต่เว็บรันด้วย PHP ${v} — สลับ php-fpm/Apache ไปรุ่นใหม่ก่อน ถ้ามี php-fpm รุ่นเก่ารันค้างอยู่ให้หยุดด้วย (ยังไม่ได้ดึงโค้ด)"
+    done
+    WEB_SHOW="${WEB_PHP# }"
+    ok "PHP พร้อม: ต้องการ ${NEED_PHP}+ · CLI ${CLI_PHP} · เว็บ ${WEB_SHOW:-ตรวจไม่ได้ (ตรวจเองว่าเว็บใช้รุ่นเดียวกัน)}"
+else
+    warn "อ่านเวอร์ชัน PHP ที่โค้ดใหม่ต้องการไม่ได้ — ข้ามการตรวจ"
+fi
+
+# ---------------------------------------------------------------------
 step "2) สำรองฐานข้อมูล"
 MARK="$(mktemp)"
 sleep 1
@@ -107,6 +134,12 @@ php artisan view:clear
 php artisan route:clear
 php artisan config:clear
 ok "view / route / config"
+# 2.15.12: แพ็กเกจเปลี่ยน → reload php-fpm แบบนุ่มนวล (ไม่ตัด request ที่ค้าง) ให้ OPcache ล้างโค้ดเก่า
+if printf '%s\n' "$CHANGED" | grep -qx 'composer.lock'; then
+    for svc in $(systemctl list-units --type=service --state=running --no-legend 2>/dev/null | awk '{print $1}' | grep -E '^php[0-9.]+-fpm' || true); do
+        systemctl reload "$svc" && ok "reload $svc" || warn "reload $svc ไม่สำเร็จ — รีสตาร์ตเองหลัง deploy"
+    done
+fi
 
 # ---------------------------------------------------------------------
 step "7) สิทธิ์ไฟล์"
