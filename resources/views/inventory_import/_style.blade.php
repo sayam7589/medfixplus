@@ -1,5 +1,5 @@
 <style>
-/* ===== หน้า "นำเข้าไฟล์" — ใช้สีจากธีม MEDFIX+ (--mf-*) ===== */
+/* ===== หน้า "นำเข้าไฟล์" — ใช้สีจากธีม MEDCAS (--mf-*) ===== */
 .imp-sub { color: var(--mf-text-muted, #64748b); margin: .15rem 0 0; }
 .imp-steps { display: flex; gap: .5rem; list-style: none; padding: 0; margin: 0 0 1.25rem; counter-reset: s; flex-wrap: wrap; }
 .imp-steps li { flex: 1 1 180px; display: flex; align-items: center; gap: .6rem; padding: .7rem .9rem; border-radius: 12px;

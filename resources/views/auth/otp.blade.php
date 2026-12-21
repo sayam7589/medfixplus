@@ -5,7 +5,8 @@
     <meta charset="utf-8">
     @include('partials.version-meta')
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ยืนยันตัวตน — MEDFIX+</title>
+    <title>ยืนยันตัวตน — MEDCAS</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset_v('img/medcas-icon.svg') }}">
 
     <!-- Google Font: Kanit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,10 +48,10 @@
         {{-- 2.15.1: เปลือกเดียวกับหน้าเข้าสู่ระบบ (การ์ดซ้าย + แผงแบรนด์ขวา) — ตรรกะ OTP เดิมทั้งหมด --}}
         <div class="mf-auth-card is-otp">
             <div class="mf-auth-mobile-brand">
-                <span class="mf-brand-mark" style="width:44px;height:44px;flex-basis:44px;font-size:1.15rem;border-radius:12px"><i class="fas fa-briefcase-medical" aria-hidden="true"></i></span>
+                <span class="mf-brand-mark" style="width:44px;height:44px;flex-basis:44px;font-size:1.15rem;border-radius:12px"><x-medcas-mark /></span>
                 <div>
-                    <div class="mf-brand-name" style="font-size:1.05rem">MED<b>FIX+</b></div>
-                    <div class="mf-brand-sub" style="font-size:.8rem">ระบบบัญชีสินทรัพย์ IT และใบแจ้งซ่อม</div>
+                    <div class="mf-brand-name" style="font-size:1.05rem">MED<b>CAS</b></div>
+                    <div class="mf-brand-sub" style="font-size:.8rem">ระบบครุภัณฑ์สายสื่อสาร และใบแจ้งซ่อม</div>
                 </div>
             </div>
             <div class="mf-otp-icon" aria-hidden="true"><i class="fas fa-shield-alt"></i></div>

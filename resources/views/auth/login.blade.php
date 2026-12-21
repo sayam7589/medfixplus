@@ -5,7 +5,8 @@
     <meta charset="utf-8">
     @include('partials.version-meta')
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>เข้าสู่ระบบ — MEDFIX+</title>
+    <title>เข้าสู่ระบบ — MEDCAS</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset_v('img/medcas-icon.svg') }}">
 
     <!-- Google Font: Kanit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +16,7 @@
     <link rel="stylesheet" href="{{ asset('adminlte/plugins/fontawesome-free/css/all.min.css') }}">
     <!-- Theme style -->
     <link rel="stylesheet" href="{{ asset('adminlte/dist/css/adminlte.min.css') }}">
-    <!-- MEDFIX+ Modern Theme (2.15.1: หน้าเข้าสู่ระบบแบบแบ่งสองฝั่ง — คลาส .mf-auth-*) -->
+    <!-- MEDCAS Modern Theme (2.15.1: หน้าเข้าสู่ระบบแบบแบ่งสองฝั่ง — คลาส .mf-auth-*) -->
     <link rel="stylesheet" href="{{ asset_v('css/medfix-theme.css') }}">
     <style>
         /* โหลดระหว่างรอระบบ ทอ. ตรวจรหัสผ่าน (กันเข้าใจว่าค้าง/กดซ้ำ) */
@@ -35,10 +36,10 @@
     <main class="mf-auth-form-side">
         <div class="mf-auth-card">
             <div class="mf-auth-mobile-brand">
-                <span class="mf-brand-mark" style="width:44px;height:44px;flex-basis:44px;font-size:1.15rem;border-radius:12px"><i class="fas fa-briefcase-medical" aria-hidden="true"></i></span>
+                <span class="mf-brand-mark" style="width:44px;height:44px;flex-basis:44px;font-size:1.15rem;border-radius:12px"><x-medcas-mark /></span>
                 <div>
-                    <div class="mf-brand-name" style="font-size:1.05rem">MED<b>FIX+</b></div>
-                    <div class="mf-brand-sub" style="font-size:.8rem">ระบบบัญชีสินทรัพย์ IT และใบแจ้งซ่อม</div>
+                    <div class="mf-brand-name" style="font-size:1.05rem">MED<b>CAS</b></div>
+                    <div class="mf-brand-sub" style="font-size:.8rem">ระบบครุภัณฑ์สายสื่อสาร และใบแจ้งซ่อม</div>
                 </div>
             </div>
 

@@ -5,7 +5,8 @@
     <meta charset="utf-8">
     @include('partials.version-meta')
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ค้นหาสินทรัพย์ — MEDFIX+</title>
+    <title>ค้นหาสินทรัพย์ — MEDCAS</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset_v('img/medcas-icon.svg') }}">
 
     <!-- Google Font: Kanit (เฉพาะ weight ที่ใช้จริง) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +19,7 @@
     <link rel="stylesheet" href="{{ asset('adminlte/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css') }}">
     <link rel="stylesheet" href="{{ asset('adminlte/plugins/datatables-responsive/css/responsive.bootstrap4.min.css') }}">
     <link rel="stylesheet" href="{{ asset('adminlte/plugins/datatables-buttons/css/buttons.bootstrap4.min.css') }}">
-    <!-- MEDFIX+ Theme (โหลดหลัง adminlte.min.css) -->
+    <!-- MEDCAS Theme (โหลดหลัง adminlte.min.css) -->
     <link rel="stylesheet" href="{{ asset_v('css/medfix-theme.css') }}">
 
     <style>
@@ -50,7 +51,7 @@
     @include('partials.qa-banner')
     @include('partials.form-errors')
     <nav class="navbar navbar-expand-lg navbar-light mf-qr-navbar">
-        <a class="navbar-brand d-flex align-items-center" href="#"><span class="brand-icon"><i class="fas fa-briefcase-medical"></i></span>MED<b>FIX+</b></a>
+        <a class="navbar-brand d-flex align-items-center" href="#"><span class="brand-icon"><x-medcas-mark /></span>MED<b>CAS</b></a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
             aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>

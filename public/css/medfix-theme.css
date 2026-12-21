@@ -2088,3 +2088,13 @@ table.dataTable > tbody > tr.child > td { background: var(--mf-surface-2); }
     .mf-stack-sm td.mf-stack-actions { padding-top: .5rem !important; }
     .mf-stack-sm td.mf-stack-actions::before { padding-top: .45rem; }
 }
+
+/* ===== 2.15.13: แบรนด์ MEDCAS — โลโก้ SVG (กากบาทแพทย์ + คลื่นสัญญาณ) แทนไอคอนกระเป๋าแพทย์ ===== */
+.mf-mark { width: 1.4em; height: 1.4em; display: block; flex: none; }
+.mf-brand-mark .mf-mark { width: 1.5em; height: 1.5em; }
+.brand-icon .mf-mark { width: 1.35em; height: 1.35em; }
+/* คลื่นวิทยุรอบเสาสัญญาณในภาพหน้า login: กะพริบเบา ๆ สลับวง */
+.mf-scene .mf-wave { animation: mfWave 2.8s ease-in-out infinite; }
+.mf-scene .mf-wave-2 { animation-delay: -1.4s; }
+@keyframes mfWave { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .mf-scene .mf-wave { animation: none !important; } }

@@ -300,7 +300,7 @@
 <script src="{{ asset('adminlte/plugins/chart.js/Chart.min.js') }}"></script>
 <script>
 $(function () {
-  // ====== ค่ากลางของกราฟ (โทนเดียวกับธีม MEDFIX+) ======
+  // ====== ค่ากลางของกราฟ (โทนเดียวกับธีม MEDCAS) ======
   const MF = {
     primary: '#0c7187',
     accent:  '#14b8a6',

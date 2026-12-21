@@ -5,7 +5,8 @@
     <meta charset="utf-8">
     @include('partials.version-meta')
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@hasSection('title')@yield('title') — MEDFIX+ @else MEDFIX+ @endif</title>
+    <title>@hasSection('title')@yield('title') — MEDCAS @else MEDCAS @endif</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset_v('img/medcas-icon.svg') }}">
 
     <!-- Google Font: Kanit (เฉพาะ weight ที่ใช้จริง — ลดขนาดโหลดฟอนต์) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,7 +32,7 @@
         }
 
     </style>
-    <!-- MEDFIX+ Modern Theme (ต้องโหลดหลัง adminlte.min.css) -->
+    <!-- MEDCAS Modern Theme (ต้องโหลดหลัง adminlte.min.css) -->
     <link rel="stylesheet" href="{{ asset_v('css/medfix-theme.css') }}">
 
     <!-- Page style -->
@@ -159,10 +160,10 @@
             <!-- Brand Logo -->
             {{-- 2.15.5: ชื่อระบบใหญ่และเด่นขึ้น + คำอธิบายสั้น (เอาช่องค้นหาเมนูออก) --}}
             <a href="/dashboard" class="brand-link d-flex align-items-center mf-brand">
-                <span class="brand-icon"><i class="fas fa-briefcase-medical"></i></span>
+                <span class="brand-icon"><x-medcas-mark /></span>
                 <span class="mf-brand-text">
-                    <span class="brand-text">MED<b>FIX+</b></span>
-                    <small class="mf-brand-tag">บัญชีสินทรัพย์ IT · แจ้งซ่อม</small>
+                    <span class="brand-text">MED<b>CAS</b></span>
+                    <small class="mf-brand-tag">ครุภัณฑ์สายสื่อสาร · กรมแพทย์</small>
                 </span>
             </a>
 
@@ -373,7 +374,7 @@
 
         <footer class="main-footer">
             <strong>Developed by Medical RTAF</strong>
-            <span class="float-right text-muted small mf-version">MEDFIX+ v{{ \App\Support\AppVersion::version() }}</span>
+            <span class="float-right text-muted small mf-version">MEDCAS v{{ \App\Support\AppVersion::version() }}</span>
         </footer>
 
         <!-- Control Sidebar -->

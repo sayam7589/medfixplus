@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>คู่มือการใช้งาน — MEDFIX+</title>
+    <title>คู่มือการใช้งาน — MEDCAS</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset_v('img/medcas-icon.svg') }}">
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,7 +41,7 @@
 <body>
     <header class="mf-tutorial-header">
         <span class="brand-icon">&#43;</span>
-        <b>MEDFIX+</b>
+        <b>MEDCAS</b>
         <span class="subtitle">คู่มือการใช้งาน</span>
     </header>
     <div class="container text-center py-4">

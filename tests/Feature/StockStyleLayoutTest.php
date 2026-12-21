@@ -34,7 +34,7 @@ class StockStyleLayoutTest extends TestCase
         $this->assertStringNotContainsString('class="user-panel', $html, 'ชื่อผู้ใช้ย้ายไปไว้บนแถบบน');
         // 2.15.5: ไม่มีช่องค้นหาเมนู · ชื่อระบบมีคำอธิบายใต้ชื่อ · ปุ่มรวมเมนูมีหมวดตั้งค่าระบบสำหรับ superadmin
         $this->assertStringNotContainsString('data-widget="sidebar-search"', $html);
-        $this->assertStringContainsString('<small class="mf-brand-tag">บัญชีสินทรัพย์ IT · แจ้งซ่อม</small>', $html);
+        $this->assertStringContainsString('<small class="mf-brand-tag">ครุภัณฑ์สายสื่อสาร · กรมแพทย์</small>', $html);
         $this->assertStringContainsString('<div class="mf-apps-head">ตั้งค่าระบบ</div>', $html);
         $this->assertSame(0, preg_match('#class="mf-app-ic is-#', $html), '2.15.6: ไอคอนในปุ่มรวมเมนูสีเดียวกัน ไม่แยกสีตามเมนู');
         $side = substr($html, strpos($html, '<aside class="main-sidebar'));
@@ -107,13 +107,13 @@ class StockStyleLayoutTest extends TestCase
         }
     }
 
-    /** 2.15.2 — ภาพหน้าเข้าสู่ระบบแบบ 3 มิติ · คลิปบอร์ดแยกห่างจากจอ */
+    /** 2.15.2 — ภาพหน้าเข้าสู่ระบบแบบ 3 มิติ · 2.15.13 วาดใหม่เป็นอุปกรณ์สื่อสาร (วิทยุมือถือเอียงแยกจากเสาสัญญาณ) */
     public function test_login_illustration_is_3d_with_clipboard_apart(): void
     {
         $this->setUpMedfixDatabase();
         $html = $this->get('/login')->assertOk()->getContent();
         $this->assertStringContainsString('<filter id="mffDrop"', $html);
-        $this->assertStringContainsString('<g transform="translate(18 170) rotate(-9)" filter="url(#mffDrop)">', $html);
+        $this->assertStringContainsString('<g transform="translate(34 168) rotate(-8)" filter="url(#mffDrop)">', $html);
         $this->assertSame(1, substr_count($html, 'class="mf-scene"'));
     }
 

@@ -7,7 +7,7 @@
         <div class="card-container col-md-10">
             <div class="qr-card">
                 <div class ="card-title">
-                <h4>MEDFIX+</h4>
+                <h4>MEDCAS</h4>
                 <h4>แจ้งซ่อม · ลงทะเบียนผู้ใช้เครื่อง</h4>
 
                 </div>

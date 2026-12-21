@@ -62,7 +62,7 @@
             {!! $qrcode !!}
         </div>
         <div class="content">
-            <h4><u>MEDFIX+ (แจ้งซ่อม · ลงทะเบียนผู้ใช้เครื่อง)</u></h4>
+            <h4><u>MEDCAS (แจ้งซ่อม · ลงทะเบียนผู้ใช้เครื่อง)</u></h4>
             <p><strong>MAC Address: {{ $inventory->inv_mac_address ?? 'ไม่พบข้อมูล' }}</strong></p>
             <p><strong>เลขครุภัณฑ์: {{ $inventory->inv_rtaf_serial  ?? 'ไม่พบข้อมูล' }}</strong></p>
             <p><strong>โครงการ: {{ $inventory->project->project_name  ?? 'ไม่พบข้อมูล' }}</strong></p>

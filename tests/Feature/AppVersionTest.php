@@ -43,7 +43,7 @@ class AppVersionTest extends TestCase
         $this->makeDepartment('SV');
         $html = $this->actingAs($this->makeUser(['user', 'admin', 'SV']))->get('/dashboard')->assertOk()->getContent();
         $this->assertStringContainsString('<meta name="medfix-version" content="' . $v . '">', $html);
-        $this->assertStringContainsString('MEDFIX+ v' . $v . '</span>', $html, 'ท้ายหน้า');
+        $this->assertStringContainsString('MEDCAS v' . $v . '</span>', $html, 'ท้ายหน้า');
     }
 
     public function test_record_adds_commit_to_meta_and_rejects_bad_input(): void
