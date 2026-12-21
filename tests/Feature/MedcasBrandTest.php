@@ -63,5 +63,8 @@ class MedcasBrandTest extends TestCase
         $this->assertStringContainsString('aria-hidden="true"', $svg);
         $this->assertStringContainsString('viewBox="0 0 32 32"', $svg);
         $this->assertStringContainsString('currentColor', $svg);
+        // กากบาทอยู่กลางพอดี (กึ่งกลาง 16,16 ของ viewBox 32) — พี่ทักว่าแบบแรกเบี้ยว
+        $this->assertStringContainsString('<path d="M13.8 9.8h4.4v4h4v4.4h-4v4h-4.4v-4h-4v-4.4h4z"', $svg);
+        $this->assertSame(4, substr_count($svg, 'stroke-linecap="round"'), 'คลื่นซ้าย 2 วง ขวา 2 วง');
     }
 }

@@ -70,7 +70,7 @@
                 </g>
             </g>
 
-            {{-- จอคอม: ขอบหนา ด้านข้างสีเข้ม จอเว้าลง · บนจอเป็นป้ายกากบาทแพทย์ + คลื่นสัญญาณแบบเดียวกับโลโก้ --}}
+            {{-- จอคอม: ขอบหนา ด้านข้างสีเข้ม จอเว้าลง · บนจอเป็นป้ายกากบาทแพทย์อยู่กลางจอ + คลื่นสัญญาณสองข้างแบบเดียวกับโลโก้ --}}
             <g class="mf-fl mf-fl-a">
                 <g filter="url(#mffDrop)">
                     <rect x="184" y="98" width="236" height="170" rx="20" fill="url(#mfgDepth)"/>
@@ -83,18 +83,17 @@
                 <circle cx="219" cy="120" r="4" fill="#b7dbe3"/>
                 <circle cx="290" cy="245" r="3.5" fill="#b7dbe3"/>
                 <g fill="none" stroke-linecap="round" stroke="#0c7187" stroke-width="7">
-                    <path class="mf-wave mf-wave-1" d="M281.1 127.0A44 44 0 0 1 315.0 160.9"/>
-                    <path class="mf-wave mf-wave-2" d="M289.1 110.4A62 62 0 0 1 331.6 152.9" opacity=".7"/>
+                    <path class="mf-wave mf-wave-1" d="M329.0 143.6A46 46 0 0 1 329.0 192.4M251.0 192.4A46 46 0 0 1 251.0 143.6"/>
+                    <path class="mf-wave mf-wave-2" d="M345.4 136.0A64 64 0 0 1 345.4 200.0M234.6 200.0A64 64 0 0 1 234.6 136.0" opacity=".7"/>
                 </g>
-                <circle cx="276" cy="174" r="30" fill="#063f4c" opacity=".5"/>
-                <circle cx="272" cy="170" r="30" fill="url(#mfgShield)"/>
-                <path d="M248 166a24 24 0 0 1 28-20c-11 5-20 13-25 24z" fill="#fff" opacity=".16"/>
-                <rect x="268" y="155" width="12" height="34" rx="3" fill="#063f4c" opacity=".35"/>
-                <rect x="257" y="166" width="34" height="12" rx="3" fill="#063f4c" opacity=".35"/>
-                <rect x="266" y="153" width="12" height="34" rx="3" fill="#fff"/>
-                <rect x="255" y="164" width="34" height="12" rx="3" fill="#fff"/>
-                <rect x="320" y="206" width="54" height="8" rx="4" fill="#b7dbe3"/>
-                <rect x="206" y="206" width="30" height="8" rx="4" fill="#cfe6ec"/>
+                <circle cx="294" cy="172" r="30" fill="#063f4c" opacity=".5"/>
+                <circle cx="290" cy="168" r="30" fill="url(#mfgShield)"/>
+                <path d="M266 164a24 24 0 0 1 28-20c-11 5-20 13-25 24z" fill="#fff" opacity=".16"/>
+                <rect x="286" y="153" width="12" height="34" rx="3" fill="#063f4c" opacity=".35"/>
+                <rect x="275" y="164" width="34" height="12" rx="3" fill="#063f4c" opacity=".35"/>
+                <rect x="284" y="151" width="12" height="34" rx="3" fill="#fff"/>
+                <rect x="273" y="162" width="34" height="12" rx="3" fill="#fff"/>
+                <rect x="250" y="214" width="80" height="7" rx="3.5" fill="#cfe6ec"/>
                 {{-- ขาตั้ง + ฐานทรงกระบอก --}}
                 <path d="M270 258h40l10 40h-60z" fill="url(#mfgDepth)"/>
                 <path d="M272 258h8l-6 40h-12z" fill="#fff" opacity=".12"/>
