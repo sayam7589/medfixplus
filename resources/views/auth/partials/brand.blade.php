@@ -10,8 +10,9 @@
         <span class="mf-brand-mark"><x-medcas-mark /></span>
         <div>
             <div class="mf-brand-name">MED<b>CAS</b></div>
-            <div class="mf-brand-sub">ระบบรวบรวมครุภัณฑ์สายสื่อสาร</div>
-            <div class="mf-brand-co">กรมแพทย์ทหารอากาศ · Medical Communication Asset System</div>
+            {{-- 2.15.17: ภาษาไทยอยู่บรรทัดเดียวกัน (พี่ขอ) · ภาษาอังกฤษแยกบรรทัดล่าง --}}
+            <div class="mf-brand-sub">ระบบรวบรวมครุภัณฑ์สายสื่อสาร กรมแพทย์ทหารอากาศ</div>
+            <div class="mf-brand-co">Medical Communication Asset System</div>
         </div>
     </div>
 
