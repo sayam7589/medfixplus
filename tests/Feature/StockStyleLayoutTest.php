@@ -169,4 +169,17 @@ class StockStyleLayoutTest extends TestCase
             $this->assertStringContainsString("form.addEventListener('reset'", $html, 'ตัวนับรีเฟรชหลังล้างฟอร์ม');
         }
     }
+
+    /** 2.15.16 — popup ยืนยัน (เช่น ออกจากระบบ): ปุ่ม "ยกเลิก" กับปุ่มยืนยันสูงเท่ากัน ไม่มีวงเงาเทาตอนเปิด วงโฟกัสแสดงเฉพาะตอนกด Tab */
+    public function test_swal_buttons_share_size_border_and_focus_ring(): void
+    {
+        $css = public_path('css/medfix-theme.css');
+        if (! is_file($css)) {
+            $this->markTestSkipped('ไม่มีไฟล์ธีมในชุดนี้');
+        }
+        $css = file_get_contents($css);
+        $this->assertMatchesRegularExpression('#\.swal2-actions \.swal2-styled \{[^}]*border: 1px solid transparent !important;[^}]*box-shadow: none !important;#', $css);
+        $this->assertStringContainsString('.swal2-actions .swal2-styled:focus { box-shadow: none !important; outline: none !important; }', $css);
+        $this->assertStringContainsString('.swal2-actions .swal2-styled:focus-visible { outline: 2px solid var(--mf-primary) !important;', $css);
+    }
 }

@@ -2098,3 +2098,22 @@ table.dataTable > tbody > tr.child > td { background: var(--mf-surface-2); }
 .mf-scene .mf-wave-2 { animation-delay: -1.4s; }
 @keyframes mfWave { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .mf-scene .mf-wave { animation: none !important; } }
+
+/* ---------- ปุ่มใน popup ยืนยัน: ขนาด เส้นขอบ และวงโฟกัสเหมือนกันทุกปุ่ม — 2.15.16 ---------- */
+/* เดิมปุ่ม "ยกเลิก" มีเส้นขอบ 1px แต่ปุ่มยืนยันไม่มี (สูงไม่เท่ากัน) และ focusCancel ทำให้ "ยกเลิก" มีวงเงาเทาหนา 3px → ดูคนละแบบ */
+.swal2-actions .swal2-styled {
+    border: 1px solid transparent !important;
+    border-radius: var(--mf-radius-sm) !important;
+    min-width: 110px;
+    padding: .55em 1.25em !important;
+    font-size: 1rem !important;
+    font-weight: 500 !important;
+    line-height: 1.5 !important;
+    box-shadow: none !important;
+}
+.swal2-actions .swal2-styled.swal2-cancel { border-color: #cfd8e3 !important; }
+.swal2-actions .swal2-styled.swal2-cancel:hover { background-image: none !important; background-color: var(--mf-surface-2) !important; }
+.swal2-actions .swal2-styled:focus { box-shadow: none !important; outline: none !important; }
+/* วงโฟกัสแสดงเฉพาะตอนใช้คีย์บอร์ด (Tab) — แบบเดียวกันทุกปุ่ม */
+.swal2-actions .swal2-styled:focus-visible { outline: 2px solid var(--mf-primary) !important; outline-offset: 2px; }
+.swal2-actions .swal2-styled.mf-swal-danger:focus-visible { outline-color: var(--mf-danger) !important; }
