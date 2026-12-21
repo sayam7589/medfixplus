@@ -16,7 +16,7 @@ class MedfixVersion extends Command
         {--record= : commit ที่เพิ่ง deploy (hex 7–40 ตัว)}
         {--field= : พิมพ์ค่าเดียวสำหรับสคริปต์: version | url}';
 
-    protected $description = 'แสดงเวอร์ชัน MEDFIX+ ที่รันอยู่ หรือบันทึก commit หลัง deploy';
+    protected $description = 'แสดงเวอร์ชัน MEDCAS ที่รันอยู่ หรือบันทึก commit หลัง deploy';
 
     public function handle(): int
     {

@@ -293,7 +293,14 @@ class SurveyImportTest extends TestCase
     {
         $res = $this->actingAs($this->sa)->get('/inventory_import/template')->assertOk();
         $this->assertStringContainsString('spreadsheetml', $res->headers->get('Content-Type'));
-        $this->assertStringContainsString('medfix-import-template.xlsx', $res->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('medcas-import-template.xlsx', $res->headers->get('Content-Disposition'));
+        // 2.15.16: หัวแผ่นแม่แบบใช้ชื่อระบบใหม่
+        $zip = new \ZipArchive();
+        $this->assertTrue($zip->open(resource_path(\App\Http\Controllers\InventoryImportController::TEMPLATE_FILE)) === true);
+        $sheet = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        $this->assertStringContainsString('&#183; MEDCAS ระบบรวบรวมครุภัณฑ์สายสื่อสาร</t>', $sheet);
+        $this->assertStringNotContainsString('MEDFIX', $sheet);
         $src = resource_path(\App\Http\Controllers\InventoryImportController::TEMPLATE_FILE);
 
         // ไฟล์ตามที่ดาวน์โหลด: มีแต่แถวตัวอย่าง → ระบบข้าม ไม่มีอะไรให้นำเข้า

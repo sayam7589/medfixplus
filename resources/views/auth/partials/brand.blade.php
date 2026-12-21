@@ -10,7 +10,7 @@
         <span class="mf-brand-mark"><x-medcas-mark /></span>
         <div>
             <div class="mf-brand-name">MED<b>CAS</b></div>
-            <div class="mf-brand-sub">ระบบครุภัณฑ์สายสื่อสาร และใบแจ้งซ่อม</div>
+            <div class="mf-brand-sub">ระบบรวบรวมครุภัณฑ์สายสื่อสาร</div>
             <div class="mf-brand-co">กรมแพทย์ทหารอากาศ · Medical Communication Asset System</div>
         </div>
     </div>

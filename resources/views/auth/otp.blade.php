@@ -51,7 +51,7 @@
                 <span class="mf-brand-mark" style="width:44px;height:44px;flex-basis:44px;font-size:1.15rem;border-radius:12px"><x-medcas-mark /></span>
                 <div>
                     <div class="mf-brand-name" style="font-size:1.05rem">MED<b>CAS</b></div>
-                    <div class="mf-brand-sub" style="font-size:.8rem">ระบบครุภัณฑ์สายสื่อสาร และใบแจ้งซ่อม</div>
+                    <div class="mf-brand-sub" style="font-size:.8rem">ระบบรวบรวมครุภัณฑ์สายสื่อสาร</div>
                 </div>
             </div>
             <div class="mf-otp-icon" aria-hidden="true"><i class="fas fa-shield-alt"></i></div>

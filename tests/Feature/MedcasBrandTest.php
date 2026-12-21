@@ -23,7 +23,9 @@ class MedcasBrandTest extends TestCase
         $html = $this->visible($this->get('/login')->assertOk()->getContent());
         $this->assertStringContainsString('<title>เข้าสู่ระบบ — MEDCAS</title>', $html);
         $this->assertStringContainsString('MED<b>CAS</b>', $html);
-        $this->assertStringContainsString('ระบบครุภัณฑ์สายสื่อสาร', $html);
+        // 2.15.16: คำอธิบายใต้ชื่อระบบ (พี่ขอ) — ทั้งแผงแบรนด์และหัวฝั่งมือถือ
+        $this->assertSame(2, substr_count($html, 'ระบบรวบรวมครุภัณฑ์สายสื่อสาร</div>'));
+        $this->assertStringNotContainsString('และใบแจ้งซ่อม', $html);
         $this->assertStringContainsString('กรมแพทย์ทหารอากาศ', $html);
         $this->assertGreaterThanOrEqual(2, substr_count($html, 'class="mf-mark"'), 'โลโก้ทั้งฝั่งมือถือและแผงแบรนด์');
         $this->assertStringContainsString('img/medcas-icon.svg', $html, 'favicon');

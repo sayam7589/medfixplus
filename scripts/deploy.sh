@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================================
-#  MEDFIX+ · deploy บนเซิร์ฟเวอร์ (2.12.0)
+#  MEDCAS · deploy บนเซิร์ฟเวอร์ (2.12.0)
 #  ใช้:  cd /var/www/medfixplus && sudo bash scripts/deploy.sh
 #        (2.15.13: ต้องรันด้วย sudo — .git ของเซิร์ฟเวอร์เป็นของ root และสคริปต์ต้อง chown storage + reload php-fpm)
 #
@@ -45,7 +45,7 @@ trap 'on_error $LINENO' ERR
 [ "$(id -u)" -eq 0 ] || fail "ต้องรันด้วย sudo:  sudo bash scripts/deploy.sh  (ยังไม่ได้แตะอะไรบนเซิร์ฟเวอร์)"
 OWNER="$(stat -c '%U:%G' storage)"
 BEFORE="$(git rev-parse HEAD)"
-printf 'MEDFIX+ deploy · %s · ก่อน deploy: %s\n' "$APP_DIR" "${BEFORE:0:7}"
+printf 'MEDCAS deploy · %s · ก่อน deploy: %s\n' "$APP_DIR" "${BEFORE:0:7}"
 
 # ---------------------------------------------------------------------
 step "1) ตรวจไฟล์ค้างบนเซิร์ฟเวอร์"
@@ -183,5 +183,5 @@ CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$CSS" || true)"
 [ "$CODE" = "200" ] || checkfail "ไฟล์ CSS ตอบ ${CODE:-ไม่ได้}: $CSS"
 ok "ไฟล์ธีม CSS โหลดได้ (200)"
 
-printf '\n\033[1;32m✓ deploy เสร็จ: MEDFIX+ v%s (%s)\033[0m\n' "$EXPECT" "${AFTER:0:7}"
+printf '\n\033[1;32m✓ deploy เสร็จ: MEDCAS v%s (%s)\033[0m\n' "$EXPECT" "${AFTER:0:7}"
 printf '  บอกทีมได้เลยว่า deploy แล้ว — อุซางิจะเข้าไปตรวจหน้าจริงต่อ\n'

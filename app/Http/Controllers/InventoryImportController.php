@@ -79,7 +79,7 @@ class InventoryImportController extends Controller
      */
     public function template()
     {
-        return response()->download(resource_path(self::TEMPLATE_FILE), 'medfix-import-template.xlsx', [
+        return response()->download(resource_path(self::TEMPLATE_FILE), 'medcas-import-template.xlsx', [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ]);
     }

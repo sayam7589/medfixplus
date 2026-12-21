@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================================
-#  MEDFIX+ · ตรวจความเสี่ยงจาก PHP security release 17 ธ.ค. 2569 (2.15.11)
+#  MEDCAS · ตรวจความเสี่ยงจาก PHP security release 17 ธ.ค. 2569 (2.15.11)
 #  ใช้บนเซิร์ฟเวอร์:  cd /var/www/medfixplus && bash scripts/php-security-check.sh
 #
 #  อ่านอย่างเดียว — ไม่แก้ไฟล์ ไม่รีสตาร์ตบริการ ไม่อ่าน/ไม่แสดงค่าใน .env
@@ -130,7 +130,7 @@ fi
 if grep -RIsqE 'escapeshellcmd\(|[^_a-z]mail\(' app routes config 2>/dev/null; then
     warn "โค้ดของระบบมีการเรียก escapeshellcmd()/mail() — ตรวจว่าไม่ส่งค่าจากผู้ใช้เข้าไป"
 else
-    ok "โค้ดของ MEDFIX+ ไม่เรียก escapeshellcmd() หรือ mail() โดยตรง"
+    ok "โค้ดของ MEDCAS ไม่เรียก escapeshellcmd() หรือ mail() โดยตรง"
 fi
 
 step "5) ฐานข้อมูล MySQL charset (CVE-2026-151070)"

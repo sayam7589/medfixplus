@@ -1,5 +1,5 @@
 """
-สร้างแม่แบบนำเข้า MEDFIX+ (medfix-import-template.xlsx) — 2.9.2
+สร้างแม่แบบนำเข้า MEDCAS (medfix-import-template.xlsx) — 2.9.2 · ชื่อหัวแผ่นเป็น MEDCAS ตั้งแต่ 2.15.16
 รัน:  python3 resources/templates/build_import_template.py <types.json> <out.xlsx>
 types.json = รายชื่อประเภทสินทรัพย์ที่เปิดใช้ (type_name, type_group) จากฐานข้อมูล
 หัวตารางต้องตรงกับ InventoryImportController::TEMPLATE_COLUMNS (มีเทสต์เฝ้า)
@@ -73,7 +73,7 @@ ws.sheet_view.zoomScale = 90
 
 # แถว 1–2: ชื่อแม่แบบ + วิธีใช้สั้น ๆ
 ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=N)
-ws.cell(1, 1, 'แม่แบบนำเข้าสินทรัพย์ · MEDFIX+').font = Font(name=FONT, size=16, bold=True, color=TEAL_D)
+ws.cell(1, 1, 'แม่แบบนำเข้าสินทรัพย์ · MEDCAS ระบบรวบรวมครุภัณฑ์สายสื่อสาร').font = Font(name=FONT, size=16, bold=True, color=TEAL_D)
 ws.cell(1, 1).alignment = Alignment(vertical='center')
 ws.row_dimensions[1].height = 30
 ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=N)
