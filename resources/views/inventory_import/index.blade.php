@@ -26,6 +26,13 @@
 
         <section class="content">
             <div class="container-fluid">
+                @if (session('importGone'))
+                    {{-- 2.15.14: กลับมาที่หน้าตัวอย่างหลังนำเข้าแล้ว (Back/F5) --}}
+                    <div class="alert alert-info d-flex align-items-start" id="impGone" role="status">
+                        <i class="fas fa-info-circle mr-2 mt-1" aria-hidden="true"></i>
+                        <div>{{ session('importGone') }} · <a href="{{ route('inventorys.index') }}">ไปที่รายการบัญชีสินทรัพย์</a></div>
+                    </div>
+                @endif
                 @if ($r = session('importResult'))
                     <div class="card card-outline card-success">
                         <div class="card-header"><h3 class="card-title"><i class="fas fa-check-circle text-success mr-1"></i> นำเข้าเรียบร้อย</h3></div>

@@ -211,7 +211,7 @@
                         · ข้าม {{ number_format(count($plan['skip'])) }}
                         <div class="small text-muted">แนะนำให้สำรองฐานข้อมูลก่อน · ระบบคำนวณใหม่อีกครั้งตอนกดยืนยัน</div>
                     </div>
-                    <form action="{{ route('inventory_import.apply', $token) }}" method="POST" id="impApply" class="my-1"
+                    <form action="{{ route('inventory_import.apply', $token) }}" method="POST" id="impApply" class="my-1" data-apply="{{ route('inventory_import.apply', $token) }}"
                           data-update="{{ count($plan['update']) }}" data-create="{{ count($plan['create']) }}" data-skip="{{ count($plan['skip']) }}">
                         @csrf
                         <a href="{{ route('inventory_import.index') }}" class="btn btn-default mr-2">ยกเลิก</a>
@@ -237,6 +237,20 @@
 (function () {
     var f = document.getElementById('impApply');
     if (!f) return;
+    // 2.15.14: กด Back กลับมาหน้านี้ (หน้าเก่าจาก cache) ปุ่มต้องไม่ค้างสถานะ "กำลังนำเข้า…"
+    ['impSubmit', 'impCheck'].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) { b.dataset.label = b.innerHTML; b.dataset.off = b.disabled ? '1' : ''; }
+    });
+    window.addEventListener('pageshow', function (e) {
+        if (!e.persisted) return;
+        ['impSubmit', 'impCheck'].forEach(function (id) {
+            var b = document.getElementById(id);
+            if (b && b.dataset.label) { b.innerHTML = b.dataset.label; b.disabled = b.dataset.off === '1'; }
+        });
+        var h = f.querySelector('input[name=_check]'); if (h) h.remove();
+        f.action = f.dataset.apply;
+    });
     var n = function (k) { return Number(f.dataset[k] || 0).toLocaleString('th-TH'); };
     var go = function () {
         var b = document.getElementById('impSubmit');

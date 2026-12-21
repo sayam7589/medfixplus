@@ -222,8 +222,37 @@ class SurveyImportTest extends TestCase
     /** คุริมันจู — token ปลอม/ไล่ path */
     public function test_unknown_or_malformed_token_is_404(): void
     {
-        $this->actingAs($this->sa)->get('/inventory_import/' . \Illuminate\Support\Str::uuid())->assertNotFound();
+        // 2.15.14: token รูปแบบถูกแต่ไม่มีไฟล์ (นำเข้าไปแล้ว/หมดอายุ) → กลับหน้านำเข้าพร้อมบอกเหตุ แทน 404 เปล่า ๆ
+        $this->actingAs($this->sa)->get('/inventory_import/' . \Illuminate\Support\Str::uuid())
+            ->assertRedirect(route('inventory_import.index'))->assertSessionHas('importGone');
         $this->actingAs($this->sa)->get('/inventory_import/..%2F..%2F.env')->assertNotFound();
+    }
+
+    /** 2.15.14 — พี่กดยืนยันนำเข้า แล้ว Back/F5 กลับหน้าตัวอย่าง: ต้องไม่เจอ 404 เปล่า และกดซ้ำต้องไม่นำเข้าซ้ำ */
+    public function test_back_or_resubmit_after_import_is_friendly_and_does_not_import_twice(): void
+    {
+        $token = $this->upload($this->xlsx([$this->row([2 => 'PC-ONCE', 4 => 'SN-ONCE', 10 => null])]));
+        $this->actingAs($this->sa)->post("/inventory_import/{$token}/apply")->assertRedirect(route('inventory_import.index'));
+        $this->assertSame(1, Inventory::where('inv_serial_number', 'SN-ONCE')->count());
+
+        $this->actingAs($this->sa)->get("/inventory_import/{$token}")
+            ->assertRedirect(route('inventory_import.index'))->assertSessionHas('importGone');
+        $this->actingAs($this->sa)->post("/inventory_import/{$token}/apply")
+            ->assertRedirect(route('inventory_import.index'))->assertSessionHas('importGone');
+        $this->actingAs($this->sa)->post("/inventory_import/{$token}/check")->assertRedirect(route('inventory_import.index'));
+        $this->assertSame(1, Inventory::where('inv_serial_number', 'SN-ONCE')->count(), 'กดซ้ำไม่นำเข้าซ้ำ');
+
+        $this->actingAs($this->sa)->withSession(['importGone' => 'ไฟล์นี้นำเข้าไปแล้วหรือหมดอายุ'])->get('/inventory_import')
+            ->assertOk()->assertSee('id="impGone"', false)->assertSee('ไฟล์นี้นำเข้าไปแล้วหรือหมดอายุ');
+    }
+
+    /** 2.15.14 — กด Back กลับมาหน้าตัวอย่าง (หน้าเก่าจาก cache) ปุ่มต้องไม่ค้าง "กำลังนำเข้า…" */
+    public function test_preview_buttons_reset_when_page_restored_from_back_cache(): void
+    {
+        $token = $this->upload($this->xlsx([$this->row([2 => 'PC-BACK', 4 => 'SN-BACK', 10 => null])]));
+        $html = $this->actingAs($this->sa)->get("/inventory_import/{$token}")->assertOk()->getContent();
+        $this->assertStringContainsString("window.addEventListener('pageshow'", $html);
+        $this->assertStringContainsString('data-apply="' . route('inventory_import.apply', $token) . '"', $html);
     }
 
     /** คุริมันจู — ข้อความจากไฟล์ต้องถูก escape ในหน้าตัวอย่าง */

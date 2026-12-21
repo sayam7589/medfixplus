@@ -10,6 +10,7 @@ use App\Support\Import\SpreadsheetReader;
 use App\Support\Import\SurveyImportPlanner;
 use App\Support\Import\SurveyNormalizer;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -265,7 +266,14 @@ class InventoryImportController extends Controller
     {
         abort_unless(Str::isUuid($token), 404);
         $raw = Storage::disk('local')->get($this->path($token));
-        abort_if($raw === null, 404, 'ไม่พบไฟล์ที่อัปโหลด (อาจนำเข้าไปแล้วหรือหมดอายุ) กรุณาอัปโหลดใหม่');
+        if ($raw === null) {
+            // 2.15.14: นำเข้าไปแล้ว (ไฟล์ถูกลบหลังนำเข้า) หรือหมดอายุ — พี่กด Back/F5 แล้วเจอหน้า 404 เปล่า ๆ
+            // → พากลับหน้านำเข้าพร้อมบอกเหตุ และกดยืนยันซ้ำก็ไม่นำเข้าซ้ำ
+            throw new HttpResponseException(redirect()->route('inventory_import.index')->with(
+                'importGone',
+                'ไฟล์นี้นำเข้าไปแล้วหรือหมดอายุ (เก็บไว้ 1 วัน) — ระบบไม่ได้นำเข้าซ้ำ ตรวจผลได้ที่รายการบัญชีสินทรัพย์ หรืออัปโหลดไฟล์ใหม่'
+            ));
+        }
 
         $data = json_decode($raw, true);
         if (!isset($data['project_map'], $data['brand_map'])) {
