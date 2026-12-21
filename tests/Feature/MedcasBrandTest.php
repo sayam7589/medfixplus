@@ -40,7 +40,8 @@ class MedcasBrandTest extends TestCase
         $admin = $this->makeUser(['user', 'admin', 'SV']);
         $html = $this->visible($this->actingAs($admin)->get('/dashboard')->assertOk()->getContent());
         $this->assertStringContainsString('<span class="brand-text">MED<b>CAS</b></span>', $html);
-        $this->assertStringContainsString('ครุภัณฑ์สายสื่อสาร · กรมแพทย์', $html);
+        // 2.15.16: ป้ายใต้ชื่อระบบใช้ชื่อหน่วยเต็ม
+        $this->assertStringContainsString('<small class="mf-brand-tag">ครุภัณฑ์สายสื่อสาร<br>กรมแพทย์ทหารอากาศ</small>', $html);
         $this->assertStringContainsString('class="mf-mark"', $html);
         $this->assertStringContainsString('MEDCAS v' . config('medfix.version'), $html);
         $this->assertStringNotContainsString('MEDFIX', $html);

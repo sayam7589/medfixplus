@@ -163,7 +163,8 @@
                 <span class="brand-icon"><x-medcas-mark /></span>
                 <span class="mf-brand-text">
                     <span class="brand-text">MED<b>CAS</b></span>
-                    <small class="mf-brand-tag">ครุภัณฑ์สายสื่อสาร · กรมแพทย์</small>
+                    {{-- 2.15.16: ชื่อหน่วยเต็ม "กรมแพทย์ทหารอากาศ" — บรรทัดเดียวยาวเกินแถบเมนู (ถูกตัด …) จึงแยก 2 บรรทัด --}}
+                    <small class="mf-brand-tag">ครุภัณฑ์สายสื่อสาร<br>กรมแพทย์ทหารอากาศ</small>
                 </span>
             </a>
 
