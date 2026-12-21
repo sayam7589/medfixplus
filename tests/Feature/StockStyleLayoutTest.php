@@ -34,7 +34,7 @@ class StockStyleLayoutTest extends TestCase
         $this->assertStringNotContainsString('class="user-panel', $html, 'ชื่อผู้ใช้ย้ายไปไว้บนแถบบน');
         // 2.15.5: ไม่มีช่องค้นหาเมนู · ชื่อระบบมีคำอธิบายใต้ชื่อ · ปุ่มรวมเมนูมีหมวดตั้งค่าระบบสำหรับ superadmin
         $this->assertStringNotContainsString('data-widget="sidebar-search"', $html);
-        $this->assertStringContainsString('<small class="mf-brand-tag">ครุภัณฑ์สายสื่อสาร<br>กรมแพทย์ทหารอากาศ</small>', $html);
+        $this->assertStringNotContainsString('<small class="mf-brand-tag">', $html);
         $this->assertStringContainsString('<div class="mf-apps-head">ตั้งค่าระบบ</div>', $html);
         $this->assertSame(0, preg_match('#class="mf-app-ic is-#', $html), '2.15.6: ไอคอนในปุ่มรวมเมนูสีเดียวกัน ไม่แยกสีตามเมนู');
         $side = substr($html, strpos($html, '<aside class="main-sidebar'));
