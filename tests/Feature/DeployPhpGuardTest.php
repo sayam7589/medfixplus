@@ -32,4 +32,15 @@ class DeployPhpGuardTest extends TestCase
             $this->assertStringContainsString($s, $doc);
         }
     }
+
+    /** 2.15.13 — พี่รันแบบไม่ใช้ sudo แล้ว git fetch พัง (.git เป็นของ root) → สคริปต์ต้องหยุดตั้งแต่ต้นพร้อมบอกให้ใช้ sudo */
+    public function test_deploy_requires_root_before_touching_anything(): void
+    {
+        $sh = file_get_contents(base_path('scripts/deploy.sh'));
+        $guard = strpos($sh, '[ "$(id -u)" -eq 0 ] || fail "ต้องรันด้วย sudo');
+        $this->assertNotFalse($guard);
+        $this->assertLessThan(strpos($sh, 'git fetch --quiet ||'), $guard, 'ตรวจ root ก่อน git fetch');
+        $this->assertLessThan(strpos($sh, 'step "1) '), $guard, 'ตรวจ root ก่อนขั้นแรก');
+        $this->assertStringContainsString('sudo bash scripts/deploy.sh', $sh);
+    }
 }

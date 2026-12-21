@@ -79,7 +79,7 @@ git merge --ff-only upgrade/laravel13
 git push
 
 # บนเซิร์ฟเวอร์
-cd /var/www/medfixplus && bash scripts/deploy.sh
+cd /var/www/medfixplus && sudo bash scripts/deploy.sh
 ```
 - `deploy.sh` ข้อ 1.5 ตรวจว่า PHP ของเครื่องถึง 8.3 ก่อนดึงโค้ด — ถ้ายังไม่ถึงจะหยุดโดยไม่แตะเว็บ
 - composer.lock เปลี่ยน → `composer install --no-dev` + reload php-fpm ให้เอง

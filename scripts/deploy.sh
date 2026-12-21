@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # =====================================================================
 #  MEDFIX+ · deploy บนเซิร์ฟเวอร์ (2.12.0)
-#  ใช้:  cd /var/www/medfixplus && bash scripts/deploy.sh
+#  ใช้:  cd /var/www/medfixplus && sudo bash scripts/deploy.sh
+#        (2.15.13: ต้องรันด้วย sudo — .git ของเซิร์ฟเวอร์เป็นของ root และสคริปต์ต้อง chown storage + reload php-fpm)
 #
 #  ทำตามลำดับ หยุดทันทีถ้าขั้นไหนพัง:
 #   1) ตรวจว่าไม่มีไฟล์ที่ถูกแก้ค้างบนเซิร์ฟเวอร์
@@ -40,6 +41,8 @@ on_error() {
 trap 'on_error $LINENO' ERR
 
 [ -f artisan ] || fail "ไม่พบ artisan ใน $APP_DIR"
+# 2.15.13: รันโดยไม่ใช้ sudo จะพังกลางทาง (git fetch เขียน .git/FETCH_HEAD ไม่ได้, chown/reload ไม่ได้) → หยุดตั้งแต่ต้น
+[ "$(id -u)" -eq 0 ] || fail "ต้องรันด้วย sudo:  sudo bash scripts/deploy.sh  (ยังไม่ได้แตะอะไรบนเซิร์ฟเวอร์)"
 OWNER="$(stat -c '%U:%G' storage)"
 BEFORE="$(git rev-parse HEAD)"
 printf 'MEDFIX+ deploy · %s · ก่อน deploy: %s\n' "$APP_DIR" "${BEFORE:0:7}"
