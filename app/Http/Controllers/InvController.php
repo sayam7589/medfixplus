@@ -8,6 +8,7 @@ use App\Models\Inventory_brand;
 use App\Models\Inventory_type;
 use App\Models\Prefix;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use App\Models\PersonalHasInv;
 use App\Models\Medfix;
@@ -25,6 +26,34 @@ use App\Support\InventoryTypeCatalog;
 
 class InvController extends Controller
 {
+    /** 2.15.15: ช่องที่เป็นของเครื่องนั้นเครื่องเดียว — ไม่จำไปเติมให้เครื่องถัดไป */
+    private const PER_DEVICE_FIELDS = ['inv_name', 'inv_rtaf_serial', 'inv_serial_number', 'inv_mac_address', 'inv_picture'];
+
+    /**
+     * 2.15.15: บันทึกสำเร็จ แต่ถ้าเลขครุภัณฑ์/Serial ไปซ้ำกับเครื่องอื่น เตือนให้ตรวจ (ไม่บล็อก — ข้อมูลจริงมีกรณีเครื่องเดียวกันลงสองหน่วย)
+     * นับทั้งระบบแต่บอกแค่จำนวน ไม่บอกว่าเป็นของหน่วยไหน
+     */
+    private function savedToast(string $ok, array $data, int $id): void
+    {
+        $hits = [];
+        foreach (['inv_rtaf_serial' => 'เลขครุภัณฑ์', 'inv_serial_number' => 'Serial'] as $col => $label) {
+            $v = trim((string) ($data[$col] ?? ''));
+            if (mb_strlen($v) < 3 || in_array(mb_strtolower($v), ['-', '--', 'n/a', 'na', 'none', 'ไม่มี', 'ไม่ระบุ'], true)) {
+                continue;
+            }
+            $n = Inventory::where($col, $v)->where('id', '!=', $id)->count();
+            if ($n > 0) {
+                $hits[] = $label . ' "' . $v . '" ซ้ำกับรายการเดิม ' . $n . ' รายการ';
+            }
+        }
+        if ($hits === []) {
+            toast($ok, 'success');
+
+            return;
+        }
+        alert()->warning($ok . ' แต่พบเลขซ้ำ', implode(' · ', $hits) . ' — ถ้าเป็นเครื่องเดียวกันให้รวมรายการที่เมนู "ตรวจข้อมูลซ้ำ"');
+    }
+
     public function index()
     {
 
@@ -95,7 +124,11 @@ class InvController extends Controller
         }
 
         // view_inventory_department บน production สร้างก่อนมีคอลัมน์ใหม่ จึงอ่านคอลัมน์ใหม่จากตาราง inventory ตรง ๆ
-        $extra = Inventory::with('type')->find($id, ['id', 'inv_type', 'inv_type_other', 'inv_network', 'inv_usage_type']);
+        // 2.15.15: เพิ่มชื่อเครื่อง ผู้ถือครอง และหน่วย (อุซางิเจอว่าหน้าดูไม่แสดง) — อ่านจากตาราง inventory ตรงเหมือนกัน
+        $extra = Inventory::with(['type', 'prefix', 'department'])->find($id, [
+            'id', 'inv_name', 'inv_type', 'inv_type_other', 'inv_network', 'inv_usage_type',
+            'rec_prefix', 'rec_fname', 'rec_lname', 'rec_personal_tel', 'rec_org_tel', 'rec_organize',
+        ]);
 
         return view('inventorys.view', compact('inventory', 'extra'));
     }
@@ -107,7 +140,9 @@ class InvController extends Controller
         $brands = Inventory_brand::all();
         $prefixs = Prefix::all();
         // ค่าจากเครื่องที่บันทึกล่าสุด (ช่วยกรอกเครื่องรุ่นเดียวกันต่อ) — แต่ถ้าเพิ่งบันทึกไม่ผ่าน ใช้ค่าที่ผู้ใช้พิมพ์ไว้ก่อน (2.12.6)
-        $formData = array_merge($request->session()->get('formData', []), (array) $request->old());
+        // 2.15.15: ไม่จำเลขเฉพาะเครื่อง (ชื่อ/เลขครุภัณฑ์/Serial/MAC) — เดิมเติมเลขเดิมให้ แก้แค่ชื่อแล้วกดบันทึกก็ได้เครื่องเลขซ้ำ
+        $remembered = Arr::except($request->session()->get('formData', []), self::PER_DEVICE_FIELDS);
+        $formData = array_merge($remembered, (array) $request->old());
 
         // ดึงเฉพาะหน่วยที่ user มีสิทธิ์ (อิงตาม role ที่ตรงกับ short_name)
         $roles = Auth::user()->getRoleNames();
@@ -171,7 +206,12 @@ class InvController extends Controller
         $shortDepName = Department::where('id', $validate['rec_organize'] ?? null)->value('short_name');
         $user = Auth::user();
         //dd($user->hasRole($shortDepName));
-        if (!$shortDepName || !$user->hasRole($shortDepName)) {
+        if (!$shortDepName) {
+            // 2.15.15: ไม่ได้เลือกหน่วย — เดิมขึ้น "ไม่มีสิทธิ์เพิ่มข้อมูลให้กับ " ต่อท้ายว่าง
+            toast('กรุณาเลือกหน่วยผู้ใช้', 'error');
+            return redirect()->route('inventorys.create')->withInput();
+        }
+        if (!$user->hasRole($shortDepName)) {
             logAccessDenied('department', ['action' => 'inventory.store', 'target_department' => $shortDepName]);
             toast('คุณไม่มีสิทธิ์ในการเพิ่มข้อมูลให้กับ '.$shortDepName, 'error');
             return redirect()->route('inventorys.create');
@@ -180,7 +220,7 @@ class InvController extends Controller
             $check = Inventory::create($validate);
 
             if ($check) {
-                toast('เพิ่มข้อมูลเรียบร้อยแล้ว', 'success');
+                $this->savedToast('เพิ่มข้อมูลเรียบร้อยแล้ว', $validate, $check->id);
                 return redirect()->route('inventorys.create');
             }
 
@@ -403,7 +443,7 @@ class InvController extends Controller
         $check = $inventory->update($validated);
 
         if($check){
-            toast('บันทึกข้อมูลเรียบร้อยแล้ว', 'success');
+            $this->savedToast('บันทึกข้อมูลเรียบร้อยแล้ว', $validated, $inventory->id);
             return redirect()->route('inventorys.index');
         } else {
             toast('เกิดข้อผิดพลาด', 'error');

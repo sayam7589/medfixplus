@@ -32,12 +32,10 @@ class InventoryBrandController extends Controller
     public function store(Request $request)
     {
         //dd($request->brand);
-        $request->validate([
-            'brand' => 'required|string|max:255',
-        ]);
+        $request->validate(['brand' => $this->brandRules()]);
 
         $inventory_brand = Inventory_brand::create([
-            'brand_name' => $request->brand,
+            'brand_name' => trim($request->brand),
         ]);
         toast('บันทึกข้อมูล เสร็จสิ้น!', 'success');
         return redirect()->route('inventory_brands.create');
@@ -53,17 +51,29 @@ class InventoryBrandController extends Controller
 
     public function update(Request $request, $id)
     {
-        $request->validate([
-            'brand' => 'required|string|max:255',
-        ]);
-
         $brand = Inventory_brand::findOrFail($id);
+        $request->validate(['brand' => $this->brandRules((int) $brand->id)]);
+
         $brand->update([
-            'brand_name' => $request->brand,
+            'brand_name' => trim($request->brand),
         ]);
         toast('บันทึกข้อมูล เสร็จสิ้น!', 'success');
         return redirect()->route('inventory_brands.create');
     }
+    /** 2.15.15: ห้ามชื่อยี่ห้อซ้ำ (ไม่สนตัวพิมพ์เล็ก/ใหญ่และช่องว่างหัวท้าย) — อุซางิเพิ่ม "QA-TEST ยี่ห้อ" ซ้ำได้ 2 รายการ */
+    private function brandRules(?int $exceptId = null): array
+    {
+        return ['required', 'string', 'max:255', function ($attribute, $value, $fail) use ($exceptId) {
+            $name = trim((string) $value);
+            $exists = Inventory_brand::whereRaw('LOWER(TRIM(brand_name)) = ?', [mb_strtolower($name)])
+                ->when($exceptId, fn ($q) => $q->where('id', '!=', $exceptId))
+                ->exists();
+            if ($exists) {
+                $fail('มียี่ห้อ "' . $name . '" อยู่แล้ว');
+            }
+        }];
+    }
+
     public function destroy($id)
     {
         $brand = Inventory_brand::findOrFail($id);

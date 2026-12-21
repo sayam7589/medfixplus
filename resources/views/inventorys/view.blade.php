@@ -31,6 +31,41 @@
                             <!-- /.card-header -->
                             <!-- form start -->
                             <div class="card-body">
+                                {{-- 2.15.15: ชื่อเครื่อง + หน่วย + ผู้ถือครอง (เดิมหน้านี้ไม่แสดง) · ลิขสิทธิ์/สถานะแสดงเป็นคำ ไม่ใช่เลข 1/0 --}}
+                                @php
+                                    $yesNo = fn ($v) => $v === null || $v === '' ? 'ไม่ระบุ' : ((string) $v === '1' ? 'มี' : 'ไม่มี');
+                                    $holder = trim(($extra?->prefix?->prefix_short ?? '') . ($extra?->rec_fname ?? '') . ' ' . ($extra?->rec_lname ?? ''));
+                                    $unit = $extra?->department ? trim($extra->department->gong . ' ' . $extra->department->panag) : null;
+                                @endphp
+                                <div class="row" id="mfInvWho">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label>ชื่อเครื่อง</label>
+                                            <p>{{ $extra?->inv_name ?: 'ไม่ระบุ' }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label>หน่วยผู้ใช้</label>
+                                            <p>{{ $unit ?: 'ไม่ระบุ' }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label>ผู้ถือครอง</label>
+                                            <p>{{ $holder !== '' ? $holder : 'ไม่ระบุ' }}
+                                                @if ($extra?->rec_org_tel || $extra?->rec_personal_tel)
+                                                    <br><small class="text-muted">
+                                                        @if ($extra->rec_org_tel)โทร {{ $extra->rec_org_tel }}@endif
+                                                        @if ($extra->rec_org_tel && $extra->rec_personal_tel) · @endif
+                                                        @if ($extra->rec_personal_tel)มือถือ {{ $extra->rec_personal_tel }}@endif
+                                                    </small>
+                                                @endif
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group">
@@ -162,7 +197,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="inv_os_copyright">ลิขสิทธิ์ OS</label>
-                                            <p>{{ $inventory->inv_os_copyright }}</p>
+                                            <p>{{ $yesNo($inventory->inv_os_copyright) }}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -177,7 +212,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="inv_msoffice_copyright">ลิขสิทธิ์ MS Office</label>
-                                            <p>{{ $inventory->inv_msoffice_copyright }}</p>
+                                            <p>{{ $yesNo($inventory->inv_msoffice_copyright) }}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -192,7 +227,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="inv_antivirus_copyright">ลิขสิทธิ์โปรแกรมป้องกันไวรัส</label>
-                                            <p>{{ $inventory->inv_antivirus_copyright }}</p>
+                                            <p>{{ $yesNo($inventory->inv_antivirus_copyright) }}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -207,7 +242,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="inv_status">สถานะ</label>
-                                            <p>{{ $inventory->inv_status }}</p>
+                                            <p>{{ $inventory->inv_status === null || $inventory->inv_status === '' ? 'ไม่ระบุ' : ((string) $inventory->inv_status === '1' ? 'ใช้งาน' : 'ไม่ใช้งาน') }}</p>
                                         </div>
                                     </div>
                                 </div>
