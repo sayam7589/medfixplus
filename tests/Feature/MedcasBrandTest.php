@@ -27,7 +27,8 @@ class MedcasBrandTest extends TestCase
         $this->assertStringContainsString('กรมแพทย์ทหารอากาศ', $html);
         $this->assertGreaterThanOrEqual(2, substr_count($html, 'class="mf-mark"'), 'โลโก้ทั้งฝั่งมือถือและแผงแบรนด์');
         $this->assertStringContainsString('img/medcas-icon.svg', $html, 'favicon');
-        $this->assertStringContainsString('mf-wave', $html, 'คลื่นสัญญาณรอบเสาในภาพ');
+        $this->assertStringContainsString('mf-wave', $html, 'คลื่นสัญญาณบนจอคอมในภาพ');
+        $this->assertStringContainsString('<rect x="188" y="104" width="204" height="128" rx="12" fill="url(#mfgScreen)"/>', $html, 'ตรงกลางเป็นจอคอม (พี่ขอแทนเสาสัญญาณ)');
         $this->assertStringNotContainsString('MEDFIX', $html);
         $this->assertStringNotContainsString('FIX+</b>', $html);
         $this->assertStringNotContainsString('fa-briefcase-medical', $html);

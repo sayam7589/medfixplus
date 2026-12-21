@@ -1,5 +1,5 @@
 {{-- 2.15.13: แผงแบรนด์ฝั่งขวาของหน้าเข้าสู่ระบบ / ยืนยัน OTP — เปลี่ยนชื่อระบบเป็น MEDCAS (Medical Communication Asset System)
-     ภาพประกอบชีสะวาดใหม่ทั้งหมด: เสาสัญญาณติดป้ายกากบาทแพทย์ + คลื่นวิทยุ, วิทยุสื่อสารมือถือ, อุปกรณ์เครือข่าย, ป้าย QR ติดครุภัณฑ์
+     ภาพประกอบชีสะวาดใหม่ทั้งหมด: จอคอมมีป้ายกากบาทแพทย์ + คลื่นสัญญาณ (พี่ขอเปลี่ยนจากเสาสัญญาณ), วิทยุสื่อสารมือถือ, อุปกรณ์เครือข่าย, ป้าย QR ติดครุภัณฑ์
      แบบ 3 มิติเดิม (มีความหนา เงา ไฮไลต์) · ลอยเบา ๆ + คลื่นกะพริบ หยุดเมื่อเครื่องตั้งลดการเคลื่อนไหว --}}
 <aside class="mf-auth-brand" aria-hidden="true">
     <span class="mf-orb mf-orb-1"></span>
@@ -70,39 +70,34 @@
                 </g>
             </g>
 
-            {{-- เสาสัญญาณ + ป้ายกากบาทแพทย์: โครงเหล็กถักสองชั้น คลื่นวิทยุแผ่ออกสองข้าง --}}
+            {{-- จอคอม: ขอบหนา ด้านข้างสีเข้ม จอเว้าลง · บนจอเป็นป้ายกากบาทแพทย์ + คลื่นสัญญาณแบบเดียวกับโลโก้ --}}
             <g class="mf-fl mf-fl-a">
-                <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" stroke="#0c7187" opacity=".55">
-                <path class="mf-wave mf-wave-1" d="M245.9 135.6A52 52 0 0 1 245.9 80.4"/>
-                <path class="mf-wave mf-wave-1" d="M334.1 80.4A52 52 0 0 1 334.1 135.6"/>
-                <path class="mf-wave mf-wave-2" d="M230.6 145.1A70 70 0 0 1 230.6 70.9"/>
-                <path class="mf-wave mf-wave-2" d="M349.4 70.9A70 70 0 0 1 349.4 145.1"/>
-                </g>
                 <g filter="url(#mffDrop)">
-                    <path d="M260.0 298L286.2 148h6L272.0 298z" fill="url(#mfgDepth)"/>
-                    <path d="M308.0 298L287.8 148h6L320.0 298z" fill="url(#mfgMetal)"/>
+                    <rect x="184" y="98" width="236" height="170" rx="20" fill="url(#mfgDepth)"/>
+                    <rect x="172" y="88" width="236" height="170" rx="20" fill="url(#mfgBezel)"/>
+                    <rect x="173" y="89" width="234" height="168" rx="19" fill="none" stroke="#fff" stroke-width="2"/>
                 </g>
-                <g fill="none" stroke="#0e7a92" stroke-width="4" stroke-linecap="round">
-                    <path d="M265.1 290L310.3 256"/>
-                    <path d="M269.7 256H310.3"/>
-                    <path d="M310.3 256L274.3 222"/>
-                    <path d="M274.3 222H305.7"/>
-                    <path d="M274.3 222L301.1 188"/>
-                    <path d="M278.9 188H301.1"/>
-                    <path d="M301.1 188L282.9 158"/>
-                    <path d="M282.9 158H297.1"/>
+                <rect x="188" y="104" width="204" height="128" rx="12" fill="url(#mfgScreen)"/>
+                <path d="M200 104h180a12 12 0 0 1 12 12v3H188v-3a12 12 0 0 1 12-12z" fill="#0c7187" opacity=".08"/>
+                <circle cx="206" cy="120" r="4" fill="#14b8a6"/>
+                <circle cx="219" cy="120" r="4" fill="#b7dbe3"/>
+                <circle cx="290" cy="245" r="3.5" fill="#b7dbe3"/>
+                <g fill="none" stroke-linecap="round" stroke="#0c7187" stroke-width="7">
+                    <path class="mf-wave mf-wave-1" d="M281.1 127.0A44 44 0 0 1 315.0 160.9"/>
+                    <path class="mf-wave mf-wave-2" d="M289.1 110.4A62 62 0 0 1 331.6 152.9" opacity=".7"/>
                 </g>
-                <rect x="268" y="142" width="44" height="12" rx="6" fill="url(#mfgDepth)"/>
-                {{-- ป้ายกลม: กากบาทแพทย์ --}}
-                <circle cx="295" cy="113" r="38" fill="#063f4c" opacity=".55"/>
-                <circle cx="290" cy="108" r="38" fill="url(#mfgShield)"/>
-                <circle cx="290" cy="108" r="31" fill="none" stroke="#fff" stroke-width="2" opacity=".35"/>
-                <path d="M260 102a30 30 0 0 1 36-24c-14 6-26 16-32 30z" fill="#fff" opacity=".16"/>
-                <rect x="285" y="90" width="14" height="40" rx="3" fill="#063f4c" opacity=".35"/>
-                <rect x="272" y="103" width="40" height="14" rx="3" fill="#063f4c" opacity=".35"/>
-                <rect x="283" y="88" width="14" height="40" rx="3" fill="#fff"/>
-                <rect x="270" y="101" width="40" height="14" rx="3" fill="#fff"/>
-                {{-- ฐานทรงกระบอก --}}
+                <circle cx="276" cy="174" r="30" fill="#063f4c" opacity=".5"/>
+                <circle cx="272" cy="170" r="30" fill="url(#mfgShield)"/>
+                <path d="M248 166a24 24 0 0 1 28-20c-11 5-20 13-25 24z" fill="#fff" opacity=".16"/>
+                <rect x="268" y="155" width="12" height="34" rx="3" fill="#063f4c" opacity=".35"/>
+                <rect x="257" y="166" width="34" height="12" rx="3" fill="#063f4c" opacity=".35"/>
+                <rect x="266" y="153" width="12" height="34" rx="3" fill="#fff"/>
+                <rect x="255" y="164" width="34" height="12" rx="3" fill="#fff"/>
+                <rect x="320" y="206" width="54" height="8" rx="4" fill="#b7dbe3"/>
+                <rect x="206" y="206" width="30" height="8" rx="4" fill="#cfe6ec"/>
+                {{-- ขาตั้ง + ฐานทรงกระบอก --}}
+                <path d="M270 258h40l10 40h-60z" fill="url(#mfgDepth)"/>
+                <path d="M272 258h8l-6 40h-12z" fill="#fff" opacity=".12"/>
                 <ellipse cx="290" cy="310" rx="62" ry="10" fill="#085062"/>
                 <rect x="228" y="298" width="124" height="12" fill="#0a5f72"/>
                 <ellipse cx="290" cy="298" rx="62" ry="10" fill="url(#mfgBase)"/>
@@ -118,7 +113,7 @@
 
             {{-- ป้าย QR ติดครุภัณฑ์: การ์ดหนา --}}
             <g class="mf-fl mf-fl-d">
-                <path d="M372 92 C 396 84, 414 78, 430 72" fill="none" stroke="#9cc8d3" stroke-width="2.5" stroke-dasharray="4 5"/>
+                <path d="M408 120 C 422 110, 428 102, 436 92" fill="none" stroke="#9cc8d3" stroke-width="2.5" stroke-dasharray="4 5"/>
                 <g filter="url(#mffDrop)">
                     <rect x="440" y="28" width="86" height="86" rx="16" fill="#0a5f72"/>
                     <rect x="432" y="20" width="86" height="86" rx="16" fill="url(#mfgBezel)"/>
@@ -133,7 +128,7 @@
 
             {{-- อุปกรณ์เครือข่าย (เราเตอร์/สวิตช์): กล่องหนา พอร์ต ไฟสถานะ เสาอากาศคู่ --}}
             <g class="mf-fl mf-fl-c">
-                <g transform="translate(410 254)">
+                <g transform="translate(418 262)">
                     <g transform="translate(22 -40)" fill="none" stroke="#0c7187" stroke-width="3.5" stroke-linecap="round" opacity=".5">
                         <path class="mf-wave mf-wave-1" d="M-7.7 -9.2A12 12 0 0 1 7.7 -9.2"/>
                         <path class="mf-wave mf-wave-2" d="M-12.9 -15.3A20 20 0 0 1 12.9 -15.3"/>
