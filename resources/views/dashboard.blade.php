@@ -20,28 +20,50 @@
   vertical-align: middle;
 }
 
-/* Filter (Month/Year) */
+/* Filter (Month/Year) — 2.15.18
+   เดิมช่องเลือกจัดข้อความกึ่งกลาง: ในช่องต้องเว้นที่ให้ลูกศร แต่รายการที่กางลงมาไม่มีลูกศร ตัวเลือกเลยเยื้องไปทางขวาจากค่าในช่อง
+   → ชิดซ้าย ระยะขอบซ้ายเดียวกันทั้งช่องและรายการ · จัดแถวตามความกว้างการ์ด (ไม่ใช่ความกว้างจอ เพราะแถบเมนูพับได้) */
+.mf-repair-head { container-type: inline-size; }
 .filter-inline {
-  background: #f4f6f9; border-radius: 8px; padding: .5rem .75rem;
+  background: #f4f6f9; border-radius: 8px; padding: .4rem .5rem;
   box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
-  column-gap: .5rem; row-gap: .35rem;
+  display: flex; align-items: center; gap: .4rem .5rem;
 }
-.filter-inline .group { display: flex; align-items: center; column-gap: .35rem; }
-.filter-inline label { margin: 0; font-size: .8rem; color: #6c757d; }
+.filter-inline .group { display: flex; align-items: center; column-gap: .25rem; }
+.filter-inline label { margin: 0; font-size: .8rem; color: #6c757d; white-space: nowrap; }
 .filter-inline select.form-control {
-  min-width: 96px; text-align: center; height: 32px; padding: 2px 8px; font-size: .9rem;
-  background-color: #fff; border: 1px solid #ced4da; border-radius: 50rem;
-  transition: all .2s ease-in-out;
+  width: 72px; min-width: 0; height: 32px; padding: 2px 1.5rem 2px .75rem; font-size: .9rem; text-align: left;
+  -webkit-appearance: none; -moz-appearance: none; appearance: none;
+  background: #fff url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right .6rem center / 10px auto;
+  border: 1px solid #ced4da; border-radius: 50rem;
+  transition: border-color .2s ease-in-out, box-shadow .2s ease-in-out;
 }
 .filter-inline select.form-control:focus {
   border-color: #0c7187; box-shadow: 0 0 3px rgba(12,113,135,.3);
 }
 .filter-inline .btn {
-  height: 32px; line-height: 1; border-radius: 50rem; padding: 0 .9rem; font-weight: 500;
+  height: 32px; line-height: 1; border-radius: 50rem; padding: 0 .8rem; font-weight: 500; white-space: nowrap;
   box-shadow: 0 1px 2px rgba(0,0,0,.06);
 }
 .filter-inline .btn:hover { transform: translateY(-1px); }
+/* การ์ดกว้างพอ: ช่องกว้างขึ้นให้โปร่ง */
+@container (min-width: 720px) {
+  .filter-inline { column-gap: .75rem; padding: .5rem .75rem; }
+  .filter-inline .group { column-gap: .35rem; }
+  .filter-inline select.form-control { width: 88px; }
+}
+/* การ์ดแคบ: "ตั้งแต่" กับ "ถึง" คนละแถวแต่ช่องตรงแนวกัน ปุ่มอยู่ท้ายแถวล่าง */
+@container (max-width: 484px) {
+  .filter-inline { display: grid; grid-template-columns: minmax(0, 1fr) auto; width: 100%; }
+  .filter-inline .group { grid-column: 1; }
+  .filter-inline .group label { flex: 0 0 2.6rem; }
+  .filter-inline .group select.form-control { flex: 1 1 0; width: auto; }
+  .filter-inline .btn { grid-column: 2; grid-row: 2; }
+}
+@container (max-width: 304px) {
+  .filter-inline { grid-template-columns: minmax(0, 1fr); }
+  .filter-inline .btn { grid-column: 1; grid-row: auto; width: 100%; }
+}
 
 #invTypeBar, #lineChart { width: 100%; }
 
@@ -203,7 +225,7 @@
         <!-- Line Chart (สถิติการซ่อม) -->
         <div class="col-md-6">
           <div class="card card-primary">
-            <div class="card-header d-flex align-items-center justify-content-between">
+            <div class="card-header mf-repair-head d-flex align-items-center justify-content-between">
               <h3 class="card-title">สถิติการซ่อม (รายเดือน)</h3>
               <div class="filter-inline">
                 <div class="group">

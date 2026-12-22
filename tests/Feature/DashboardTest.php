@@ -122,6 +122,19 @@ class DashboardTest extends TestCase
         $this->assertMatchesRegularExpression('/id="repairTotal">1</', $html);
     }
 
+    /** 2.15.18 — ช่องเลือกเดือน/ปีชิดซ้าย: ถ้าจัดกึ่งกลาง รายการที่กางลงมาจะเยื้องจากค่าในช่อง (พี่เจอ) */
+    public function test_repair_filter_selects_are_left_aligned_so_popup_matches(): void
+    {
+        $html = $this->actingAs($this->admin)->get('/dashboard')->assertOk()->getContent();
+        $this->assertSame(1, preg_match('/\.filter-inline select\.form-control \{(.*?)\n\}/s', $html, $m));
+        $this->assertStringContainsString('text-align: left', $m[1]);
+        $this->assertStringContainsString('appearance: none', $m[1], 'ลูกศรของธีม ไม่ใช่ลูกศรของเบราว์เซอร์');
+        $this->assertDoesNotMatchRegularExpression('/select[^{}]*\{[^}]*text-align:\s*center/', $html);
+        // จัดแถวตามความกว้างการ์ด — ต้องมีคลาสที่หัวการ์ดกราฟซ่อม
+        $this->assertMatchesRegularExpression('/class="card-header mf-repair-head [^"]*">\s*<h3 class="card-title">สถิติการซ่อม/', $html);
+        $this->assertStringContainsString('.mf-repair-head { container-type: inline-size; }', $html);
+    }
+
     public function test_common_issues_count_checked_jobs_only_and_skip_zero_rows(): void
     {
         // ช่างตรวจแล้ว (สถานะ 1/2/3) ปีนี้: issue 2 ×2, issue 3 ×1, issue 1 ×1
