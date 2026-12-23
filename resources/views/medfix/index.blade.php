@@ -40,7 +40,7 @@
                     <table id="example1" class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                                <th>#</th>
+                                <th class="mf-rownum" data-searchable="false">#</th>
                                 <th>สินทรัพย์</th>
                                 <th>เลขครุภัณฑ์ / หมายเลขซีเรียล</th>
                                 <th>ผู้แจ้ง</th>
@@ -52,7 +52,7 @@
                         <tbody>
                             @foreach ($medfixes as $medfix)
                                 <tr>
-                                    <td>{{ $medfix->id }}</td>
+                                    <td data-order="{{ $medfix->id }}">{{ $loop->iteration }}</td>
                                     <td><a href="{{ route('inventorys.edit', $medfix->inv_id) }}">{{ $medfix->inventory->brand->brand_name }} ({{ $medfix->inventory->type_label }})<br><span>{{ $medfix->inventory->inv_model }}</span></a></td>
                                     <td>เลขครุภัณฑ์: {{ $medfix->inventory->inv_rtaf_serial }}<br>ซีเรียล: {{ $medfix->inventory->inv_serial_number }}</td>
                                     {{-- 2.15.1: ชื่อผู้แจ้ง + หน่วย ถูกบีบเหลือคำละบรรทัด (ยาว 7 บรรทัด) → กันความกว้างขั้นต่ำ, อาการลด 30% → 24% --}}

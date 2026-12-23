@@ -46,7 +46,7 @@
                     <table id="example1" class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                                <th>ลำดับ</th>
+                                <th class="mf-rownum" data-searchable="false">ลำดับ</th>
                                 <th>ชื่อโครงการ</th>
                                 <th>บริษัทห้างร้านผู้จำหน่าย</th>
                                 <th>วันอนุมัติโครงการ</th>
@@ -58,7 +58,7 @@
                         <tbody>
                             @foreach($projects as $project)
                                 <tr>
-                                    <td>{{ $project->id }}</td>
+                                    <td data-order="{{ $project->id }}">{{ $loop->iteration }}</td>
                                     <td>{{ $project->project_name }}</td>
                                     <td>{{ optional($project)->project_company ?? 'ไม่พบข้อมูล' }}</td>
                                     <td>{{ optional($project)->project_date ?? 'ไม่พบข้อมูล' }}</td>

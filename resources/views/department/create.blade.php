@@ -94,7 +94,7 @@
                     <table id="example1" class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                                <th>ลำดับ</th>
+                                <th class="mf-rownum" data-searchable="false">ลำดับ</th>
                                 <th>กอง</th>
                                 <th>แผนก</th>
                                 <th>ฝ่าย</th>
@@ -103,11 +103,12 @@
                             </tr>
                         </thead>
                         <tbody>
+                            @php($rowNo = 0)
                             @foreach ($departments as $department)
                                 {{-- แถวที่ไม่มีกองไม่แสดง (เดิมยังพิมพ์ <tr> ที่มีช่องไม่ครบ ทำให้ตารางเพี้ยน) --}}
                                 @if($department->gong != "")
                                 <tr>
-                                        <td>{{ $department->id }}</td>
+                                        <td data-order="{{ $department->id }}">{{ ++$rowNo }}</td>
                                         <td>{{ $department->gong }}</td>
                                         @if($department->panag != "")
                                             <td>{{ $department->panag }}</td>

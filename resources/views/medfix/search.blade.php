@@ -128,7 +128,7 @@
                             <table id="example1" class="table table-bordered table-striped">
                                 <thead>
                                     <tr>
-                                        <th>ลำดับ</th>
+                                        <th class="mf-rownum" data-searchable="false">ลำดับ</th>
                                         <th>ประเภทสินทรัพย์</th>
                                         <th>ยี่ห้อ</th>
                                         <th>ชื่อเครื่อง</th>
@@ -140,7 +140,7 @@
                                 <tbody>
                                     @foreach($inventory as $invs)
                                         <tr>
-                                            <td>{{ $invs->id }}</td>
+                                            <td data-order="{{ $invs->id }}">{{ $loop->iteration }}</td>
                                             <td>{{ $invs->type_label }}</td>
                                             <td>{{ $invs->brand->brand_name }}<br>{{ $invs->inv_model }}</td>
                                             <td>{{ $invs->inv_name }}</td>
@@ -196,6 +196,7 @@
     <script src="{{ asset('adminlte/plugins/datatables-buttons/js/buttons.html5.min.js') }}"></script>
     <script src="{{ asset('adminlte/plugins/datatables-buttons/js/buttons.print.min.js') }}"></script>
     <script src="{{ asset('adminlte/plugins/datatables-buttons/js/buttons.colVis.min.js') }}"></script>
+    @include('partials.table-rownum')
     <script>
         $(function() {
             $("#example1").DataTable({

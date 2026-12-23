@@ -39,7 +39,7 @@
                     <table id="example1" class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                                <th>#</th>
+                                <th class="mf-rownum" data-searchable="false">#</th>
                                 <th>รายการ</th>
                                 <th>Serial No.</th>
                                 <th>ผู้แจ้ง</th>
@@ -51,7 +51,7 @@
                         <tbody>
                             @foreach ($medfixes as $medfix)
                                 <tr>
-                                    <td>{{ $medfix->id }}</td>
+                                    <td data-order="{{ $medfix->id }}">{{ $loop->iteration }}</td>
                                     <td><a href="{{ route('inventorys.edit', $medfix->inv_id) }}">{{ $medfix->inventory->brand->brand_name }} ({{ $medfix->inventory->type_label }})<br><span>{{ $medfix->inventory->inv_model }}</span></a></td>
                                     <td>RTAF SN: {{ $medfix->inventory->inv_rtaf_serial }}<br>Product SN: {{ $medfix->inventory->inv_serial_number }}</td>
                                     <td>{{ $medfix->user->rank.$medfix->user->fname.' '.$medfix->user->lname }}</td>

@@ -39,7 +39,7 @@
                     <table id="example1" class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                                <th>#</th>
+                                <th class="mf-rownum" data-searchable="false">#</th>
                                 <th>ชื่อผู้ใช้</th>
                                 <th>ตำแหน่ง</th>
                                 <th>สิทธิ์การใช้งาน</th>
@@ -49,7 +49,7 @@
                         <tbody>
                             @foreach ($users as $user)
                             <tr>
-                                <td>{{ $user->id }}</td>
+                                <td data-order="{{ $user->id }}">{{ $loop->iteration }}</td>
                                 <td>{{ $user->rank.$user->fname." ".$user->lname }}</td>
                                 <td>{{ $user->position }}</td>
                                 <td>

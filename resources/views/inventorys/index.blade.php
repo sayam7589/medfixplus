@@ -62,7 +62,7 @@
                         <thead>
                             <tr>
                                 <th><input type="checkbox" id="select-all" aria-label="เลือกทั้งหมด"></th>
-                                <th>ลำดับ</th>
+                                <th class="mf-rownum" data-searchable="false">ลำดับ</th>
                                 <th>ประเภทสินทรัพย์</th>
                                 <th>ชื่อเครื่อง</th>
                                 <th>MAC Address</th>
@@ -418,7 +418,8 @@
     // ข้อมูลของทุกแถว (รวมแถวที่อยู่หน้าอื่น) สำหรับนับจำนวน — ข้อความค้นหารวมคอลัมน์ที่ซ่อนด้วย เหมือนช่องค้นหาของตาราง
     var rowsMeta = [];
     table.rows().every(function () {
-        var d = this.data(), parts = $.map(Array.isArray(d) ? d : $.map(d, function (x) { return [x]; }), function (x) {
+        var d = this.data(), parts = $.map(Array.isArray(d) ? d : $.map(d, function (x) { return [x]; }), function (x, i) {
+            if (i === 1) return ''; // 2.15.19: ไม่ค้นจากเลขลำดับ (เลขเปลี่ยนตามตัวกรอง)
             return x !== null && typeof x === 'object' ? (x.display || '') : x;
         });
         var tr = this.node(), text = $('<div>').html(parts.join(' ')).text().toLowerCase();

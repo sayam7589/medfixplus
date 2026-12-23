@@ -61,7 +61,7 @@
                     <table id="example1" class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                                <th>ลำดับ</th>
+                                <th class="mf-rownum" data-searchable="false">ลำดับ</th>
                                 <th>ชื่อยี่ห้อ</th>
                                 <th>เพิ่มเติม</th>
                             </tr>
@@ -69,7 +69,7 @@
                         <tbody>
                             @foreach ($brands as $brand)
                                 <tr>
-                                    <td>{{ $brand->id }}</td>
+                                    <td data-order="{{ $brand->id }}">{{ $loop->iteration }}</td>
                                     <td>{{ $brand->brand_name }}</td>
                                     <td>
                                         <!-- Button trigger modal -->
